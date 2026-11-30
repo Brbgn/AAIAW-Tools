@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest a practical improvement or a new AAIAW workflow.
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: Use fictional or sanitized examples only. Do not include internal workplace records.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What business problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed workflow or feature
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Current workaround and limitations
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: This submission contains no confidential or personal workplace data.
+          required: true

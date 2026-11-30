@@ -1,0 +1,13 @@
+# Architecture
+
+AAIAW publishes static assets through GitHub Pages from main. There is no AAIAW backend, database, user account, AI API integration or runtime build pipeline.
+
+| Component | Runtime behavior |
+| --- | --- |
+| Excel Detective | Standalone HTML with bundled JSZip; local CSV and XLSX parsing, comparison, and downloadable CSV. Selected worksheets are parsed on demand. |
+| SOP Kit | Static catalog, HTML procedures, Word and Excel downloads and fictional evidence. Local client-side search. |
+| Meeting Tracker | Standalone HTML; prompt and response exchange with an external AI service is manual; localStorage stores workspaces, with JSON backup and CSV export. |
+
+Content security policies restrict runtime resources. User data is not intentionally transmitted by the applications. Public hosting and outbound user-selected links are separate from local processing.
+
+Tests run in GitHub Actions with development-only browser dependencies; production apps remain standalone. The release packaging process collects static assets without adding runtime dependencies. See [development guide](DEVELOPMENT_GUIDE.md) and [privacy](PRIVACY.md).
