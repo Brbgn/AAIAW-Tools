@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- Warn before discarding unsaved notes, responses or proposal review decisions.
+- Replace sequential browser prompts with an accessible record editing dialog.
+- Filter tracker records as the user types without rebuilding the search input.
+- Label manual record amendments separately from original meeting evidence; preserve the previous record in history.
+- Align the visual palette and add a link back to the AAIAW tools homepage.
+
 ## 1.0.1
 
 - Match AI responses to the current meeting notes and record state.
