@@ -1,13 +1,13 @@
 # SOP Knowledge Kit | AAIAW #04
 
-This learning kit uses fictional source records to demonstrate how to document a process, maintain an evidence trail, and register SOPs in a searchable catalog.
+Version 1.1.0. This learning kit uses fictional source records to demonstrate how to document a process, maintain an evidence trail, and register SOPs in a searchable catalog.
 
 **[Open the interactive SOP catalog](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/)**
 
 ## Explore the example
 
 1. Read the [fictional source pack](Source_Pack/) for the expense-reimbursement process. One chat message incorrectly suggests that an approval change applies to all locations.
-2. Compare it with [FIN-001](SOPs/FIN-001.html). The final example identifies the Region A pilot period, rejects the broader chat interpretation and marks unresolved boundary questions for owner review.
+2. Compare it with [FIN-001](SOPs/FIN-001.html). The final example identifies the Region A pilot period, rejects the broader chat interpretation and marks unresolved boundary questions for owner review. The online decision table explicitly directs ambiguous pilot dates and overlapping manager claims to Finance Operations.
 3. Open [the master ledger](SOP_Master_Ledger.xlsx). Filter by category, relevant tool, keywords, owner, or review date. Its links point to the example SOPs in this repository. The table filters and dashboard follow the catalog rows. Entry validation helps identify duplicate IDs and standardize status values; pasted entries still require review.
 4. Use the [SOP template](SOP_Template.docx), [AI workflow prompts](AI_SOP_Workflow_Prompts.txt), and [evidence register](Evidence_Register.csv) to practice with fictional or otherwise approved source material.
 5. Review [the example change history](Change_History.csv) to see how ownership, source decisions, and effective dates can be recorded.
