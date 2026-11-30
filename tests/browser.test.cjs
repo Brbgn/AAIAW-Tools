@@ -8,7 +8,9 @@ const http = require('node:http');
 const os = require('node:os');
 const { pathToFileURL } = require('node:url');
 const { execFileSync } = require('node:child_process');
-const { chromium } = require('playwright');
+const playwright = require('playwright');
+const engine = process.env.BROWSER || 'chromium';
+assert.ok(['chromium','firefox','webkit'].includes(engine), 'Unsupported browser engine');
 
 const root = path.resolve(__dirname, '..');
 const excel = '01-Excel-Difference-Detective';
@@ -24,7 +26,7 @@ before(async () => {
         res.writeHead(403).end(); return;
       }
       if ((await fs.stat(file)).isDirectory()) file = path.join(file, 'index.html');
-      const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.txt':'text/plain; charset=utf-8','.csv':'text/csv'};
+      const types = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.txt':'text/plain; charset=utf-8','.csv':'text/csv','.svg':'image/svg+xml','.png':'image/png'};
       res.writeHead(200, {'Content-Type': types[path.extname(file)] || 'application/octet-stream'});
       res.end(await fs.readFile(file));
     } catch { if (!res.headersSent) res.writeHead(404); res.end(); }
@@ -33,7 +35,7 @@ before(async () => {
     server.once('error', reject); server.listen(0, '127.0.0.1', resolve);
   });
   base = 'http://127.0.0.1:' + server.address().port;
-  browser = await chromium.launch({headless:true});
+  browser = await playwright[engine].launch({headless:true});
 });
 after(async () => {
   if (browser) await browser.close();
@@ -213,3 +215,22 @@ test('SOP catalog: search and unresolved FIN-001 decision routes', async () => w
   assert.match(await page.locator('tbody').textContent(),/Manager's own claim also qualifies/);
   assert.match(await page.locator('tbody').textContent(),/Confirm with Finance Operations/);
 }));
+
+test('Mobile layout and selected accessibility rules on public tools', async () => withPage(async page => {
+  const axe = await fs.readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
+  const pages = ['/', '/'+excel+'/', '/'+sop+'/', '/'+meeting+'/'];
+  for (const route of pages) {
+    await page.goto(base+route);
+    if (route.includes(meeting)) await page.locator('#demo').click();
+    if (route.includes(excel)) {
+      await page.locator('#demoBtn').click();
+      await page.locator('#resultsArea').waitFor({state:'visible'});
+    }
+    await page.waitForFunction(() => document.readyState === 'complete');
+    const width = await page.evaluate(() => ({viewport:document.documentElement.clientWidth, document:document.documentElement.scrollWidth}));
+    assert.ok(width.document <= width.viewport+2, route+' page overflows: '+JSON.stringify(width));
+    await page.evaluate(axe);
+    const result = await page.evaluate(async () => window.axe.run(document, {runOnly:{type:'rule',values:['button-name','link-name','label','image-alt','html-has-lang','document-title','aria-valid-attr-value']}}));
+    assert.deepEqual(result.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})), [], route+' selected accessibility checks');
+  }
+}, {viewport:{width:390,height:844},deviceScaleFactor:1}));

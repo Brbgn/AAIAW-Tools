@@ -7,10 +7,27 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  regression:
+  repository:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate links and sample files
+        run: python3 tests/check_repository.py
+  browser:
+    name: Browser regression (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,11 +35,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Validate links and sample files
-        run: python3 tests/check_repository.py
-      - name: Install test-only browser dependencies
-        run: |
-          npm install --no-save --no-package-lock playwright@1.56.1
-          npx playwright install --with-deps chromium
-      - name: Run browser regression tests
-        run: node --test tests/browser.test.cjs
+      - name: Install pinned test dependencies
+        run: npm install --ignore-scripts --no-package-lock
+      - name: Install browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Run browser, mobile and selected accessibility tests
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: npm test

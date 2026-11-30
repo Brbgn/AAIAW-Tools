@@ -1,0 +1,5 @@
+name: AAIAW first-party source analysis
+paths-ignore:
+  - node_modules
+  - "**/examples/**"
+  - "**/Source_Pack/**"
