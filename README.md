@@ -1,5 +1,24 @@
 # AAIAW Tools
 
+![AAIAW Tools banner](assets/branding/banner.svg)
+
+[![Validation](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/Brbgn/AAIAW-Tools)](https://github.com/Brbgn/AAIAW-Tools/releases/latest)
+[![Open issues](https://img.shields.io/github/issues/Brbgn/AAIAW-Tools)](https://github.com/Brbgn/AAIAW-Tools/issues)
+[![Code scanning](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml)
+
+**[Open the tools website](https://brbgn.github.io/AAIAW-Tools/) · [Get the latest downloads](https://github.com/Brbgn/AAIAW-Tools/releases/latest) · [Getting started](docs/GETTING_STARTED.md) · [Contributing](CONTRIBUTING.md)**
+
+## Contents
+
+- [Available tools](#available-tools-and-learning-kits)
+- [Application screenshots](#application-screenshots)
+- [Maintenance and validation](#maintenance-and-validation)
+- [Responsible use](#responsible-use)
+- [Project documentation](#project-documentation)
+- [License](#license)
+
 **Actual AI at Work (AAIAW)** is a collection of practical tools and AI workflows that help you turn everyday office tasks into repeatable processes. Each example tackles a real workplace problem using fictional sample data, so you can follow along even if you have never written code.
 
 ## Available tools and learning kits
@@ -33,6 +52,14 @@
 
 To try a ready-made example, open the app and select **Try sample data**. The sample workbooks use fictional project records.
 
+## Application screenshots
+
+Real screenshots are produced from the fictional demonstrations as part of collection releases. [Browse the screenshot and download assets](https://github.com/Brbgn/AAIAW-Tools/releases/latest).
+
+| Excel Difference Detective | SOP Knowledge Kit | Meeting Intelligence |
+| --- | --- | --- |
+| [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/excel-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/sop-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/meeting-screenshot.png) |
+
 ## Repository structure
 
 Each episode has a numbered folder with its demonstration, sample data, and documentation. The repository homepage is in `index.html`. The historical `01-Excel-Difference-Detective` path is kept for compatibility with existing Episode 03 links.
@@ -43,16 +70,16 @@ Each episode has a numbered folder with its demonstration, sample data, and docu
 - [Development instructions](AGENTS.md) describe privacy, testing and publication standards.
 - [Report a bug](https://github.com/Brbgn/AAIAW-Tools/issues/new/choose) using fictional or sanitized data only.
 
-For maintainers, run the dependency-free repository checks and optional Chromium browser tests from the repository root:
+For maintainers, run the dependency-free repository checks and browser tests from the repository root:
 
 ```sh
 python3 tests/check_repository.py
-npm install --no-save --no-package-lock playwright@1.56.1
-npx playwright install chromium
-node --test tests/browser.test.cjs
+npm install
+npx playwright install chromium firefox webkit
+npm test
 ```
 
-The repository checks cover internal links, Office package integrity, actual sample workbook totals and meeting example consistency. Browser tests cover the interactive upload, comparison, review, editing, search, backup and offline workflows. Browser dependencies are only for development tests; they are not required to use the published tools.
+The repository checks cover internal links, Office package integrity, actual sample workbook totals and meeting example consistency. The CI browser matrix covers Chromium, Firefox and WebKit. Browser tests cover the interactive upload, comparison, review, editing, search, backup and offline workflows. Browser dependencies are only for development tests; they are not required to use the published tools.
 
 ## Responsible use
 
@@ -61,6 +88,21 @@ The repository checks cover internal links, Office package integrity, actual sam
 - Excel Difference Detective processes user-selected files inside the browser and does not intentionally upload workbook contents to a server. It is an educational tool, **not** a security certification or an enterprise reconciliation system.
 - The SOP Knowledge Kit illustrates document governance but does **not** automatically index an organization's Google Drive or SharePoint for AI. Real SOPs need authorized validation, publication, access controls, and version management.
 - Review important AI results independently before operational decisions.
+
+## Project documentation
+
+| Resource | Purpose |
+| --- | --- |
+| [Architecture](docs/ARCHITECTURE.md) | How the static tools work |
+| [Privacy](docs/PRIVACY.md) | Data processing and storage limitations |
+| [Design system](docs/DESIGN_SYSTEM.md) | Consistent AAIAW product identity |
+| [Development guide](docs/DEVELOPMENT_GUIDE.md) | Tests, branches and publishing |
+| [Roadmap](docs/ROADMAP.md) | Development priorities |
+| [Support](SUPPORT.md) | Help and bug reporting |
+| [Security](SECURITY.md) | Private vulnerability reporting |
+| [Accessibility](ACCESSIBILITY.md) | Accessibility goals and feedback |
+| [Code of conduct](CODE_OF_CONDUCT.md) | Community participation |
+| [Citation metadata](CITATION.cff) | Crediting the project |
 
 ## License
 
