@@ -4,7 +4,7 @@ Read [AGENTS.md](../AGENTS.md), [contribution guidance](../CONTRIBUTING.md), and
 
 ## Development
 
-Use Node.js 22+ and Python 3. Clone the repository, create a branch, and install test-only dependencies with npm install. The apps themselves require no npm install. Run:
+Use Node.js 22+ and Python 3. Clone the repository, create a branch, and install test-only dependencies with npm ci. The apps themselves require no npm install. Run:
 
 ```sh
 python3 tests/check_repository.py
@@ -13,6 +13,12 @@ npm test
 ```
 
 On Linux the Playwright install command may require --with-deps. Set BROWSER=firefox or BROWSER=webkit when running npm test to select the engine (default chromium). The CI matrix validates all three engines. Test additional scenarios and check keyboard interaction, layout and accessibility manually where necessary.
+
+## Add a new episode
+
+Copy the [application starter](../templates/application-starter/README.md) to a new folder. Add a validated entry to [apps.json](../apps.json), then run python3 scripts/generate_catalog.py to regenerate the homepage, README table, downloads, tutorials, status and sitemap. Commit generated files together with registry changes. Update release packaging and screenshot capture for the new tool; they are not yet fully generic. Run npm run check:registry to detect stale generated pages.
+
+See [quality reports](QUALITY_REPORTS.md) for visual, benchmark, coverage, Lighthouse and live checks. Use npm run lint and npm run format:check for the maintained tooling files.
 
 ## Release checklist
 

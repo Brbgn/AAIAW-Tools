@@ -64,6 +64,8 @@ Real screenshots are produced from the fictional demonstrations as part of colle
 
 ## Repository structure
 
+The [application registry](apps.json) is the source of truth for the catalog. See the [starter kit](templates/application-starter/README.md) for future episodes and [quality reports](docs/QUALITY_REPORTS.md) for benchmark, visual, Lighthouse and coverage reports.
+
 Each episode has a numbered folder with its demonstration, sample data, and documentation. The repository homepage is in `index.html`. The historical `01-Excel-Difference-Detective` path is kept for compatibility with existing Episode 03 links.
 
 ## Maintenance and validation
@@ -76,6 +78,7 @@ For maintainers, run the dependency-free repository checks and browser tests fro
 
 ```sh
 python3 tests/check_repository.py
+python3 scripts/generate_catalog.py --check
 npm ci
 npx playwright install chromium firefox webkit
 npm test
@@ -100,6 +103,7 @@ The repository checks cover internal links, Office package integrity, actual sam
 | [Design system](docs/DESIGN_SYSTEM.md) | Consistent AAIAW product identity |
 | [Development guide](docs/DEVELOPMENT_GUIDE.md) | Tests, branches and publishing |
 | [Roadmap](docs/ROADMAP.md) | Development priorities |
+| [Quality reports](docs/QUALITY_REPORTS.md) | Visual regression, performance, coverage and live checks |
 | [Support](SUPPORT.md) | Help and bug reporting |
 | [Security](SECURITY.md) | Private vulnerability reporting |
 | [Accessibility](ACCESSIBILITY.md) | Accessibility goals and feedback |

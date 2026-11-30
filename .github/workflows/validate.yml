@@ -19,7 +19,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Validate links and sample files
-        run: python3 tests/check_repository.py
+        run: |
+          python3 tests/check_repository.py
+          python3 scripts/generate_catalog.py --check
   browser:
     name: Browser regression (${{ matrix.browser }})
     runs-on: ubuntu-24.04
@@ -36,7 +38,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install pinned test dependencies
-        run: npm install --ignore-scripts --no-package-lock
+        run: npm ci --ignore-scripts
       - name: Install browser
         run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Run browser, mobile and selected accessibility tests
@@ -55,7 +57,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --ignore-scripts --no-package-lock
+      - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - run: node release/screenshots.cjs
       - run: python3 release/package.py
@@ -76,6 +78,8 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -84,6 +88,22 @@ jobs:
         with:
           name: aaiaw-release-assets
           path: release-assets
+      - name: Check whether release already exists
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 -c 'import json; print(json.load(open("release/manifest.json"))["version"])')
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo 'new=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'new=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Attest release asset provenance
+        if: steps.release.outputs.new == 'true'
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: release-assets/*
       - name: Publish only a new manifest version
         env:
           GH_TOKEN: ${{ github.token }}

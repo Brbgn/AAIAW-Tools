@@ -6,3 +6,5 @@ test-results/
 .DS_Store
 
 release-assets/
+quality-reports/
+visual-baseline/

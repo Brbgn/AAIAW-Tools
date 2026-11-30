@@ -1,5 +1,12 @@
 # AAIAW changelog
 
+## Collection 1.2.0 (2026-11-30)
+
+- Add a canonical application registry, generated catalog, download center, guided tutorials, project status page and sitemap.
+- Introduce the reusable application starter, exact npm lockfile, grouped routine Dependabot updates, EditorConfig and scoped lint/format checks.
+- Add dependency audit, visual regression, benchmark, demo-path coverage, Lighthouse and live deployment checks.
+- Add runtime SBOM and release provenance workflow. Individual tool versions remain 1.1.0.
+
 ## Professional repository standards (2026-11-30)
 
 - Add shared branding, dynamic README badges, documentation, contribution and security policies, and GitHub issue/PR templates.
