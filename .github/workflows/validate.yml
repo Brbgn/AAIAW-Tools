@@ -62,7 +62,7 @@ jobs:
       - name: Verify release checksums
         working-directory: release-assets
         run: sha256sum --check SHA256SUMS.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: aaiaw-release-assets
           path: release-assets/
