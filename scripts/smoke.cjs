@@ -19,12 +19,6 @@ const base='https://brbgn.github.io/AAIAW-Tools/';
     for(const app of registry){
       await demo(page,app,base);
       await steps(page,app.smoke);
-      for(const legacy of app.legacyPaths||[]){
-        const response=await page.goto(base+legacy+'/');
-        assert.ok(response?.ok(),legacy+' HTTP failure');
-        await steps(page,app.demo);
-        await steps(page,app.smoke);
-      }
     }
     assert.deepEqual(errors,[]);
     const sitemap=await fetch(base+'sitemap.xml');

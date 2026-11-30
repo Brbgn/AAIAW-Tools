@@ -7,9 +7,8 @@ Start with the root [README](../README.md) for users or [AGENTS](../AGENTS.md) f
 | [03 Excel Detective](../03-Excel-Difference-Detective/) | Canonical Episode 03 app, workbooks, prompt and guide |
 | [04 SOP Kit](../04-SOP-Knowledge-Kit/) | Episode 04 app, Office resources, fictional source pack and guide |
 | [05 Meeting Tracker](../05-Meeting-Intelligence-Tracker/) | Episode 05 app and fictional examples |
-| [01 legacy Excel](../01-Excel-Difference-Detective/README.md) | Compatibility mirror only; never edit independently |
 | [docs](./) | Architecture, privacy, development, design, roadmap and quality |
-| [scripts](../scripts/) | Catalog generation, legacy sync, demo and quality/smoke automation |
+| [scripts](../scripts/) | Catalog generation, demo and quality/smoke automation |
 | [release](../release/) | Download packaging, screenshot capture, collection manifest |
 | [tests](../tests/) | Browser and repository validation |
 | [templates](../templates/application-starter/) | New episode starter |
@@ -20,7 +19,7 @@ Start with the root [README](../README.md) for users or [AGENTS](../AGENTS.md) f
 
 Use NN-Descriptive-Name at the root, with the episode number matching the registry. Required files: index.html, README.md, AGENTS.md, CHANGELOG.md. For new episodes use examples/ for fictional fixtures, resources/ for templates and downloads, prompts/ for reusable prompts, and tests/ for application-specific tests where needed. Keep standalone runtime code self-contained when advertised. Only create folders that have a purpose.
 
-Existing published resources keep their file locations, including SOP Office links and Excel sample filenames. The legacy Excel directory retains byte-identical public files and a navigation README; this is intentional compatibility, not a second application. The canonical folder is the only source of truth. Run python3 scripts/sync_legacy.py after modifying canonical Excel files.
+Keep published resource paths stable unless the maintainer explicitly approves a migration. The old Episode 03 path was retired with approval after the canonical folder was introduced. Use the current registry for all new links. Existing SOP Office links and Excel sample filenames are unchanged.
 
 ## Source and generated files
 

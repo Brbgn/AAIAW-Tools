@@ -101,15 +101,14 @@ test('Excel: standalone HTML works offline', async () => withPage(async (page,co
   await counts(page,[6,4,8,11]);
 }));
 
-test('Legacy Excel public paths remain functional and byte-identical', async () => withPage(async page => {
+test('Excel: canonical episode path and sample resources', async () => withPage(async page => {
   const app = registry.find(a=>a.episode===3);
-  for(const legacy of app.legacyPaths){
-    for(const name of ['index.html','Sample_Original.xlsx','Sample_Updated.xlsx','Sample_Difference_Report.csv','Codex_Build_Prompt.txt']){
-      assert.deepEqual(await fs.readFile(path.join(root,legacy,name)),await fs.readFile(path.join(root,app.slug,name)),name);
-    }
-    await page.goto(getBase()+'/'+legacy+'/');
-    await page.locator('#demoBtn').click();
-    await page.locator('#resultsArea').waitFor();
-    await counts(page,[6,4,8,11]);
+  assert.equal(app.slug,'03-Excel-Difference-Detective');
+  for(const name of ['index.html','Sample_Original.xlsx','Sample_Updated.xlsx','Sample_Difference_Report.csv','Codex_Build_Prompt.txt']){
+    assert.ok((await fs.stat(path.join(root,app.slug,name))).isFile(),name);
   }
+  await page.goto(getBase()+'/'+app.slug+'/');
+  await page.locator('#demoBtn').click();
+  await page.locator('#resultsArea').waitFor();
+  await counts(page,[6,4,8,11]);
 }));

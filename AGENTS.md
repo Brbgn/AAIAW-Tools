@@ -1,6 +1,6 @@
 # AAIAW development instructions
 
-Actual AI at Work is a public collection of practical educational tools for non-programmers. Keep existing published URLs and file names stable; the canonical Excel folder is 03-Excel-Difference-Detective; 01-Excel-Difference-Detective is a compatibility mirror only.
+Actual AI at Work is a public collection of practical educational tools for non-programmers. Keep published URLs and file names stable unless the maintainer explicitly approves a change. The Excel folder is 03-Excel-Difference-Detective.
 
 ## Before editing
 
@@ -27,4 +27,4 @@ Actual AI at Work is a public collection of practical educational tools for non-
 
 6. For a new episode use the [starter kit](templates/application-starter/README.md) and update [apps.json](apps.json), regenerate public pages with python3 scripts/generate_catalog.py, then validate registry-driven release packaging and run the [quality checks](docs/QUALITY_REPORTS.md). Avoid manual edits inside generated catalog regions.
 
-7. Follow the [repository layout](docs/REPOSITORY_MAP.md). Edit canonical files only, run python3 scripts/sync_legacy.py if applicable, and use registry demo and packaging fields for new episodes.
+7. Follow the [repository layout](docs/REPOSITORY_MAP.md). Use registry demo and packaging fields for new episodes.
