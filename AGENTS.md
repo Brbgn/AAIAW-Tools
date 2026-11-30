@@ -1,6 +1,6 @@
 # AAIAW development instructions
 
-Actual AI at Work is a public collection of practical educational tools for non-programmers. Keep existing published URLs and file names stable; the historical Excel folder is episode 03 even though its path begins with 01.
+Actual AI at Work is a public collection of practical educational tools for non-programmers. Keep existing published URLs and file names stable; the canonical Excel folder is 03-Excel-Difference-Detective; 01-Excel-Difference-Detective is a compatibility mirror only.
 
 ## Before editing
 
@@ -25,4 +25,6 @@ Actual AI at Work is a public collection of practical educational tools for non-
 4. Merge substantial changes only after review and successful validation. Never claim tests were run if they were not.
 5. Follow the [design system](docs/DESIGN_SYSTEM.md), [development guide](docs/DEVELOPMENT_GUIDE.md), and [privacy policy](docs/PRIVACY.md). Keep the collection release manifest separate from episode version numbers.
 
-6. For a new episode use the [starter kit](templates/application-starter/README.md) and update [apps.json](apps.json), regenerate public pages with python3 scripts/generate_catalog.py, then update release packaging and run the [quality checks](docs/QUALITY_REPORTS.md). Avoid manual edits inside generated catalog regions.
+6. For a new episode use the [starter kit](templates/application-starter/README.md) and update [apps.json](apps.json), regenerate public pages with python3 scripts/generate_catalog.py, then validate registry-driven release packaging and run the [quality checks](docs/QUALITY_REPORTS.md). Avoid manual edits inside generated catalog regions.
+
+7. Follow the [repository layout](docs/REPOSITORY_MAP.md). Edit canonical files only, run python3 scripts/sync_legacy.py if applicable, and use registry demo and packaging fields for new episodes.

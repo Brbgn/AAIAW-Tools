@@ -15,7 +15,20 @@
       "Explore the dashboard and existing commitments.",
       "Create a new workspace and follow the fictional example import instructions.",
       "Review each proposal before applying it, then export a backup."
-    ]
+    ],
+    "demo": [
+      {
+        "action": "click",
+        "selector": "#demo"
+      },
+      {
+        "action": "waitText",
+        "text": "Total records"
+      }
+    ],
+    "baseline": "v1.1.0",
+    "package": "html",
+    "smoke": []
   },
   {
     "episode": 4,
@@ -33,16 +46,36 @@
       "Read FIN-001 and identify the pilot conditions.",
       "Compare the fictional source pack with the approved decision and evidence register.",
       "Download the master ledger and Word template to practice documenting another fictional process."
+    ],
+    "demo": [
+      {
+        "action": "wait",
+        "selector": ".card"
+      }
+    ],
+    "baseline": "v1.1.0",
+    "package": "zip",
+    "smoke": [
+      {
+        "action": "fill",
+        "selector": "#query",
+        "text": "expense"
+      },
+      {
+        "action": "assertCount",
+        "selector": ".card:visible",
+        "count": 1
+      }
     ]
   },
   {
     "episode": 3,
-    "slug": "01-Excel-Difference-Detective",
+    "slug": "03-Excel-Difference-Detective",
     "name": "Excel Difference Detective",
     "category": "Spreadsheets",
     "version": "1.1.0",
     "description": "Compare original and updated Excel or CSV files by ID, review changes and export a difference report.",
-    "guide": "01-Excel-Difference-Detective/README.md",
+    "guide": "03-Excel-Difference-Detective/README.md",
     "asset": "Excel-Difference-Detective.html",
     "kind": "Standalone HTML",
     "screenshot": "excel-screenshot.png",
@@ -51,6 +84,33 @@
       "Check the totals: six added, four removed, eight changed records and eleven changed fields.",
       "Filter or search the results.",
       "Export the full report. Then try the fictional workbook files in the episode guide."
-    ]
+    ],
+    "demo": [
+      {
+        "action": "click",
+        "selector": "#demoBtn"
+      },
+      {
+        "action": "wait",
+        "selector": "#resultsArea"
+      },
+      {
+        "action": "scroll",
+        "selector": "#resultsArea"
+      }
+    ],
+    "baseline": "v1.1.0",
+    "package": "html",
+    "smoke": [
+      {
+        "action": "assertText",
+        "selector": "#addedCount",
+        "text": "6"
+      }
+    ],
+    "legacyPaths": [
+      "01-Excel-Difference-Detective"
+    ],
+    "benchmark": "excel-csv"
   }
 ]

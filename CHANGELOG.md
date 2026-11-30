@@ -1,5 +1,11 @@
 # AAIAW changelog
 
+## Repository structure standardization (2026-11-30)
+
+- Give Episode 03 its canonical numbered folder and preserve all historical Excel URLs and downloads through a checked compatibility mirror.
+- Standardize application documentation and add a repository map.
+- Drive release packaging, screenshots, catalog details and public smoke workflows from the application registry.
+
 ## Collection 1.2.0 (2026-11-30)
 
 - Add a canonical application registry, generated catalog, download center, guided tutorials, project status page and sitemap.

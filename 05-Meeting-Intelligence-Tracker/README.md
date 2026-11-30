@@ -1,4 +1,4 @@
-# Meeting Intelligence & Action Tracker
+# Meeting Intelligence & Action Tracker | AAIAW #05
 
 Actual AI at Work / 05 · Version 1.1.0
 
@@ -6,7 +6,7 @@ Keep a record of commitments across recurring meetings. Use an AI assistant to e
 
 **[Launch the application](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/)** or open [index.html](index.html) on GitHub and use its Download raw file control (not Save page as) and open the downloaded file in a modern browser that permits local HTML files. The tracker requires no account, API key or additional software.
 
-## Record a meeting
+## Getting started
 
 1. Select **New workspace** and name the meeting group or project.
 2. Open **New meeting**, choose the meeting date and paste the transcript or notes. A plain text file also works.
@@ -16,7 +16,7 @@ Keep a record of commitments across recurring meetings. Use an AI assistant to e
 
 If validation fails, ask the assistant for the requested JSON format. Generate a fresh prompt if the notes or records have changed. Responses without the current context code cannot be imported. Read each quotation and check that it supports the proposed update. Review possible duplicates and missing details.
 
-## Try the fictional example
+## Fictional examples and expected results
 
 Select **Try demo** to explore a workspace containing three recorded operations meetings. To practice the import process yourself, create a separate empty workspace and use these examples in order:
 

@@ -4,7 +4,7 @@ Version 1.1.0. This learning kit uses fictional source records to demonstrate ho
 
 **[Open the interactive SOP catalog](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/)**
 
-## Explore the example
+## Getting started
 
 1. Read the [fictional source pack](Source_Pack/) for the expense-reimbursement process. One chat message incorrectly suggests that an approval change applies to all locations.
 2. Compare it with [FIN-001](SOPs/FIN-001.html). The final example identifies the Region A pilot period, rejects the broader chat interpretation and marks unresolved boundary questions for owner review. The online decision table explicitly directs ambiguous pilot dates and overlapping manager claims to Finance Operations.
@@ -12,7 +12,7 @@ Version 1.1.0. This learning kit uses fictional source records to demonstrate ho
 4. Use the [SOP template](SOP_Template.docx), [AI workflow prompts](AI_SOP_Workflow_Prompts.txt), and [evidence register](Evidence_Register.csv) to practice with fictional or otherwise approved source material.
 5. Review [the example change history](Change_History.csv) to see how ownership, source decisions, and effective dates can be recorded.
 
-## What's included
+## Resources and fictional examples
 
 | File | Purpose |
 | --- | --- |
@@ -35,12 +35,14 @@ Version 1.1.0. This learning kit uses fictional source records to demonstrate ho
 - Preserve actual approvals and changes in the organization’s version history and governance records. A spreadsheet does not by itself prove who approved a document.
 - When AI can access the company repository, ask it to link to and cite the approved SOP. Verify responses against the original document. A spreadsheet ledger **does not automatically create or configure an AI search index**.
 
-## Responsible use
+## Privacy and limitations
 
 All company examples, approvals, rules, dates and procedures in this kit are fictional. They are provided for learning; real workplace controls require authorization. No confidential workplace records are required.
 
 Do not upload sensitive chat exports, email threads, employee data, customer information, or internal policies into an unapproved AI service. Use only authorized data and company-approved tools. A process owner must verify and approve real SOPs before publication.
 
 This kit is educational and does not configure Google Drive, Microsoft SharePoint, Microsoft 365 Copilot, or Gemini indexing. Search quality depends on actual access permissions and enterprise configuration.
+
+## License
 
 The original kit content is released under the [repository's MIT License](../LICENSE).
