@@ -20,9 +20,31 @@ def load():
     apps = json.loads((ROOT / "apps.json").read_text(encoding="utf-8"))
     for key in ("episode", "slug", "asset", "screenshot"):
         assert len({a[key] for a in apps}) == len(apps), f"Duplicate {key}"
+    names = [a["asset"] for a in apps] + [a["screenshot"] for a in apps]
+    reserved = {"AAIAW-Complete-Collection.zip", "social-preview.png", "runtime-sbom.cdx.json", "SHA256SUMS.txt"}
+    assert len(set(names)) == len(names) and not (set(names) & reserved)
+    slugs = [a["slug"] for a in apps] + [p for a in apps for p in a.get("legacyPaths", [])]
+    assert len(set(slugs)) == len(slugs), "Duplicate canonical or legacy path"
     for a in apps:
         assert isinstance(a["episode"], int) and a["episode"] > 0
-        assert re.fullmatch(r"[A-Za-z0-9-]+", a["slug"])
+        assert re.fullmatch(r"[A-Za-z0-9-]+", a["slug"]) and a["slug"].startswith(f'{a["episode"]:02}-')
+        assert a["package"] in ("html", "zip") and a["asset"].endswith("." + a["package"])
+        assert a["baseline"] is None or re.fullmatch(r"v\d+\.\d+\.\d+", a["baseline"])
+        assert isinstance(a["demo"], list) and isinstance(a["smoke"], list)
+        for step in a["demo"] + a["smoke"]:
+            action = step["action"]
+            assert action in ("click", "wait", "scroll", "waitText", "fill", "assertText", "assertCount")
+            if action != "waitText":
+                assert isinstance(step["selector"], str) and step["selector"]
+            if action in ("waitText", "fill", "assertText"):
+                assert isinstance(step["text"], str)
+            if action == "assertCount":
+                assert isinstance(step["count"], int) and step["count"] >= 0
+        for legacy in a.get("legacyPaths", []):
+            assert re.fullmatch(r"[A-Za-z0-9-]+", legacy) and legacy != a["slug"]
+            assert (ROOT / legacy / "index.html").is_file()
+        for filename in ("AGENTS.md", "CHANGELOG.md", "tests/browser.cjs"):
+            assert (ROOT / a["slug"] / filename).is_file()
         assert re.fullmatch(r"\d+\.\d+\.\d+", a["version"])
         assert re.fullmatch(r"[A-Za-z0-9.-]+", a["asset"])
         assert re.fullmatch(r"[A-Za-z0-9.-]+\.png", a["screenshot"])
@@ -73,6 +95,8 @@ def outputs(apps):
     table = "| Episode | Resource | What it does |\n| --- | --- | --- |\n" + "\n".join(
         f'| #{a["episode"]:02} | [{a["name"]}]({SITE}{a["slug"]}/) | {a["description"]} |' for a in apps
     )
+    details = "\n\n".join(f'## AAIAW #{a["episode"]:02}: {a["name"]}\n\n{a["description"]}\n\n- **[Open online]({SITE}{a["slug"]}/)**\n- **[User guide and resources]({a["guide"]})**\n- **[Download {a["asset"]}]({RELEASE}{a["asset"]})**' for a in apps)
+    screenshots = "| " + " | ".join(a["name"] for a in apps) + " |\n| " + " | ".join("---" for a in apps) + " |\n| " + " | ".join(f'[View screenshot]({RELEASE}{a["screenshot"]})' for a in apps) + " |"
     downloads = '<h1>Download AAIAW tools</h1><p>Free educational tools, no account or installation needed for standalone HTML. Extract ZIP files before opening their index.html.</p>'
     tutorials = '<h1>Try the fictional examples</h1><p>Follow these short walkthroughs. Check off each step as you go; progress is not stored.</p>'
     status = '<h1>Project status</h1><p>Versions below come from the maintained application registry. Build and release links point to live GitHub results; this page is not an uptime monitor.</p>'
@@ -89,7 +113,7 @@ def outputs(apps):
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{xml_escape(url)}</loc></url>\n" for url in urls) + "</urlset>\n"
     return {
         "index.html": replace_region(homepage, "APP_CATALOG", "\n".join(map(card, apps))),
-        "README.md": replace_region(readme, "APP_CATALOG", table),
+        "README.md": replace_region(replace_region(replace_region(readme, "APP_CATALOG", table), "APP_DETAILS", details), "APP_SCREENSHOTS", screenshots),
         "downloads.html": page("Downloads", "Download AAIAW standalone HTML tools and learning kits.", "downloads.html", downloads),
         "tutorials.html": page("Tutorials", "Try step-by-step fictional business workflow examples.", "tutorials.html", tutorials),
         "status.html": page("Project status", "AAIAW tool versions, build status and release information.", "status.html", status),

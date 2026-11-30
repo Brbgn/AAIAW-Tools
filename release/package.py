@@ -3,14 +3,12 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "release-assets"
-EXCEL = "01-Excel-Difference-Detective"
-SOP = "04-SOP-Knowledge-Kit"
-MEETING = "05-Meeting-Intelligence-Tracker"
 
 
 def add_tree(archive, directory):
@@ -35,27 +33,42 @@ def main():
         ]
     }
     (OUT / "runtime-sbom.cdx.json").write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
-    shutil.copyfile(ROOT / EXCEL / "index.html", OUT / "Excel-Difference-Detective.html")
-    shutil.copyfile(ROOT / MEETING / "index.html", OUT / "Meeting-Intelligence-Tracker.html")
-    with zipfile.ZipFile(OUT / "SOP-Knowledge-Kit.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        add_tree(z, SOP)
-        z.write(ROOT / "LICENSE", "LICENSE")
-        z.writestr("index.html", '<!doctype html><html lang="en"><meta charset="utf-8"><title>AAIAW SOP Knowledge Kit</title><h1>AAIAW SOP Knowledge Kit</h1><p><a href="04-SOP-Knowledge-Kit/index.html">Open the fictional SOP catalog</a></p><p><a href="https://brbgn.github.io/AAIAW-Tools/">All AAIAW tools online</a></p></html>')
+    apps = json.loads((ROOT / "apps.json").read_text(encoding="utf-8"))
+    for app in apps:
+        slug = app["slug"]
+        asset = app["asset"]
+        if app["package"] == "html":
+            shutil.copyfile(ROOT / slug / "index.html", OUT / asset)
+        elif app["package"] == "zip":
+            with zipfile.ZipFile(OUT / asset, "w", zipfile.ZIP_DEFLATED) as z:
+                add_tree(z, slug)
+                z.write(ROOT / "LICENSE", "LICENSE")
+                z.writestr("index.html", '<!doctype html><html lang="en"><meta charset="utf-8"><title>AAIAW learning kit</title><h1>AAIAW learning kit</h1><p><a href="' + slug + '/index.html">Open the kit</a></p><p><a href="https://brbgn.github.io/AAIAW-Tools/">All AAIAW tools online</a></p></html>')
+        else:
+            raise ValueError(f"Unknown packaging type: {app['package']}")
     with zipfile.ZipFile(OUT / "AAIAW-Complete-Collection.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        for directory in (EXCEL, SOP, MEETING, "docs", "assets/branding"):
-            add_tree(z, directory)
-        for name in ("index.html", "downloads.html", "tutorials.html", "status.html", "apps.json", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md", "AGENTS.md", "CONTRIBUTING.md", "SECURITY.md", "SUPPORT.md", "ACCESSIBILITY.md", "CODE_OF_CONDUCT.md", "CITATION.cff"):
+        # Include the complete tracked source tree, including development guides
+        # and their linked resources; never include untracked local data.
+        tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode("utf-8").split("\0")
+        for name in sorted(filter(None, tracked)):
             z.write(ROOT / name, name)
         z.write(OUT / "runtime-sbom.cdx.json", "runtime-sbom.cdx.json")
-    for name in ("excel-screenshot.png", "sop-screenshot.png", "meeting-screenshot.png", "social-preview.png"):
+    for name in [a["screenshot"] for a in apps] + ["social-preview.png"]:
         path = OUT / name
         assert path.is_file() and path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), f"Missing PNG {name}"
     for path in OUT.glob("*.zip"):
         with zipfile.ZipFile(path) as z:
             assert z.testzip() is None, path
             assert "index.html" in z.namelist()
+            if path.name == "AAIAW-Complete-Collection.zip":
+                assert {"apps.json", "docs/REPOSITORY_MAP.md", "tests/browser.test.cjs"}.issubset(z.namelist())
+                for app in apps:
+                    assert app["slug"] + "/index.html" in z.namelist()
+                    for legacy in app.get("legacyPaths", []):
+                        assert z.read(legacy + "/index.html") == z.read(app["slug"] + "/index.html")
     assets = sorted(p for p in OUT.iterdir() if p.is_file() and p.name != "SHA256SUMS.txt")
-    assert len(assets) == 9, "Unexpected release asset count"
+    expected = {a["asset"] for a in apps} | {a["screenshot"] for a in apps} | {"AAIAW-Complete-Collection.zip", "social-preview.png", "runtime-sbom.cdx.json"}
+    assert {p.name for p in assets} == expected, "Unexpected or missing release assets"
     (OUT / "SHA256SUMS.txt").write_text("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in assets), encoding="utf-8")
     print(f"Packaged and checksummed {len(assets)} assets for v{manifest['version']}")
 

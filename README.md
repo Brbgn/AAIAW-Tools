@@ -28,45 +28,50 @@
 | --- | --- | --- |
 | #05 | [Meeting Intelligence & Action Tracker](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/) | Turn meeting notes into proposed commitments with an AI assistant. Review updates, track deadlines and prepare the next meeting. |
 | #04 | [SOP Knowledge Kit](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/) | Turn scattered process information into readable procedures. Browse a fictional SOP catalog, download an Excel ledger, and explore editable Word templates. |
-| #03 | [Excel Difference Detective](https://brbgn.github.io/AAIAW-Tools/01-Excel-Difference-Detective/) | Compare original and updated Excel or CSV files by ID, review changes and export a difference report. |
+| #03 | [Excel Difference Detective](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/) | Compare original and updated Excel or CSV files by ID, review changes and export a difference report. |
 <!-- END APP_CATALOG -->
 
+<!-- BEGIN APP_DETAILS -->
 ## AAIAW #05: Meeting Intelligence & Action Tracker
 
-- **[Launch the tracker](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/)** to record commitments across recurring meetings.
-- **[Read the guide](05-Meeting-Intelligence-Tracker/README.md)** and try the [fictional meeting examples](05-Meeting-Intelligence-Tracker/examples/).
-- **[Download the standalone HTML](05-Meeting-Intelligence-Tracker/index.html)** using GitHub’s Download raw file control, then open it in a browser that permits local HTML files. Do not use Save page as on the GitHub file viewer. The tracker uses manual prompt and response exchange with an approved AI assistant; no API key is required.
+Turn meeting notes into proposed commitments with an AI assistant. Review updates, track deadlines and prepare the next meeting.
+
+- **[Open online](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/)**
+- **[User guide and resources](05-Meeting-Intelligence-Tracker/README.md)**
+- **[Download Meeting-Intelligence-Tracker.html](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Meeting-Intelligence-Tracker.html)**
 
 ## AAIAW #04: SOP Knowledge Kit
 
-- **[Explore the searchable example SOP catalog](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/)** with Finance, IT, and People Operations examples.
-- **[Download the Excel master ledger](04-SOP-Knowledge-Kit/SOP_Master_Ledger.xlsx)** for categories, links, owners, review dates, and change tracking.
-- **[Use the Word SOP template](04-SOP-Knowledge-Kit/SOP_Template.docx)** and [completed expense example](04-SOP-Knowledge-Kit/FIN-001_Expense_Reimbursement.docx).
-- **[Read the fictional source pack](04-SOP-Knowledge-Kit/Source_Pack/)** and [reuse the AI workflow prompts](04-SOP-Knowledge-Kit/AI_SOP_Workflow_Prompts.txt).
-- **[Read the full #04 guide](04-SOP-Knowledge-Kit/README.md)** for the limits of AI-assisted SOP creation and retrieval.
+Turn scattered process information into readable procedures. Browse a fictional SOP catalog, download an Excel ledger, and explore editable Word templates.
+
+- **[Open online](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/)**
+- **[User guide and resources](04-SOP-Knowledge-Kit/README.md)**
+- **[Download SOP-Knowledge-Kit.zip](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/SOP-Knowledge-Kit.zip)**
 
 ## AAIAW #03: Excel Difference Detective
 
-- **[Launch the online tool](https://brbgn.github.io/AAIAW-Tools/01-Excel-Difference-Detective/)** in your browser. No account or installation is required.
-- **[Get the sample Excel files and instructions](01-Excel-Difference-Detective/README.md)** from the tool's folder.
-- **[Explore the source code](01-Excel-Difference-Detective/index.html)** or use GitHub’s Download raw file control to run the HTML locally.
-- **[Use the starter prompt](01-Excel-Difference-Detective/Codex_Build_Prompt.txt)** to explore building a similar app with an AI coding assistant.
+Compare original and updated Excel or CSV files by ID, review changes and export a difference report.
 
-To try a ready-made example, open the app and select **Try sample data**. The sample workbooks use fictional project records.
+- **[Open online](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/)**
+- **[User guide and resources](03-Excel-Difference-Detective/README.md)**
+- **[Download Excel-Difference-Detective.html](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Excel-Difference-Detective.html)**
+<!-- END APP_DETAILS -->
 
 ## Application screenshots
 
 Real screenshots are produced from the fictional demonstrations as part of collection releases. [Browse the screenshot and download assets](https://github.com/Brbgn/AAIAW-Tools/releases/latest).
 
-| Excel Difference Detective | SOP Knowledge Kit | Meeting Intelligence |
+<!-- BEGIN APP_SCREENSHOTS -->
+| Meeting Intelligence & Action Tracker | SOP Knowledge Kit | Excel Difference Detective |
 | --- | --- | --- |
-| [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/excel-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/sop-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/meeting-screenshot.png) |
+| [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/meeting-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/sop-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/excel-screenshot.png) |
+<!-- END APP_SCREENSHOTS -->
 
 ## Repository structure
 
 The [application registry](apps.json) is the source of truth for the catalog. See the [starter kit](templates/application-starter/README.md) for future episodes and [quality reports](docs/QUALITY_REPORTS.md) for benchmark, visual, Lighthouse and coverage reports.
 
-Each episode has a numbered folder with its demonstration, sample data, and documentation. The repository homepage is in `index.html`. The historical `01-Excel-Difference-Detective` path is kept for compatibility with existing Episode 03 links.
+Each episode has a numbered folder with its demonstration, sample data, and documentation. The repository homepage is in `index.html`. The canonical Excel folder is `03-Excel-Difference-Detective`; the historical `01-Excel-Difference-Detective` path is a synchronized compatibility mirror. See the [complete repository map](docs/REPOSITORY_MAP.md).
 
 ## Maintenance and validation
 
@@ -79,6 +84,7 @@ For maintainers, run the dependency-free repository checks and browser tests fro
 ```sh
 python3 tests/check_repository.py
 python3 scripts/generate_catalog.py --check
+python3 scripts/sync_legacy.py --check
 npm ci
 npx playwright install chromium firefox webkit
 npm test
@@ -99,6 +105,7 @@ The repository checks cover internal links, Office package integrity, actual sam
 | Resource | Purpose |
 | --- | --- |
 | [Architecture](docs/ARCHITECTURE.md) | How the static tools work |
+| [Repository map](docs/REPOSITORY_MAP.md) | Canonical folders, naming and generated files |
 | [Privacy](docs/PRIVACY.md) | Data processing and storage limitations |
 | [Design system](docs/DESIGN_SYSTEM.md) | Consistent AAIAW product identity |
 | [Development guide](docs/DEVELOPMENT_GUIDE.md) | Tests, branches and publishing |
