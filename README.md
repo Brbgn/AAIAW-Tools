@@ -8,7 +8,7 @@
 [![Open issues](https://img.shields.io/github/issues/Brbgn/AAIAW-Tools)](https://github.com/Brbgn/AAIAW-Tools/issues)
 [![Code scanning](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml)
 
-**[Open the tools website](https://brbgn.github.io/AAIAW-Tools/) · [Get the latest downloads](https://github.com/Brbgn/AAIAW-Tools/releases/latest) · [Getting started](docs/GETTING_STARTED.md) · [Contributing](CONTRIBUTING.md)**
+**[Open the tools website](https://brbgn.github.io/AAIAW-Tools/) · [Download center](https://brbgn.github.io/AAIAW-Tools/downloads.html) · [Tutorials](https://brbgn.github.io/AAIAW-Tools/tutorials.html) · [Project status](https://brbgn.github.io/AAIAW-Tools/status.html) · [Getting started](docs/GETTING_STARTED.md) · [Contributing](CONTRIBUTING.md)**
 
 ## Contents
 
@@ -23,11 +23,13 @@
 
 ## Available tools and learning kits
 
+<!-- BEGIN APP_CATALOG -->
 | Episode | Resource | What it does |
 | --- | --- | --- |
-| #05 | [Meeting Intelligence & Action Tracker](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/) | Extract meeting commitments with an AI assistant, review updates, and maintain an action tracker across meetings. |
-| #04 | [SOP Knowledge Kit](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/) | Turn scattered fictional evidence into clear SOPs, organize them in a searchable ledger, and maintain change history. |
-| #03 | [Excel Difference Detective](https://brbgn.github.io/AAIAW-Tools/01-Excel-Difference-Detective/) | Compare two Excel or CSV files by a unique ID, review changes, and export a detailed CSV report. |
+| #05 | [Meeting Intelligence & Action Tracker](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/) | Turn meeting notes into proposed commitments with an AI assistant. Review updates, track deadlines and prepare the next meeting. |
+| #04 | [SOP Knowledge Kit](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/) | Turn scattered process information into readable procedures. Browse a fictional SOP catalog, download an Excel ledger, and explore editable Word templates. |
+| #03 | [Excel Difference Detective](https://brbgn.github.io/AAIAW-Tools/01-Excel-Difference-Detective/) | Compare original and updated Excel or CSV files by ID, review changes and export a difference report. |
+<!-- END APP_CATALOG -->
 
 ## AAIAW #05: Meeting Intelligence & Action Tracker
 
@@ -62,6 +64,8 @@ Real screenshots are produced from the fictional demonstrations as part of colle
 
 ## Repository structure
 
+The [application registry](apps.json) is the source of truth for the catalog. See the [starter kit](templates/application-starter/README.md) for future episodes and [quality reports](docs/QUALITY_REPORTS.md) for benchmark, visual, Lighthouse and coverage reports.
+
 Each episode has a numbered folder with its demonstration, sample data, and documentation. The repository homepage is in `index.html`. The historical `01-Excel-Difference-Detective` path is kept for compatibility with existing Episode 03 links.
 
 ## Maintenance and validation
@@ -74,7 +78,8 @@ For maintainers, run the dependency-free repository checks and browser tests fro
 
 ```sh
 python3 tests/check_repository.py
-npm install
+python3 scripts/generate_catalog.py --check
+npm ci
 npx playwright install chromium firefox webkit
 npm test
 ```
@@ -98,6 +103,7 @@ The repository checks cover internal links, Office package integrity, actual sam
 | [Design system](docs/DESIGN_SYSTEM.md) | Consistent AAIAW product identity |
 | [Development guide](docs/DEVELOPMENT_GUIDE.md) | Tests, branches and publishing |
 | [Roadmap](docs/ROADMAP.md) | Development priorities |
+| [Quality reports](docs/QUALITY_REPORTS.md) | Visual regression, performance, coverage and live checks |
 | [Support](SUPPORT.md) | Help and bug reporting |
 | [Security](SECURITY.md) | Private vulnerability reporting |
 | [Accessibility](ACCESSIBILITY.md) | Accessibility goals and feedback |

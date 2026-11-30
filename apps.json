@@ -1,0 +1,56 @@
+[
+  {
+    "episode": 5,
+    "slug": "05-Meeting-Intelligence-Tracker",
+    "name": "Meeting Intelligence & Action Tracker",
+    "category": "Meeting management",
+    "version": "1.1.0",
+    "description": "Turn meeting notes into proposed commitments with an AI assistant. Review updates, track deadlines and prepare the next meeting.",
+    "guide": "05-Meeting-Intelligence-Tracker/README.md",
+    "asset": "Meeting-Intelligence-Tracker.html",
+    "kind": "Standalone HTML",
+    "screenshot": "meeting-screenshot.png",
+    "tutorial": [
+      "Open the tracker and select Try demo.",
+      "Explore the dashboard and existing commitments.",
+      "Create a new workspace and follow the fictional example import instructions.",
+      "Review each proposal before applying it, then export a backup."
+    ]
+  },
+  {
+    "episode": 4,
+    "slug": "04-SOP-Knowledge-Kit",
+    "name": "SOP Knowledge Kit",
+    "category": "Knowledge management",
+    "version": "1.1.0",
+    "description": "Turn scattered process information into readable procedures. Browse a fictional SOP catalog, download an Excel ledger, and explore editable Word templates.",
+    "guide": "04-SOP-Knowledge-Kit/README.md",
+    "asset": "SOP-Knowledge-Kit.zip",
+    "kind": "ZIP learning kit",
+    "screenshot": "sop-screenshot.png",
+    "tutorial": [
+      "Open the catalog and search for expense.",
+      "Read FIN-001 and identify the pilot conditions.",
+      "Compare the fictional source pack with the approved decision and evidence register.",
+      "Download the master ledger and Word template to practice documenting another fictional process."
+    ]
+  },
+  {
+    "episode": 3,
+    "slug": "01-Excel-Difference-Detective",
+    "name": "Excel Difference Detective",
+    "category": "Spreadsheets",
+    "version": "1.1.0",
+    "description": "Compare original and updated Excel or CSV files by ID, review changes and export a difference report.",
+    "guide": "01-Excel-Difference-Detective/README.md",
+    "asset": "Excel-Difference-Detective.html",
+    "kind": "Standalone HTML",
+    "screenshot": "excel-screenshot.png",
+    "tutorial": [
+      "Open the tool and select Try sample data.",
+      "Check the totals: six added, four removed, eight changed records and eleven changed fields.",
+      "Filter or search the results.",
+      "Export the full report. Then try the fictional workbook files in the episode guide."
+    ]
+  }
+]

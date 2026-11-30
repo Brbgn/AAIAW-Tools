@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://brbgn.github.io/AAIAW-Tools/sitemap.xml

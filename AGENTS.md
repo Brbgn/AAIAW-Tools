@@ -24,3 +24,5 @@ Actual AI at Work is a public collection of practical educational tools for non-
 3. Update the episode documentation and central changelog. Use a descriptive commit or pull request and report verified tests and remaining limitations.
 4. Merge substantial changes only after review and successful validation. Never claim tests were run if they were not.
 5. Follow the [design system](docs/DESIGN_SYSTEM.md), [development guide](docs/DEVELOPMENT_GUIDE.md), and [privacy policy](docs/PRIVACY.md). Keep the collection release manifest separate from episode version numbers.
+
+6. For a new episode use the [starter kit](templates/application-starter/README.md) and update [apps.json](apps.json), regenerate public pages with python3 scripts/generate_catalog.py, then update release packaging and run the [quality checks](docs/QUALITY_REPORTS.md). Avoid manual edits inside generated catalog regions.

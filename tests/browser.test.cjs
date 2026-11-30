@@ -237,3 +237,16 @@ test('Mobile layout and selected accessibility rules on public tools', async () 
     assert.deepEqual(result.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})), [], route+' selected accessibility checks');
   }
 }, {viewport:{width:390,height:844},deviceScaleFactor:1}));
+
+test('Registry-generated download catalog and tutorial checklist', async () => withPage(async page => {
+  const apps = require('../apps.json');
+  await page.goto(base+'/downloads.html');
+  for(const app of apps){
+    assert.equal(await page.getByRole('link',{name:'Download '+app.asset,exact:true}).count(),1);
+  }
+  await page.goto(base+'/tutorials.html');
+  assert.equal(await page.getByRole('checkbox').count(),apps.reduce((n,a)=>n+a.tutorial.length,0));
+  const first=page.getByRole('checkbox').first();
+  await first.check();
+  assert.equal(await first.isChecked(),true);
+}, {viewport:{width:390,height:844},deviceScaleFactor:1}));
