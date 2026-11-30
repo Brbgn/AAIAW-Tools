@@ -1,5 +1,11 @@
 # AAIAW changelog
 
+## Professional repository standards (2026-11-30)
+
+- Add shared branding, dynamic README badges, documentation, contribution and security policies, and GitHub issue/PR templates.
+- Introduce pinned development dependencies, cross-browser regression tests, mobile layout and selected accessibility checks, Dependabot and CodeQL configuration.
+- Add collection release packaging with downloadable standalone tools, example kits, actual screenshots and SHA-256 checksums. Individual tool versions remain 1.1.0; this is the initial official collection release.
+
 Versions are assigned per episode. Educational demonstrations use fictional data. The historical episode 03 directory remains unchanged to preserve public links.
 
 ## Quality pass (2026-11-30)

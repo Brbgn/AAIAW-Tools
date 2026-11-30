@@ -1,0 +1,15 @@
+# Security policy
+
+## Supported versions
+
+Security fixes target the latest published versions of AAIAW tools. Older downloaded HTML files are not updated automatically. Check the [release notes](CHANGELOG.md) for newer copies.
+
+## Reporting vulnerabilities
+
+Use [GitHub private vulnerability reporting](https://github.com/Brbgn/AAIAW-Tools/security/advisories/new) if enabled. If unavailable, contact the maintainer privately through an established channel and request a secure reporting route. Do not disclose exploit details, credentials or sensitive records in a public issue.
+
+Provide the tool and version, affected browser, minimal fictional reproduction, expected and actual behavior, potential impact and suggested mitigation if known. Do not test against third-party data or systems without authorization.
+
+The maintainer will review reports as availability permits. There is no guaranteed response SLA, bug bounty, or security certification. Coordinate disclosure before publishing sensitive findings.
+
+See [privacy and data handling](docs/PRIVACY.md) for operational limitations.
