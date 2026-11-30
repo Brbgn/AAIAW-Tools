@@ -1,0 +1,3 @@
+# Reusable AI build prompt
+
+Build an AAIAW educational browser tool for the defined business problem. Start by specifying inputs, expected output, limitations, and a fictional example with independently verified results. Follow the repository's development rules and design system. Keep runtime dependencies minimal; never add a server, telemetry, API key or external AI service without approval. Use accessible controls, responsive layouts, safe rendering and explicit validation. Add regression tests for the actual workflow and errors. Preserve existing published paths. Update the registry and documentation. Do not claim testing or privacy guarantees beyond verified evidence.
