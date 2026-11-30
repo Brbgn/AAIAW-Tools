@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --package-lock-only --ignore-scripts
-      - name: Emit exact generated lock for maintainer review
+      - run: python3 scripts/generate_catalog.py
+      - name: Emit exact generated public files for maintainer review
         run: |
-          node -e 'const s=Buffer.from(require("fs").readFileSync("package-lock.json")).toString("base64");for(let i=0;i<s.length;i+=2000)console.log("AAIAW_LOCK:"+s.slice(i,i+2000))'
+          node -e 'const fs=require("fs");for(const p of ["index.html","README.md","downloads.html","tutorials.html","status.html","sitemap.xml","robots.txt"]){const s=fs.readFileSync(p).toString("base64");for(let i=0;i<s.length;i+=2000)console.log("AAIAW_GENERATED:"+p+":"+s.slice(i,i+2000))}'

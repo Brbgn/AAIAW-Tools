@@ -8,7 +8,7 @@
 [![Open issues](https://img.shields.io/github/issues/Brbgn/AAIAW-Tools)](https://github.com/Brbgn/AAIAW-Tools/issues)
 [![Code scanning](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml)
 
-**[Open the tools website](https://brbgn.github.io/AAIAW-Tools/) · [Get the latest downloads](https://github.com/Brbgn/AAIAW-Tools/releases/latest) · [Getting started](docs/GETTING_STARTED.md) · [Contributing](CONTRIBUTING.md)**
+**[Open the tools website](https://brbgn.github.io/AAIAW-Tools/) · [Download center](https://brbgn.github.io/AAIAW-Tools/downloads.html) · [Tutorials](https://brbgn.github.io/AAIAW-Tools/tutorials.html) · [Project status](https://brbgn.github.io/AAIAW-Tools/status.html) · [Getting started](docs/GETTING_STARTED.md) · [Contributing](CONTRIBUTING.md)**
 
 ## Contents
 
@@ -23,11 +23,13 @@
 
 ## Available tools and learning kits
 
+<!-- BEGIN APP_CATALOG -->
 | Episode | Resource | What it does |
 | --- | --- | --- |
 | #05 | [Meeting Intelligence & Action Tracker](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/) | Extract meeting commitments with an AI assistant, review updates, and maintain an action tracker across meetings. |
 | #04 | [SOP Knowledge Kit](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/) | Turn scattered fictional evidence into clear SOPs, organize them in a searchable ledger, and maintain change history. |
 | #03 | [Excel Difference Detective](https://brbgn.github.io/AAIAW-Tools/01-Excel-Difference-Detective/) | Compare two Excel or CSV files by a unique ID, review changes, and export a detailed CSV report. |
+<!-- END APP_CATALOG -->
 
 ## AAIAW #05: Meeting Intelligence & Action Tracker
 
@@ -74,7 +76,7 @@ For maintainers, run the dependency-free repository checks and browser tests fro
 
 ```sh
 python3 tests/check_repository.py
-npm install
+npm ci
 npx playwright install chromium firefox webkit
 npm test
 ```
