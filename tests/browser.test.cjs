@@ -132,8 +132,11 @@ test('Excel: only selected sheets are parsed; oversized selected sheet is reject
 });
 
 test('Excel: standalone HTML works offline', async () => withPage(async (page,context) => {
-  await context.setOffline(true);
+  // Block every HTTP(S) request before loading the local HTML. WebKit's
+  // offline emulation also rejects file:// navigation when enabled first.
+  await context.route(/^https?:\/\//, route => route.abort());
   await page.goto(pathToFileURL(path.join(root,excel,'index.html')).href);
+  await context.setOffline(true);
   await page.locator('#demoBtn').click();
   await page.locator('#resultsArea').waitFor({state:'visible'});
   await counts(page,[6,4,8,11]);
