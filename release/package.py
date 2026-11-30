@@ -64,8 +64,7 @@ def main():
                 assert {"apps.json", "docs/REPOSITORY_MAP.md", "tests/browser.test.cjs"}.issubset(z.namelist())
                 for app in apps:
                     assert app["slug"] + "/index.html" in z.namelist()
-                    for legacy in app.get("legacyPaths", []):
-                        assert z.read(legacy + "/index.html") == z.read(app["slug"] + "/index.html")
+                assert not any(name.startswith("01-Excel-Difference-Detective/") for name in z.namelist()), "Retired Excel path in release"
     assets = sorted(p for p in OUT.iterdir() if p.is_file() and p.name != "SHA256SUMS.txt")
     expected = {a["asset"] for a in apps} | {a["screenshot"] for a in apps} | {"AAIAW-Complete-Collection.zip", "social-preview.png", "runtime-sbom.cdx.json"}
     assert {p.name for p in assets} == expected, "Unexpected or missing release assets"
