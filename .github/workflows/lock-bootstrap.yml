@@ -1,0 +1,21 @@
+name: Generate dependency lock (bootstrap)
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  lock:
+    if: github.head_ref == 'aaiaw-maintainability-pass'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --package-lock-only --ignore-scripts
+      - name: Emit exact generated lock for maintainer review
+        run: |
+          node -e 'const s=Buffer.from(require("fs").readFileSync("package-lock.json")).toString("base64");for(let i=0;i<s.length;i+=2000)console.log("AAIAW_LOCK:"+s.slice(i,i+2000))'
