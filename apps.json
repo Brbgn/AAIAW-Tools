@@ -108,9 +108,6 @@
         "text": "6"
       }
     ],
-    "legacyPaths": [
-      "01-Excel-Difference-Detective"
-    ],
     "benchmark": "excel-csv"
   }
 ]

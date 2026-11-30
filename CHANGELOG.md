@@ -1,5 +1,10 @@
 # AAIAW changelog
 
+## Collection 1.2.2 (2026-11-30)
+
+- Retire the duplicate historical Excel folder with maintainer approval. Episode 03 is published at its canonical path only; old direct links must be updated.
+- Update internal guides, registry, release packaging and tests. Existing tool functionality and prior release assets are unchanged.
+
 ## Repository structure standardization (2026-11-30)
 
 - Give Episode 03 its canonical numbered folder and preserve all historical Excel URLs and downloads through a checked compatibility mirror.
@@ -19,7 +24,7 @@
 - Introduce pinned development dependencies, cross-browser regression tests, mobile layout and selected accessibility checks, Dependabot and CodeQL configuration.
 - Add collection release packaging with downloadable standalone tools, example kits, actual screenshots and SHA-256 checksums. Individual tool versions remain 1.1.0; this is the initial official collection release.
 
-Versions are assigned per episode. Educational demonstrations use fictional data. The historical episode 03 directory remains unchanged to preserve public links.
+Versions are assigned per episode. Educational demonstrations use fictional data. Episode 03 originally used a historical directory; the current canonical location is documented in the registry.
 
 ## Quality pass (2026-11-30)
 

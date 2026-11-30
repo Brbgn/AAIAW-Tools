@@ -4,7 +4,7 @@ Open the [AAIAW tools homepage](https://brbgn.github.io/AAIAW-Tools/). No coding
 
 | Tool | First exercise |
 | --- | --- |
-| [Excel Difference Detective](../01-Excel-Difference-Detective/README.md) | Compare the included fictional project records; review and export differences. |
+| [Excel Difference Detective](../03-Excel-Difference-Detective/README.md) | Compare the included fictional project records; review and export differences. |
 | [SOP Knowledge Kit](../04-SOP-Knowledge-Kit/README.md) | Explore the catalog, read the conflicting source pack and inspect the resulting SOP. |
 | [Meeting Tracker](../05-Meeting-Intelligence-Tracker/README.md) | Open Try demo; then practice importing fictional meeting responses. |
 

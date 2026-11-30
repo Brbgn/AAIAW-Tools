@@ -22,7 +22,6 @@ jobs:
         run: |
           python3 tests/check_repository.py
           python3 scripts/generate_catalog.py --check
-          python3 scripts/sync_legacy.py --check
   browser:
     name: Browser regression (${{ matrix.browser }})
     runs-on: ubuntu-24.04

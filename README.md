@@ -71,7 +71,7 @@ Real screenshots are produced from the fictional demonstrations as part of colle
 
 The [application registry](apps.json) is the source of truth for the catalog. See the [starter kit](templates/application-starter/README.md) for future episodes and [quality reports](docs/QUALITY_REPORTS.md) for benchmark, visual, Lighthouse and coverage reports.
 
-Each episode has a numbered folder with its demonstration, sample data, and documentation. The repository homepage is in `index.html`. The canonical Excel folder is `03-Excel-Difference-Detective`; the historical `01-Excel-Difference-Detective` path is a synchronized compatibility mirror. See the [complete repository map](docs/REPOSITORY_MAP.md).
+Each episode has a numbered folder with its demonstration, sample data, and documentation. The repository homepage is in `index.html`. The Excel folder is `03-Excel-Difference-Detective`, matching its episode number. See the [complete repository map](docs/REPOSITORY_MAP.md).
 
 ## Maintenance and validation
 
@@ -84,7 +84,6 @@ For maintainers, run the dependency-free repository checks and browser tests fro
 ```sh
 python3 tests/check_repository.py
 python3 scripts/generate_catalog.py --check
-python3 scripts/sync_legacy.py --check
 npm ci
 npx playwright install chromium firefox webkit
 npm test
