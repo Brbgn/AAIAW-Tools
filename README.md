@@ -1,6 +1,6 @@
 # AAIAW Tools
 
-**Actual AI at Work (AAIAW)** is a collection of practical mini-tools and AI workflows for everyday office tasks. The examples are designed to be useful even if you have never written code.
+**Actual AI at Work (AAIAW)** is a collection of practical tools and AI workflows that help you turn everyday office tasks into repeatable processes. Each example tackles a real workplace problem using fictional sample data, so you can follow along even if you have never written code.
 
 ## Available tools and learning kits
 
