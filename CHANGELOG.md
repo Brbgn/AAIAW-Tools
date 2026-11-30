@@ -1,0 +1,36 @@
+# AAIAW changelog
+
+Versions are assigned per episode. Educational demonstrations use fictional data. The historical episode 03 directory remains unchanged to preserve public links.
+
+## Quality pass (2026-11-30)
+
+### Episode 03 · Excel Difference Detective 1.1.0
+
+- Load selected worksheets on demand; bound input size and decompressed XML size.
+- Normalize additional decimal representations without treating leading-zero IDs as ordinary numbers.
+- Strengthen CSV export handling of leading control characters.
+- Align navigation, branding and download instructions.
+
+### Episode 04 · SOP Knowledge Kit 1.1.0
+
+- Surface unresolved approval exceptions in the online FIN-001 decision table.
+- Preserve the fictional source decisions and policy version 2.0; the learning kit version is separate from the SOP version.
+- Align the catalog branding and document the online clarification.
+
+### Episode 05 · Meeting Intelligence & Action Tracker 1.1.0
+
+- Warn before discarding unsaved meeting drafts and review decisions.
+- Add a single record editing dialog and live tracker search.
+- Label manual amendments separately from source evidence, retaining previous records in history.
+- Align navigation and branding. See the [episode changelog](05-Meeting-Intelligence-Tracker/CHANGELOG.md).
+
+### Repository
+
+- Add shared development and publication rules, repository checks, browser regression tests and a bug-report template.
+- Add consistent release labels and navigation on the public landing page.
+
+## Previous published resources
+
+- Episode 05: standalone meeting tracker, AI response review, local workspaces, backup and reporting.
+- Episode 04: searchable fictional SOP catalog, evidence and change registers, editable Word and Excel learning resources.
+- Episode 03: browser-based comparison of XLSX and CSV files, sample workbooks and exportable difference reports.

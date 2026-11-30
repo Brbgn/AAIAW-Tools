@@ -1,10 +1,10 @@
 # Meeting Intelligence & Action Tracker
 
-Actual AI at Work / 05
+Actual AI at Work / 05 · Version 1.1.0
 
 Keep a record of commitments across recurring meetings. Use an AI assistant to extract proposals from notes, then review the proposed changes in the tracker before they are recorded.
 
-**[Launch the application](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/)** or use GitHub’s download control on [index.html](index.html) and open the downloaded file in a modern browser that permits local HTML files. The tracker requires no account, API key or additional software.
+**[Launch the application](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/)** or open [index.html](index.html) on GitHub and use its Download raw file control (not Save page as) and open the downloaded file in a modern browser that permits local HTML files. The tracker requires no account, API key or additional software.
 
 ## Record a meeting
 
@@ -33,8 +33,8 @@ The [sample backup](examples/demo-workspace.json) and [sample CSV](examples/samp
 ## Use the tracker between meetings
 
 - **Dashboard:** See overdue records, upcoming deadlines and completion counts by owner.
-- **Tracker:** Search records, filter by status or type, add or edit records manually and export CSV for Excel or other spreadsheet software.
-- **History:** Inspect recorded meeting notes and accepted changes, including their supporting quotations.
+- **Tracker:** Search records as you type, filter by status or type, add or edit records in one dialog and export CSV for Excel or other spreadsheet software.
+- **History:** Inspect recorded meeting notes and accepted changes, including their supporting quotations. Manual amendments are labeled separately; the previous record and quotation remain in the change history.
 - **Agenda & email:** Prepare a next-meeting agenda and copy a follow-up draft. Review the draft before sending it.
 - **Data:** Export or restore a JSON backup. A CSV export is for reporting and cannot restore meeting history.
 
@@ -42,7 +42,7 @@ The [sample backup](examples/demo-workspace.json) and [sample CSV](examples/samp
 
 The application does not send notes or tracker data to a server. It generates a prompt for manual use with an external AI assistant. Submitting that prompt shares its contents with the chosen service, including the notes and existing records. Follow organizational data handling policies and do not publish real workplace data in public repositories.
 
-Browser storage is not encrypted by the application. It may be unavailable in restricted browsers or cleared by browser policies. Storage is specific to the browser profile and site or file location; moving from a downloaded copy to a hosted copy does not transfer records automatically. Keep JSON backups in an approved location and restore them when moving between copies. Use one tab per tracker. If another tab changes the saved data, export your unsaved work and reload. If existing storage cannot be read, it is preserved until you explicitly restore a backup.
+Browser storage is not encrypted by the application. It may be unavailable in restricted browsers or cleared by browser policies. Storage is specific to the browser profile and site or file location; moving from a downloaded copy to a hosted copy does not transfer records automatically. Keep JSON backups in an approved location and restore them when moving between copies. Unapplied meeting drafts are not persisted; the app asks before discarding them when switching workspaces or leaving the page. Copy important notes or AI responses separately. Use one tab per tracker. If another tab changes the saved data, export your unsaved work and reload. If existing storage cannot be read, it is preserved until you explicitly restore a backup.
 
 The tracker does not provide shared access, live transcription or automatic email delivery. It checks the structure of AI responses and whether evidence quotations appear in the notes. Read the original notes to verify the meaning of each quotation and check for missing commitments.
 
