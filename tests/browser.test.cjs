@@ -13,9 +13,10 @@ const engine = process.env.BROWSER || 'chromium';
 assert.ok(['chromium','firefox','webkit'].includes(engine), 'Unsupported browser engine');
 
 const root = path.resolve(__dirname, '..');
-const excel = '01-Excel-Difference-Detective';
-const meeting = '05-Meeting-Intelligence-Tracker';
-const sop = '04-SOP-Knowledge-Kit';
+const registry = require('../apps.json');
+const excel = registry.find(a=>a.episode===3).slug;
+const meeting = registry.find(a=>a.episode===5).slug;
+const sop = registry.find(a=>a.episode===4).slug;
 let browser, server, base;
 
 before(async () => {
@@ -221,7 +222,7 @@ test('SOP catalog: search and unresolved FIN-001 decision routes', async () => w
 
 test('Mobile layout and selected accessibility rules on public tools', async () => withPage(async page => {
   const axe = await fs.readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
-  const pages = ['/', '/'+excel+'/', '/'+sop+'/', '/'+meeting+'/'];
+  const pages = ['/', ...registry.map(a=>'/'+a.slug+'/')];
   for (const route of pages) {
     await page.goto(base+route);
     if (route.includes(meeting)) await page.locator('#demo').click();
@@ -250,3 +251,16 @@ test('Registry-generated download catalog and tutorial checklist', async () => w
   await first.check();
   assert.equal(await first.isChecked(),true);
 }, {viewport:{width:390,height:844},deviceScaleFactor:1}));
+
+test('Legacy Excel public paths remain functional and byte-identical', async () => withPage(async page => {
+  const app = registry.find(a=>a.episode===3);
+  for(const legacy of app.legacyPaths){
+    for(const name of ['index.html','Sample_Original.xlsx','Sample_Updated.xlsx','Sample_Difference_Report.csv','Codex_Build_Prompt.txt']){
+      assert.deepEqual(await fs.readFile(path.join(root,legacy,name)),await fs.readFile(path.join(root,app.slug,name)),name);
+    }
+    await page.goto(base+'/'+legacy+'/');
+    await page.locator('#demoBtn').click();
+    await page.locator('#resultsArea').waitFor();
+    await counts(page,[6,4,8,11]);
+  }
+}));

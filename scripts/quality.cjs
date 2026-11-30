@@ -10,6 +10,7 @@ const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'quality-reports');
 const baseline = path.join(root, 'visual-baseline');
 const registry = require('../apps.json');
+const {demo} = require('./demo.cjs');
 
 function comparePixels(a, b) {
   assert.equal(a.width,b.width,'Screenshot width changed');
@@ -36,26 +37,13 @@ async function serve(){
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
   return {server,base:'http://127.0.0.1:'+server.address().port};
 }
-async function demo(page, app, base){
-  await page.goto(base+'/'+app.slug+'/');
-  if(app.episode===3){
-    await page.locator('#demoBtn').click();
-    await page.locator('#resultsArea').waitFor();
-    await page.locator('#resultsArea').scrollIntoViewIfNeeded();
-  }else if(app.episode===5){
-    await page.locator('#demo').click();
-    await page.getByText('Total records',{exact:true}).waitFor();
-  }else{
-    await page.locator('.card').first().waitFor();
-  }
-}
 function coverageSummary(entries){
   return entries.filter(e=>e.text&&!e.text.includes('JSZip v3.10.1')&&!e.text.includes('JSZip v3.10')).map(e=>{
     const ranges=e.ranges||[];
     return {source:e.url||'inline',totalBytes:e.text.length,executedBytes:ranges.reduce((n,r)=>n+r.end-r.start,0)};
   });
 }
-async function benchmark(page,base){
+async function benchmark(page,base,app){
   const results=[];
   for(const size of [1000,10000,25000]){
     const make=updated=>{
@@ -65,7 +53,7 @@ async function benchmark(page,base){
     };
     const times=[];
     for(let i=0;i<3;i++){
-      await page.goto(base+'/01-Excel-Difference-Detective/');
+      await page.goto(base+'/'+app.slug+'/');
       await page.locator('#oldFile').setInputFiles(make(false));
       await page.locator('#newFile').setInputFiles(make(true));
       await page.waitForFunction(()=>!document.getElementById('compareBtn').disabled);
@@ -95,16 +83,18 @@ async function benchmark(page,base){
       const screenshot=await page.screenshot({path:path.join(out,app.screenshot),animations:'disabled'});
       const entries=await page.coverage.stopJSCoverage();
       coverage.push({episode:app.episode,scripts:coverageSummary(entries)});
-      const original=PNG.sync.read(await fs.readFile(path.join(baseline,app.screenshot)));
+      if(!app.baseline){visual.push({episode:app.episode,status:'first release: manual baseline review required'});continue;}
+      const original=PNG.sync.read(await fs.readFile(path.join(baseline,app.baseline,app.screenshot)));
       const ratio=comparePixels(original,PNG.sync.read(screenshot));
       visual.push({episode:app.episode,changedFraction:Math.round(ratio*10000)/10000,threshold:0.20});
     }
-    const benchmarks=await benchmark(page,base);
+    const benchmarks=[];
+    for(const app of registry.filter(a=>a.benchmark==='excel-csv'))benchmarks.push(...await benchmark(page,base,app));
     await fs.writeFile(path.join(out,'visual.json'),JSON.stringify(visual,null,2));
     await fs.writeFile(path.join(out,'coverage.json'),JSON.stringify({note:'Demo-path JavaScript source-range coverage, not branch or full-suite coverage. Lengths are JavaScript string offsets.',coverage},null,2));
     await fs.writeFile(path.join(out,'benchmarks.json'),JSON.stringify({note:'Fictional CSV comparison only; timing excludes upload/parse and is environment-specific.',browser:browser.version(),benchmarks},null,2));
     console.log(JSON.stringify({visual,benchmarks,coverage},null,2));
-    assert.ok(visual.every(x=>x.changedFraction<=x.threshold),'Visual change exceeds 20% of pixels at RGB threshold 48; review the screenshot report.');
+    assert.ok(visual.every(x=>x.status||x.changedFraction<=x.threshold),'Visual change exceeds 20% of pixels at RGB threshold 48; review the screenshot report.');
     await context.close();
   }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve))}
 })().catch(error=>{console.error(error);process.exitCode=1});

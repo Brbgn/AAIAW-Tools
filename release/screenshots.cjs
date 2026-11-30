@@ -4,6 +4,8 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require('playwright');
+const registry = require('../apps.json');
+const {demo} = require('../scripts/demo.cjs');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'release-assets');
 
@@ -28,18 +30,10 @@ const out = path.join(root, 'release-assets');
     const page=await context.newPage();
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(base+'/01-Excel-Difference-Detective/');
-    await page.locator('#demoBtn').click();
-    await page.locator('#resultsArea').waitFor();
-    await page.locator('#resultsArea').scrollIntoViewIfNeeded();
-    await page.screenshot({path:path.join(out,'excel-screenshot.png'),animations:'disabled'});
-    await page.goto(base+'/04-SOP-Knowledge-Kit/');
-    await page.locator('.card').first().waitFor();
-    await page.screenshot({path:path.join(out,'sop-screenshot.png'),animations:'disabled'});
-    await page.goto(base+'/05-Meeting-Intelligence-Tracker/');
-    await page.locator('#demo').click();
-    await page.getByText('Total records',{exact:true}).waitFor();
-    await page.screenshot({path:path.join(out,'meeting-screenshot.png'),animations:'disabled'});
+    for(const app of [...registry].reverse()){
+      await demo(page,app,base);
+      await page.screenshot({path:path.join(out,app.screenshot),animations:'disabled'});
+    }
     await page.setViewportSize({width:1280,height:640});
     const svg=await fs.readFile(path.join(root,'assets/branding/banner.svg'),'utf8');
     await page.setContent('<!doctype html><html lang="en"><meta charset="utf-8"><title>AAIAW social preview</title><style>body{margin:0}svg{display:block}</style><body>'+svg+'</body></html>');

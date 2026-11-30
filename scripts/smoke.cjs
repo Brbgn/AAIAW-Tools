@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const registry=require('../apps.json');
+const {demo,steps}=require('./demo.cjs');
 const base='https://brbgn.github.io/AAIAW-Tools/';
 (async()=>{
   const browser=await chromium.launch();
@@ -16,18 +17,13 @@ const base='https://brbgn.github.io/AAIAW-Tools/';
       assert.ok(await page.locator('h1').isVisible(),route+' missing heading');
     }
     for(const app of registry){
-      const response=await page.goto(base+app.slug+'/');
-      assert.ok(response?.ok(),app.name+' HTTP failure');
-      if(app.episode===3){
-        await page.locator('#demoBtn').click();
-        await page.locator('#resultsArea').waitFor();
-        assert.equal(await page.locator('#addedCount').textContent(),'6');
-      }else if(app.episode===5){
-        await page.locator('#demo').click();
-        await page.getByText('Total records',{exact:true}).waitFor();
-      }else{
-        await page.locator('#query').fill('expense');
-        assert.equal(await page.locator('.card:visible').count(),1);
+      await demo(page,app,base);
+      await steps(page,app.smoke);
+      for(const legacy of app.legacyPaths||[]){
+        const response=await page.goto(base+legacy+'/');
+        assert.ok(response?.ok(),legacy+' HTTP failure');
+        await steps(page,app.demo);
+        await steps(page,app.smoke);
       }
     }
     assert.deepEqual(errors,[]);

@@ -70,7 +70,8 @@ def check_links():
 
 
 def check_office_files():
-    files = sorted([*ROOT.glob("*/*.xlsx"), *ROOT.glob("*/*.docx")])
+    apps = json.loads((ROOT / "apps.json").read_text(encoding="utf-8"))
+    files = sorted({p for a in apps for pattern in ("*.xlsx", "*.docx") for p in (ROOT / a["slug"]).rglob(pattern)})
     for path in files:
         with zipfile.ZipFile(path) as archive:
             assert archive.testzip() is None, f"Corrupted ZIP: {path.name}"
@@ -119,7 +120,7 @@ def xlsx_records(path):
 
 
 def check_excel_sample():
-    folder = ROOT / "01-Excel-Difference-Detective"
+    folder = ROOT / "03-Excel-Difference-Detective"
     old = xlsx_records(folder / "Sample_Original.xlsx")
     new = xlsx_records(folder / "Sample_Updated.xlsx")
     changed = {key: sum(old[key].get(c, "") != new[key].get(c, "") for c in set(old[key]) | set(new[key])) for key in old.keys() & new.keys()}
