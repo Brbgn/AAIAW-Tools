@@ -43,3 +43,56 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
         run: npm test
+  package:
+    name: Validate release packaging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    needs: repository
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-package-lock
+      - run: npx playwright install --with-deps chromium
+      - run: node release/screenshots.cjs
+      - run: python3 release/package.py
+      - name: Verify release checksums
+        working-directory: release-assets
+        run: sha256sum --check SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aaiaw-release-assets
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    name: Publish new collection release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [repository, browser, package]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: aaiaw-release-assets
+          path: release-assets
+      - name: Publish only a new manifest version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 -c 'import json,re; v=json.load(open("release/manifest.json"))["version"]; assert re.fullmatch(r"\d+\.\d+\.\d+", v); print(v)')
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; preserving it."
+            exit 0
+          fi
+          (cd release-assets && sha256sum --check SHA256SUMS.txt)
+          gh release create "$tag" release-assets/* --target "$GITHUB_SHA" --title "AAIAW Tools $tag" --notes-file release/NOTES.md
