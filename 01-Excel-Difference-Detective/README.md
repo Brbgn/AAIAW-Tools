@@ -1,11 +1,11 @@
 # Excel Difference Detective
 
-A standalone browser tool for comparing `.xlsx` and `.csv` files by a unique record ID. Part of Actual AI at Work (AAIAW #03).
+Version 1.1.0. A standalone browser tool for comparing `.xlsx` and `.csv` files by a unique record ID. Part of Actual AI at Work (AAIAW #03).
 
 ## Try it
 
 - **Online:** [Open the application](https://brbgn.github.io/AAIAW-Tools/01-Excel-Difference-Detective/).
-- **Local:** Download [index.html](index.html) from GitHub, then open it in a modern browser that permits local HTML files. Select **Try sample data**.
+- **Local:** Open [index.html](index.html) on GitHub, use its Download raw file control (not Save page as), then open the downloaded HTML in a modern browser that permits local HTML files. Select **Try sample data**.
 - **Sample workbooks:** Upload [Sample_Original.xlsx](Sample_Original.xlsx) and [Sample_Updated.xlsx](Sample_Updated.xlsx). Choose worksheet `Projects` and unique ID `Record ID`.
 - **Sample report:** [Sample_Difference_Report.csv](Sample_Difference_Report.csv) contains the expected differences for the fictional workbooks.
 - **Make your own:** [Codex_Build_Prompt.txt](Codex_Build_Prompt.txt) provides the requirements and testing instructions for building a similar tool.
@@ -35,11 +35,11 @@ Each nonempty row needs a unique, nonblank ID. Both selected sheets need a heade
 
 ## Limitations
 
-- Supports standard `.xlsx` workbooks and UTF-8 CSV files, including UTF-8 BOM and UTF-16 files with a byte-order mark. Comma, semicolon and tab delimiters are supported. Legacy `.xls` and password-protected workbooks are unsupported.
-- The XLSX parser supports up to 125,000 worksheet rows and 201 columns. Populated worksheet data beyond the column limit is rejected. Empty formatted cells beyond that limit can be ignored. CSV file capacity depends on available browser memory, and large files may require substantial resources.
+- Supports standard `.xlsx` workbooks and CSV files encoded as UTF-8 (with or without BOM) or UTF-16 with a byte-order mark. Comma, semicolon and tab delimiters are supported. Legacy `.xls` and password-protected workbooks are unsupported.
+- Only selected worksheets are parsed; unsupported or oversized unrelated worksheets do not normally block a comparison. The XLSX parser supports up to 125,000 worksheet rows and 201 columns. Each input file is capped at 25 MiB, and each required decompressed XML entry (including shared strings) at 32 MiB. Populated worksheet data beyond the column limit is rejected. Empty formatted cells beyond that limit can be ignored. Large files can still require substantial browser memory; split them if the browser becomes unresponsive.
 - Compares stored cell values. Formatting, charts, macros, workbook formulas, and Excel's displayed date formatting are outside the comparison scope. Dates stored as Excel serial numbers remain numeric.
 - Formula results come from cached workbook values. Formulas are never recalculated. Missing cached results are reported as unverified and excluded from confirmed change counts. A record with confirmed differences can also contain unverified fields.
-- Numeric strings with standard decimal or scientific notation are compared by their exact numeric value. Text with leading zeros stays distinct. Other text comparisons preserve case and whitespace.
+- Numeric strings with decimal or scientific notation (including `+1`, `.5` and `1.`) are compared by their exact numeric value. Text with leading zeros stays distinct. Other text comparisons preserve case and whitespace.
 - Columns appearing in only one selected sheet are listed in the comparison notes and excluded from field comparisons. When no common non-ID columns exist, matching records are unverified.
 - CSV exports include the UTF-8 byte-order mark, quote fields and protect formula-like cells by prefixing text where needed. Open the CSV with the correct character encoding and review any import formatting in your spreadsheet application.
 
