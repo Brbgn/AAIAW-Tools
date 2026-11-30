@@ -14,7 +14,7 @@
 
 - **[Launch the tracker](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/)** to record commitments across recurring meetings.
 - **[Read the guide](05-Meeting-Intelligence-Tracker/README.md)** and try the [fictional meeting examples](05-Meeting-Intelligence-Tracker/examples/).
-- **[Download the standalone HTML](05-Meeting-Intelligence-Tracker/index.html)** for use in a browser that permits local HTML files. The tracker uses manual prompt and response exchange with an approved AI assistant; no API key is required.
+- **[Download the standalone HTML](05-Meeting-Intelligence-Tracker/index.html)** using GitHub’s Download raw file control, then open it in a browser that permits local HTML files. Do not use Save page as on the GitHub file viewer. The tracker uses manual prompt and response exchange with an approved AI assistant; no API key is required.
 
 ## AAIAW #04: SOP Knowledge Kit
 
@@ -28,14 +28,31 @@
 
 - **[Launch the online tool](https://brbgn.github.io/AAIAW-Tools/01-Excel-Difference-Detective/)** in your browser. No account or installation is required.
 - **[Get the sample Excel files and instructions](01-Excel-Difference-Detective/README.md)** from the tool's folder.
-- **[Explore the source code](01-Excel-Difference-Detective/index.html)** or download the HTML file from GitHub to run it locally.
+- **[Explore the source code](01-Excel-Difference-Detective/index.html)** or use GitHub’s Download raw file control to run the HTML locally.
 - **[Use the starter prompt](01-Excel-Difference-Detective/Codex_Build_Prompt.txt)** to explore building a similar app with an AI coding assistant.
 
 To try a ready-made example, open the app and select **Try sample data**. The sample workbooks use fictional project records.
 
 ## Repository structure
 
-Each episode has a numbered folder with its demonstration, sample data, and documentation. The repository homepage is in `index.html`.
+Each episode has a numbered folder with its demonstration, sample data, and documentation. The repository homepage is in `index.html`. The historical `01-Excel-Difference-Detective` path is kept for compatibility with existing Episode 03 links.
+
+## Maintenance and validation
+
+- [Release notes](CHANGELOG.md) track changes and per-tool versions.
+- [Development instructions](AGENTS.md) describe privacy, testing and publication standards.
+- [Report a bug](https://github.com/Brbgn/AAIAW-Tools/issues/new/choose) using fictional or sanitized data only.
+
+For maintainers, run the dependency-free repository checks and optional Chromium browser tests from the repository root:
+
+```sh
+python3 tests/check_repository.py
+npm install --no-save --no-package-lock playwright@1.56.1
+npx playwright install chromium
+node --test tests/browser.test.cjs
+```
+
+The repository checks cover internal links, Office package integrity, actual sample workbook totals and meeting example consistency. Browser tests cover the interactive upload, comparison, review, editing, search, backup and offline workflows. Browser dependencies are only for development tests; they are not required to use the published tools.
 
 ## Responsible use
 
