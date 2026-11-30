@@ -16,7 +16,7 @@ On Linux the Playwright install command may require --with-deps. Set BROWSER=fir
 
 ## Add a new episode
 
-Copy the [application starter](../templates/application-starter/README.md) to a new folder. Add a validated entry to [apps.json](../apps.json), then run python3 scripts/generate_catalog.py to regenerate the homepage, README table, downloads, tutorials, status and sitemap. Commit generated files together with registry changes. Set the registry package type, demo steps, smoke checks and visual baseline. Generic release packaging and screenshot capture use these fields. Add application-specific tests and any new runtime dependency notices. Run npm run check:registry to detect stale generated pages. See the [repository map](REPOSITORY_MAP.md) for naming and legacy-path policy.
+Copy the [application starter](../templates/application-starter/README.md) to a new folder. Add a validated entry to [apps.json](../apps.json), then run python3 scripts/generate_catalog.py to regenerate the homepage, README table, downloads, tutorials, status and sitemap. Commit generated files together with registry changes. Set the registry package type, demo steps, smoke checks and visual baseline. Generic release packaging and screenshot capture use these fields. Add the episode's tests/browser.cjs suite using the shared tests/browser-harness.cjs helpers and any new runtime dependency notices. The root test runner loads each registered episode suite. Run npm run check:registry to detect stale generated pages. See the [repository map](REPOSITORY_MAP.md) for naming and legacy-path policy.
 
 See [quality reports](QUALITY_REPORTS.md) for visual, benchmark, coverage, Lighthouse and live checks. Use npm run lint and npm run format:check for the maintained tooling files.
 

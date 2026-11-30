@@ -7,6 +7,6 @@ Copy this directory into a new numbered episode folder at the repository root. U
 3. Replace the fictional example with a useful, fully tested demo.
 4. Add or update the episode's entry in the root [application registry](../../apps.json).
 5. Set package, demo, smoke and baseline fields in the registry. A new app can use a null baseline until its first reviewed release is available.
-6. Run the root catalog generator, update episode tests, and review the release checklist. See the [repository map](../../docs/REPOSITORY_MAP.md).
+6. Adapt the starter test into tests/browser.cjs inside the new episode folder. The root test runner loads that module and shares tests/browser-harness.cjs. Run the catalog generator and review the release checklist. See the [repository map](../../docs/REPOSITORY_MAP.md).
 
 Open index.html in your browser. The starter example counts completed tasks; it is deliberately not a production tool. Run the starter test using the root Playwright installation: node --test templates/application-starter/app.test.cjs.

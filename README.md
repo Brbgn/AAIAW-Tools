@@ -28,10 +28,33 @@
 | --- | --- | --- |
 | #05 | [Meeting Intelligence & Action Tracker](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/) | Turn meeting notes into proposed commitments with an AI assistant. Review updates, track deadlines and prepare the next meeting. |
 | #04 | [SOP Knowledge Kit](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/) | Turn scattered process information into readable procedures. Browse a fictional SOP catalog, download an Excel ledger, and explore editable Word templates. |
-| #03 | [Excel Difference Detective](https://brbgn.github.io/AAIAW-Tools/01-Excel-Difference-Detective/) | Compare original and updated Excel or CSV files by ID, review changes and export a difference report. |
+| #03 | [Excel Difference Detective](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/) | Compare original and updated Excel or CSV files by ID, review changes and export a difference report. |
 <!-- END APP_CATALOG -->
 
 <!-- BEGIN APP_DETAILS -->
+## AAIAW #05: Meeting Intelligence & Action Tracker
+
+Turn meeting notes into proposed commitments with an AI assistant. Review updates, track deadlines and prepare the next meeting.
+
+- **[Open online](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/)**
+- **[User guide and resources](05-Meeting-Intelligence-Tracker/README.md)**
+- **[Download Meeting-Intelligence-Tracker.html](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Meeting-Intelligence-Tracker.html)**
+
+## AAIAW #04: SOP Knowledge Kit
+
+Turn scattered process information into readable procedures. Browse a fictional SOP catalog, download an Excel ledger, and explore editable Word templates.
+
+- **[Open online](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/)**
+- **[User guide and resources](04-SOP-Knowledge-Kit/README.md)**
+- **[Download SOP-Knowledge-Kit.zip](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/SOP-Knowledge-Kit.zip)**
+
+## AAIAW #03: Excel Difference Detective
+
+Compare original and updated Excel or CSV files by ID, review changes and export a difference report.
+
+- **[Open online](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/)**
+- **[User guide and resources](03-Excel-Difference-Detective/README.md)**
+- **[Download Excel-Difference-Detective.html](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Excel-Difference-Detective.html)**
 <!-- END APP_DETAILS -->
 
 ## Application screenshots
@@ -39,6 +62,9 @@
 Real screenshots are produced from the fictional demonstrations as part of collection releases. [Browse the screenshot and download assets](https://github.com/Brbgn/AAIAW-Tools/releases/latest).
 
 <!-- BEGIN APP_SCREENSHOTS -->
+| Meeting Intelligence & Action Tracker | SOP Knowledge Kit | Excel Difference Detective |
+| --- | --- | --- |
+| [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/meeting-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/sop-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/excel-screenshot.png) |
 <!-- END APP_SCREENSHOTS -->
 
 ## Repository structure

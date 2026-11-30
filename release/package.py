@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -46,9 +47,10 @@ def main():
         else:
             raise ValueError(f"Unknown packaging type: {app['package']}")
     with zipfile.ZipFile(OUT / "AAIAW-Complete-Collection.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        for directory in [a["slug"] for a in apps] + [legacy for a in apps for legacy in a.get("legacyPaths", [])] + ["docs", "assets/branding"]:
-            add_tree(z, directory)
-        for name in ("index.html", "downloads.html", "tutorials.html", "status.html", "apps.json", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md", "AGENTS.md", "CONTRIBUTING.md", "SECURITY.md", "SUPPORT.md", "ACCESSIBILITY.md", "CODE_OF_CONDUCT.md", "CITATION.cff"):
+        # Include the complete tracked source tree, including development guides
+        # and their linked resources; never include untracked local data.
+        tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode("utf-8").split("\0")
+        for name in sorted(filter(None, tracked)):
             z.write(ROOT / name, name)
         z.write(OUT / "runtime-sbom.cdx.json", "runtime-sbom.cdx.json")
     for name in [a["screenshot"] for a in apps] + ["social-preview.png"]:
@@ -58,6 +60,12 @@ def main():
         with zipfile.ZipFile(path) as z:
             assert z.testzip() is None, path
             assert "index.html" in z.namelist()
+            if path.name == "AAIAW-Complete-Collection.zip":
+                assert {"apps.json", "docs/REPOSITORY_MAP.md", "tests/browser.test.cjs"}.issubset(z.namelist())
+                for app in apps:
+                    assert app["slug"] + "/index.html" in z.namelist()
+                    for legacy in app.get("legacyPaths", []):
+                        assert z.read(legacy + "/index.html") == z.read(app["slug"] + "/index.html")
     assets = sorted(p for p in OUT.iterdir() if p.is_file() and p.name != "SHA256SUMS.txt")
     expected = {a["asset"] for a in apps} | {a["screenshot"] for a in apps} | {"AAIAW-Complete-Collection.zip", "social-preview.png", "runtime-sbom.cdx.json"}
     assert {p.name for p in assets} == expected, "Unexpected or missing release assets"

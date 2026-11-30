@@ -20,6 +20,11 @@ def load():
     apps = json.loads((ROOT / "apps.json").read_text(encoding="utf-8"))
     for key in ("episode", "slug", "asset", "screenshot"):
         assert len({a[key] for a in apps}) == len(apps), f"Duplicate {key}"
+    names = [a["asset"] for a in apps] + [a["screenshot"] for a in apps]
+    reserved = {"AAIAW-Complete-Collection.zip", "social-preview.png", "runtime-sbom.cdx.json", "SHA256SUMS.txt"}
+    assert len(set(names)) == len(names) and not (set(names) & reserved)
+    slugs = [a["slug"] for a in apps] + [p for a in apps for p in a.get("legacyPaths", [])]
+    assert len(set(slugs)) == len(slugs), "Duplicate canonical or legacy path"
     for a in apps:
         assert isinstance(a["episode"], int) and a["episode"] > 0
         assert re.fullmatch(r"[A-Za-z0-9-]+", a["slug"]) and a["slug"].startswith(f'{a["episode"]:02}-')
@@ -38,7 +43,7 @@ def load():
         for legacy in a.get("legacyPaths", []):
             assert re.fullmatch(r"[A-Za-z0-9-]+", legacy) and legacy != a["slug"]
             assert (ROOT / legacy / "index.html").is_file()
-        for filename in ("AGENTS.md", "CHANGELOG.md"):
+        for filename in ("AGENTS.md", "CHANGELOG.md", "tests/browser.cjs"):
             assert (ROOT / a["slug"] / filename).is_file()
         assert re.fullmatch(r"\d+\.\d+\.\d+", a["version"])
         assert re.fullmatch(r"[A-Za-z0-9.-]+", a["asset"])
