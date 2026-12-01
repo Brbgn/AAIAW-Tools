@@ -17,6 +17,14 @@ The workflow is reporting-only unless the maintainer configures the repository A
 
 New collection releases append GitHub-generated PR history to the reviewed release notes. Existing releases and manifest version are untouched. The PR validation job summary links to unpublished downloadable candidate packages and screenshots (seven-day retention). Quality workflow summaries link to available reports. These previews are not deployed to production.
 
-## Remaining work
+## Performance budgets
 
-Measured performance budgets and an opt-in AI reviewer with an explicitly approved provider and credentials. Do not expose repository data to an external AI service without approval.
+The repository job checks tracked HTML size ceilings; the quality job checks the existing three-run median Excel benchmark against conservative thresholds. The report is saved with the quality artifacts. Lighthouse remains informational because a reliable score baseline has not yet been established. See [quality reports](QUALITY_REPORTS.md).
+
+## Verify merge token
+
+Open Actions, select Dependabot safe merge, click Run workflow on main and leave verify_only enabled. The log checks the authenticated owner and target repository without printing credentials and does not change any PR. This verifies authentication and repository read access only; the next eligible automatic merge verifies the write permission and post-merge deployment behavior. Scheduled runs also verify the token before evaluating PRs.
+
+## AI code review
+
+Prefer the repository's native GitHub Copilot review configuration if the maintainer has access and approves its use. Do not send PR contents to a third-party API by default. AI findings are advisory and do not replace the required tests or manual review of consequential changes. No AI API key or paid service is provisioned by this batch.

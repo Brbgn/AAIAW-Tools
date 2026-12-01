@@ -23,6 +23,7 @@ jobs:
           python3 tests/check_repository.py
           python3 scripts/generate_catalog.py --check
           python3 -m unittest discover -s tests -p test_automation.py
+          python3 scripts/performance_budgets.py
   browser:
     name: Browser regression (${{ matrix.browser }})
     runs-on: ubuntu-24.04

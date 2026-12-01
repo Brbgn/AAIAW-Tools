@@ -1,5 +1,6 @@
 """Unit tests for the conservative dependency merge policy."""
 import unittest
+from scripts.performance_budgets import budget_results
 from scripts.dependency_merge import REQUIRED, safe_versions, safe_files, safe_commits, safe_checks
 
 
@@ -44,6 +45,23 @@ class DependencyPolicyTests(unittest.TestCase):
         self.assertFalse(safe_checks(checks + [{**checks[0], "id": 99, "conclusion": "failure"}]))
         self.assertFalse(safe_checks(checks + [{**checks[0], "id": 99, "status": "in_progress", "conclusion": None}]))
 
+ 
+class PerformanceBudgetTests(unittest.TestCase):
+    def test_limit_boundary_and_regression(self):
+        self.assertTrue(budget_results({"size": 100}, {"size": 100})[0]["passed"])
+        self.assertFalse(budget_results({"size": 101}, {"size": 100})[0]["passed"])
+
+    def test_missing_extra_and_invalid_values(self):
+        for observed, limits in (
+            ({}, {"a": 100}), ({"a": 10, "b": 10}, {"a": 100}),
+            ({"a": float("nan")}, {"a": 100}),
+            ({"a": -1}, {"a": 100}),
+            ({"a": 1}, {"a": 0}),
+            ({"a": True}, {"a": 100}),
+        ):
+            with self.assertRaises(ValueError):
+                budget_results(observed, limits)
+ 
 
 if __name__ == "__main__":
     unittest.main()

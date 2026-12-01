@@ -1,4 +1,5 @@
 """Fail-closed Dependabot eligibility policy. Run only from trusted main."""
+import argparse
 import base64
 import json
 import os
@@ -113,11 +114,32 @@ def eligible(pr, main, token):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--verify-only", action="store_true")
+    args = parser.parse_args()
     if os.environ.get("GITHUB_REPOSITORY") != REPO or os.environ.get("GITHUB_REF") != "refs/heads/main":
         raise SystemExit("Refusing to run outside trusted main.")
     read_token = os.environ["GH_TOKEN"]
     merge_token = os.environ.get("AAIAW_MERGE_TOKEN", "")
     prefix = f"repos/{REPO}"
+    if merge_token:
+        try:
+            # Authenticated identity endpoint rejects invalid or expired tokens.
+            identity = api("user", merge_token)
+            if identity.get("login") != "Brbgn":
+                raise ValueError("Unexpected token owner")
+            if api(prefix, merge_token).get("full_name") != REPO:
+                raise ValueError("Unexpected repository")
+        except (subprocess.CalledProcessError, ValueError, KeyError):
+            raise SystemExit("Merge token authentication or repository verification failed.") from None
+        print("Merge token present; authenticated owner and repository read verified. Write permission is not proven until an eligible merge.")
+    else:
+        print("Merge token not configured; reporting-only mode.")
+    if args.verify_only:
+        if not merge_token:
+            raise SystemExit("Verification failed: merge token not configured.")
+        print("Verification-only mode: no pull requests modified.")
+        return
     pulls = api(prefix + "/pulls?state=open&base=main&per_page=100", read_token)
     for item in pulls:
         if item.get("user", {}).get("login") != BOT:

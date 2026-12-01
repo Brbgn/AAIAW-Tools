@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: '35 8 * * *'
   workflow_dispatch:
+    inputs:
+      verify_only:
+        description: Verify the configured token without merging anything
+        type: boolean
+        default: true
 permissions:
   contents: read
   pull-requests: read
@@ -29,4 +34,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           AAIAW_MERGE_TOKEN: ${{ secrets.AAIAW_MERGE_TOKEN }}
-        run: python3 scripts/dependency_merge.py
+          VERIFY_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_only }}
+        run: |
+          if [ "$VERIFY_ONLY" = "true" ]; then
+            python3 scripts/dependency_merge.py --verify-only
+          else
+            python3 scripts/dependency_merge.py
+          fi
