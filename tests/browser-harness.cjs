@@ -36,11 +36,22 @@ after(async () => {
   if (server) await new Promise(resolve => server.close(resolve));
 });
 async function withPage(callback, options = {}) {
-  const context = await browser.newContext({acceptDownloads:true, ...options});
+  const context = await browser.newContext({acceptDownloads:true, ...options, serviceWorkers:'block'});
   const page = await context.newPage();
   const errors = [], external = [];
   page.on('pageerror', e => errors.push(e.message));
-  page.on('request', r => {if (/^https?:/.test(r.url()) && !r.url().startsWith(base + '/')) external.push(r.url())});
+  // Block outbound traffic before it can leave the test environment.
+  context.on('request', r => {
+    if (/^https?:/.test(r.url()) && !r.url().startsWith(base + '/')) external.push('External HTTP(S) request');
+  });
+  await context.route(/^https?:\/\//, route => {
+    if (route.request().url().startsWith(base + '/')) return route.continue();
+    return route.abort();
+  });
+  await context.routeWebSocket('**/*', socket => {
+    external.push('WebSocket connection');
+    socket.close();
+  });
   try { await callback(page, context); assert.deepEqual(errors, [], 'Browser script errors'); assert.deepEqual(external, [], 'Unexpected external network requests'); }
   finally { await context.close(); }
 }

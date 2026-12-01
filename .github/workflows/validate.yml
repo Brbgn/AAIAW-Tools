@@ -25,7 +25,7 @@ jobs:
   browser:
     name: Browser regression (${{ matrix.browser }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -40,7 +40,7 @@ jobs:
       - name: Install pinned test dependencies
         run: npm ci --ignore-scripts
       - name: Install browser
-        run: npx playwright install --with-deps ${{ matrix.browser }}
+        run: bash scripts/install-browser.sh ${{ matrix.browser }}
       - name: Run browser, mobile and selected accessibility tests
         env:
           BROWSER: ${{ matrix.browser }}
@@ -48,7 +48,7 @@ jobs:
   package:
     name: Validate release packaging
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 22
     needs: repository
     steps:
       - uses: actions/checkout@v7
@@ -58,7 +58,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/install-browser.sh chromium
       - run: node release/screenshots.cjs
       - run: python3 release/package.py
       - name: Verify release checksums

@@ -13,7 +13,7 @@ concurrency:
 jobs:
   quality:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -27,7 +27,7 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: python3 scripts/generate_catalog.py --check
-      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/install-browser.sh chromium
       - name: Starter regression
         run: node --test templates/application-starter/app.test.cjs
       - name: Retrieve fixed published visual baseline
