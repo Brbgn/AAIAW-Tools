@@ -37,3 +37,13 @@ test('Registry-generated download catalog and tutorial checklist', async () => w
   await first.check();
   assert.equal(await first.isChecked(),true);
 }, {viewport:{width:390,height:844},deviceScaleFactor:1}));
+
+// Positive control: prove the privacy guard actually rejects outbound traffic.
+test('Privacy guard blocks and detects external requests', async () => {
+  await assert.rejects(withPage(async page => {
+    await page.goto(getBase()+'/');
+    await page.evaluate(async () => {
+      try { await fetch('https://example.invalid/privacy-test'); } catch {}
+    });
+  }), /Unexpected external network requests/);
+});

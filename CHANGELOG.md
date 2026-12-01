@@ -1,5 +1,12 @@
 # AAIAW changelog
 
+## Repository automation improvements (unreleased)
+
+- Retry transient browser provisioning failures without retrying failed application assertions.
+- Block and detect outbound HTTP(S) and WebSocket traffic during existing fictional-data browser tests; add a positive-control privacy test.
+- Open or update a dedicated issue for failed live-site functional verification, with a link to the run.
+- Show quality and live smoke workflow badges on the generated project status page.
+
 ## Collection 1.2.2 (2026-11-30)
 
 - Retire the duplicate historical Excel folder with maintainer approval. Episode 03 is published at its canonical path only; old direct links must be updated.

@@ -9,11 +9,15 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  issues: write
+concurrency:
+  group: live-smoke
+  cancel-in-progress: false
 jobs:
   smoke:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -23,6 +27,22 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/install-browser.sh chromium
       - name: Verify published applications
+        id: verify
         run: node scripts/smoke.cjs
+      - name: Record confirmed live smoke failure
+        if: failure() && steps.verify.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title='Automated alert: live website smoke check failed'
+          body="Published-site functional verification failed. Review the run for the failing route or assertion: $RUN_URL. This is a test failure, not a confirmed outage."
+          issue=$(gh issue list --state open --limit 100 --json number,title --jq '.[] | select(.title == "Automated alert: live website smoke check failed") | .number' | head -n 1)
+          if [ -n "$issue" ]; then
+            gh issue comment "$issue" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
