@@ -2,6 +2,9 @@
 
 ## Repository automation improvements (unreleased)
 
+- Add a conservative, reporting-first Dependabot merge policy and separate major update proposals.
+- Append generated pull request history to new collection release notes and link candidate builds and quality reports from PR workflow summaries.
+
 - Retry transient browser provisioning failures without retrying failed application assertions.
 - Block and detect outbound HTTP(S) and WebSocket traffic during existing fictional-data browser tests; add a positive-control privacy test.
 - Open or update a dedicated issue for failed live-site functional verification, with a link to the run.
