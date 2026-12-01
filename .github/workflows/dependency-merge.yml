@@ -1,0 +1,32 @@
+name: Dependabot safe merge
+on:
+  workflow_run:
+    workflows: ["AAIAW validation", "AAIAW quality reports", "CodeQL"]
+    types: [completed]
+  schedule:
+    - cron: '35 8 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pull-requests: read
+  checks: read
+concurrency:
+  group: dependabot-safe-merge
+  cancel-in-progress: false
+jobs:
+  policy:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'pull_request')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify policy before use
+        run: python3 -m unittest discover -s tests -p test_automation.py
+      - name: Evaluate eligible dependency pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AAIAW_MERGE_TOKEN: ${{ secrets.AAIAW_MERGE_TOKEN }}
+        run: python3 scripts/dependency_merge.py

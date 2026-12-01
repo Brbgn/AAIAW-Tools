@@ -55,9 +55,16 @@ jobs:
           mkdir -p quality-reports
           npm sbom --sbom-format=cyclonedx > quality-reports/development-sbom.cdx.json
       - uses: actions/upload-artifact@v7
+        id: reports
         if: always()
         with:
           name: quality-reports
           path: quality-reports/
           if-no-files-found: warn
           retention-days: 30
+      - name: Link quality report artifacts
+        if: always() && github.event_name == 'pull_request' && steps.reports.outputs.artifact-url != ''
+        env:
+          REPORT_URL: ${{ steps.reports.outputs.artifact-url }}
+        run: |
+          printf '## Quality reports\n[Download available reports](%s)\n\nReports can be incomplete when a test fails. Check the workflow result before drawing conclusions.\n' "$REPORT_URL" >> "$GITHUB_STEP_SUMMARY"

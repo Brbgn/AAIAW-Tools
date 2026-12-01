@@ -22,6 +22,7 @@ jobs:
         run: |
           python3 tests/check_repository.py
           python3 scripts/generate_catalog.py --check
+          python3 -m unittest discover -s tests -p test_automation.py
   browser:
     name: Browser regression (${{ matrix.browser }})
     runs-on: ubuntu-24.04
@@ -65,11 +66,22 @@ jobs:
         working-directory: release-assets
         run: sha256sum --check SHA256SUMS.txt
       - uses: actions/upload-artifact@v7
+        id: preview
         with:
           name: aaiaw-release-assets
           path: release-assets/
           if-no-files-found: error
           retention-days: 7
+      - name: Link pull request preview
+        if: github.event_name == 'pull_request'
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.artifact-url }}
+        run: |
+          {
+            echo '## Downloadable PR preview'
+            printf '[Download candidate release files and screenshots](%s)\n\n' "$PREVIEW_URL"
+            echo 'This is an unpublished build. Extract the archive and inspect the standalone tools or screenshots. Do not enter real work data into an unreviewed preview. Available for seven days.'
+          } >> "$GITHUB_STEP_SUMMARY"
   publish:
     name: Publish new collection release
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -115,4 +127,11 @@ jobs:
             exit 0
           fi
           (cd release-assets && sha256sum --check SHA256SUMS.txt)
-          gh release create "$tag" release-assets/* --target "$GITHUB_SHA" --title "AAIAW Tools $tag" --notes-file release/NOTES.md
+          gh api --method POST "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+            -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" --jq .body > "$RUNNER_TEMP/generated-notes.md"
+          {
+            cat release/NOTES.md
+            printf '\n\n## Automatically generated pull request history\n\n'
+            cat "$RUNNER_TEMP/generated-notes.md"
+          } > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$tag" release-assets/* --target "$GITHUB_SHA" --title "AAIAW Tools $tag" --notes-file "$RUNNER_TEMP/release-notes.md"
