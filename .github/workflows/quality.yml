@@ -40,6 +40,8 @@ jobs:
           done
       - name: Visual comparison, coverage and Excel benchmarks
         run: node scripts/quality.cjs
+      - name: Enforce measured performance budgets
+        run: python3 scripts/performance_budgets.py --benchmarks
       - name: Lighthouse CI reports (informational scores)
         run: |
           mkdir -p quality-reports

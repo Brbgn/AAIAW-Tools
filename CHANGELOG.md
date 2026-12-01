@@ -2,6 +2,9 @@
 
 ## Repository automation improvements (unreleased)
 
+- Enforce conservative HTML size and Excel benchmark limits using the existing quality workflow; publish the observed measurements.
+- Add a credential-safe, verification-only option for the Dependabot merge token.
+
 - Add a conservative, reporting-first Dependabot merge policy and separate major update proposals.
 - Append generated pull request history to new collection release notes and link candidate builds and quality reports from PR workflow summaries.
 

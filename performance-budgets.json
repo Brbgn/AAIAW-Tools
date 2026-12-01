@@ -1,0 +1,29 @@
+{
+  "note": "Initial conservative ceilings based on PR #20's measured synchronous comparison medians and repository HTML file sizes. Not end-to-end latency or compressed transfer size.",
+  "baseline": {
+    "pullRequest": 20,
+    "qualityRun": 46675421322,
+    "excelMedianMs": {
+      "1000": 7.1,
+      "10000": 47.3,
+      "25000": 104.7
+    },
+    "htmlBytes": {
+      "index.html": 5661,
+      "03-Excel-Difference-Detective/index.html": 155777,
+      "04-SOP-Knowledge-Kit/index.html": 8665,
+      "05-Meeting-Intelligence-Tracker/index.html": 35684
+    }
+  },
+  "maxHtmlBytes": {
+    "index.html": 16384,
+    "03-Excel-Difference-Detective/index.html": 262144,
+    "04-SOP-Knowledge-Kit/index.html": 24576,
+    "05-Meeting-Intelligence-Tracker/index.html": 81920
+  },
+  "maxExcelMedianMs": {
+    "1000": 50,
+    "10000": 250,
+    "25000": 600
+  }
+}
