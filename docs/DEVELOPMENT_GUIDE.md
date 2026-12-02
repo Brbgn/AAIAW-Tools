@@ -50,4 +50,4 @@ For the Core-powered Studio, use npm run core:build, copy aaiaw-core/.build/publ
 - Merge only after approval and verified checks. Validate main and verify Pages deployment and release assets.
 - Check download hashes and inspect the actual published page.
 
-The collection release version is separate from individual tool and fictional SOP versions. GitHub Releases publish downloadable packages and screenshots of the actual apps. Old versions remain available.
+Build candidate release archives from a clean checkout. The collection and kit ZIPs use tracked files; do not stage private work records or scratch files. The collection release version is separate from individual tool and fictional SOP versions. GitHub Releases publish downloadable packages and screenshots of the actual apps. Old versions remain available.
