@@ -14,9 +14,21 @@
 <p>Foundation preview | Version <span id="version">Loading</span></p>
 <section aria-labelledby="preview-title">
 <h2 id="preview-title">Standalone build check</h2>
-<p>This engineering preview verifies the shared foundation and offline packaging. Import, mapping and analysis are not available yet. No business data is required or retained.</p>
+<p>This engineering preview verifies the shared foundation and offline packaging. Import preview supports CSV, TSV, JSON and XLSX. Mapping and analysis are not available yet. Files are held in memory only. Use fictional data.</p>
 <button id="run-check" type="button">Run foundation check</button>
 <p id="result" role="status" aria-live="polite"></p>
+</section>
+<section aria-labelledby="import-title">
+<h2 id="import-title">Universal import preview</h2>
+<p>Select a local file, then choose a worksheet. Raw rows are displayed without assuming a header or KPI meaning.</p>
+<label for="source-file">Data file</label>
+<input id="source-file" type="file" accept=".csv,.tsv,.json,.xlsx">
+<label for="delimiter">Text delimiter</label>
+<select id="delimiter"><option value="auto">Auto-detect</option><option value=",">Comma</option><option value=";">Semicolon</option><option value="tab">Tab</option></select>
+<label for="sheet">Sheet or table</label>
+<select id="sheet" disabled></select>
+<p id="import-status" role="status" aria-live="polite"></p>
+<div id="preview" class="preview"></div>
 </section>
 </main>
 <script>{{SCRIPT}}</script>
