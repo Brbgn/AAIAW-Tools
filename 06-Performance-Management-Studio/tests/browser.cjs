@@ -125,3 +125,38 @@ test('Episode 06: section navigation only links to available panels',()=>withPag
   }).map(link=>link.textContent));
   assert.deepEqual(hiddenTargets,[]);
 }));
+
+test('Episode 06: keyboard can scroll raw, KPI and dashboard results',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+slug+'/');
+  const raw=page.getByRole('region',{name:'Raw data preview',exact:true});
+  const kpis=page.getByRole('region',{name:'KPI results',exact:true});
+  const chart=page.getByRole('region',{name:'Dashboard chart and values',exact:true});
+  for(const area of [raw,kpis,chart])assert.equal(await area.count(),0);
+  const scrollRight=async (start,area)=>{
+    assert.equal(await area.getAttribute('tabindex'),'0');
+    assert.ok(await area.evaluate(el=>el.scrollWidth>el.clientWidth));
+    await start.focus();
+    await page.keyboard.press('Tab');
+    assert.ok(await area.evaluate(el=>document.activeElement===el));
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(el=>el.scrollLeft>0,await area.elementHandle());
+  };
+  await page.getByRole('button',{name:'Load fictional example'}).click();
+  await page.locator('#metric-grain').selectOption('record_id');
+  const calculate=page.getByRole('button',{name:'Calculate metrics',exact:true});
+  await calculate.click();
+  await chart.waitFor();
+  await scrollRight(calculate,kpis);
+  await scrollRight(page.locator('#dashboard-metric'),chart);
+  await page.getByLabel('Metric name',{exact:true}).fill('Changed fictional metric');
+  assert.equal(await kpis.count(),0);
+  assert.equal(await chart.count(),0);
+  await page.locator('#source-file').setInputFiles({
+    name:'wide-fictional.csv',mimeType:'text/csv',
+    buffer:Buffer.from('Agent ID;Positive;Surveys;Contacts;Hours;Team;Location;Queue;Shift;Customer sentiment\n001;9;10;20;4;A;East;General;Morning;Neutral\n002;1;2;18;6;A;East;Support;Evening;Positive')
+  });
+  await raw.waitFor();
+  await scrollRight(page.locator('#sheet'),raw);
+  await page.locator('#source-file').setInputFiles([]);
+  assert.equal(await raw.count(),0);
+},{viewport:{width:320,height:844}}));

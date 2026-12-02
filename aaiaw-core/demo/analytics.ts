@@ -20,7 +20,7 @@ const AAIAWAnalyticsPreview=(()=>{
     const label=document.createElement("label");label.append(document.createTextNode(labelText+" "));
     const item=document.createElement(tag);label.append(item);parent.append(label);return item;
   }
-  function invalidate(){AAIAWDashboard.setAnalysis();configuration=undefined;out.replaceChildren();status.textContent=dataset?"Configure and calculate metrics. Confirm the row grain and metric meaning first.":"";}
+  function invalidate(){AAIAWDashboard.setAnalysis();configuration=undefined;out.replaceChildren();AAIAWCore.setPreviewKeyboardRegion(out);status.textContent=dataset?"Configure and calculate metrics. Confirm the row grain and metric meaning first.":"";}
   function addMetric(){
     if(!dataset||controls.length>=AAIAWCore.ANALYTICS_LIMITS.metrics)return;
     const id="metric_"+(++serial),box=document.createElement("fieldset");box.className="mapping-field";
@@ -93,7 +93,7 @@ const AAIAWAnalyticsPreview=(()=>{
       for(const text of cells)row.insertCell().textContent=text;
     }
     configuration={definitions,options:{groupBy:group.value?[group.value]:[],independentRowsConfirmed:confirmed.checked,missingGroupPolicy:"error"},cap:cap.valueAsNumber};
-    out.append(table);
+    out.append(table);AAIAWCore.setPreviewKeyboardRegion(out,"KPI results");
     AAIAWDashboard.setAnalysis(analysis,definitions);
     const notes=result.diagnostics.map(d=>d.message);
     status.textContent=analysis.groups.length+" groups · "+analysis.inputRows+" input rows. "+notes.join(" ");

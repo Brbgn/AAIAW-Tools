@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qoAQhMiW9P5JNmMe3KULaxrH70meuqkTfqI2wMlRLc8='; style-src 'sha256-670qG25GWfMwY1gUFjR2kCbPH7GgQ0OWqCmuRnwM+ug='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AiGQJgAO6eBOKenXDquIpqBpqU25DM2Ars1rGHwbNzk='; style-src 'sha256-Nz9G6S9EHDMqmiWXcZ3ZMz37xu/tvfJTUVOjvDklduA='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Performance Management Studio | AAIAW #06</title>
 <style>* { box-sizing: border-box; }
 body { margin: 0; background: #0a192d; color: #f1f7ff; font: 16px/1.6 system-ui, sans-serif; }
@@ -84,7 +84,7 @@ button:focus-visible { outline:3px solid var(--core-warning); }
 #workflow-context,#workflow-status { overflow-wrap:anywhere; }
 #workflow-panel input:not([type=file]) { width:100%; }
 #workflow-panel .preview { margin-top:12px; }
-#workflow-panel .preview[tabindex]:focus-visible { outline:3px solid var(--core-warning);outline-offset:-3px; }
+.preview[tabindex]:focus-visible { outline:3px solid var(--core-warning);outline-offset:-3px; }
 @media print { .studio-nav { display:none !important; } }
 
 /* Keep narrow layouts usable without hiding document overflow. Long workflow
@@ -2401,6 +2401,19 @@ var AAIAWCore;
 /** Reusable, accessible DOM rendering and local download helpers. */
 var AAIAWCore;
 (function (AAIAWCore) {
+    function setPreviewKeyboardRegion(container, name) {
+        if (name !== undefined) {
+            container.tabIndex = 0;
+            container.setAttribute("role", "region");
+            container.setAttribute("aria-label", name);
+        }
+        else {
+            container.removeAttribute("tabindex");
+            container.removeAttribute("role");
+            container.removeAttribute("aria-label");
+        }
+    }
+    AAIAWCore.setPreviewKeyboardRegion = setPreviewKeyboardRegion;
     function renderReportTable(container, table, limit = 50) {
         container.replaceChildren();
         const grid = document.createElement("table");
@@ -2730,11 +2743,6 @@ const AAIAWWorkflowPreview = (() => {
     let dataset, pending, controller, revision = 0;
     let metricReport;
     const empty = () => ({ schemaVersion: 1, steps: [], outputId: "input" });
-    function labelScrollableResult(container, name) {
-        container.tabIndex = 0;
-        container.setAttribute("role", "region");
-        container.setAttribute("aria-label", name);
-    }
     function invalidate() {
         revision++;
         controller?.abort();
@@ -2745,9 +2753,7 @@ const AAIAWWorkflowPreview = (() => {
         report.replaceChildren();
         chart.replaceChildren();
         scores.replaceChildren();
-        chart.removeAttribute("tabindex");
-        chart.removeAttribute("role");
-        chart.removeAttribute("aria-label");
+        AAIAWCore.setPreviewKeyboardRegion(chart);
         apply.disabled = true;
         cancel.disabled = true;
         exportButton.disabled = true;
@@ -2903,7 +2909,7 @@ const AAIAWWorkflowPreview = (() => {
                 metricExport.disabled = false;
                 const table = document.createElement("div");
                 table.className = "preview";
-                labelScrollableResult(table, "Workflow metric report");
+                AAIAWCore.setPreviewKeyboardRegion(table, "Workflow metric report");
                 report.append(table);
                 AAIAWCore.renderReportTable(table, metrics.value, 50);
             }
@@ -2911,7 +2917,7 @@ const AAIAWWorkflowPreview = (() => {
             if (first) {
                 const model = AAIAWCore.metricChart(r.value.analysis, first);
                 if (model.status === "ok") {
-                    labelScrollableResult(chart, "Workflow chart");
+                    AAIAWCore.setPreviewKeyboardRegion(chart, "Workflow chart");
                     AAIAWCore.renderMetricChart(chart, model.value);
                 }
             }
@@ -3018,8 +3024,9 @@ const AAIAWDashboard = (() => {
     }
     const panel = el("dashboard-panel", "section"), metric = el("dashboard-metric", "select"), chart = el("dashboard-chart", "div"), summary = el("dashboard-summary", "div"), status = el("dashboard-status", "p"), download = el("dashboard-xlsx", "button");
     let analysis, definitions = [], report, revision = 0;
+    function clearChart() { chart.replaceChildren(); AAIAWCore.setPreviewKeyboardRegion(chart); }
     function show() {
-        chart.replaceChildren();
+        clearChart();
         if (!analysis)
             return;
         const d = definitions.find(x => x.id === metric.value);
@@ -3031,6 +3038,7 @@ const AAIAWDashboard = (() => {
             return;
         }
         AAIAWCore.renderMetricChart(chart, model.value);
+        AAIAWCore.setPreviewKeyboardRegion(chart, "Dashboard chart and values");
     }
     function setAnalysis(value, defs = []) {
         revision++;
@@ -3039,7 +3047,7 @@ const AAIAWDashboard = (() => {
         report = undefined;
         panel.hidden = !value;
         metric.replaceChildren();
-        chart.replaceChildren();
+        clearChart();
         summary.replaceChildren();
         status.textContent = "";
         download.disabled = true;
@@ -3125,7 +3133,7 @@ const AAIAWAnalyticsPreview = (() => {
         parent.append(label);
         return item;
     }
-    function invalidate() { AAIAWDashboard.setAnalysis(); configuration = undefined; out.replaceChildren(); status.textContent = dataset ? "Configure and calculate metrics. Confirm the row grain and metric meaning first." : ""; }
+    function invalidate() { AAIAWDashboard.setAnalysis(); configuration = undefined; out.replaceChildren(); AAIAWCore.setPreviewKeyboardRegion(out); status.textContent = dataset ? "Configure and calculate metrics. Confirm the row grain and metric meaning first." : ""; }
     function addMetric() {
         if (!dataset || controls.length >= AAIAWCore.ANALYTICS_LIMITS.metrics)
             return;
@@ -3250,6 +3258,7 @@ const AAIAWAnalyticsPreview = (() => {
             }
         configuration = { definitions, options: { groupBy: group.value ? [group.value] : [], independentRowsConfirmed: confirmed.checked, missingGroupPolicy: "error" }, cap: cap.valueAsNumber };
         out.append(table);
+        AAIAWCore.setPreviewKeyboardRegion(out, "KPI results");
         AAIAWDashboard.setAnalysis(analysis, definitions);
         const notes = result.diagnostics.map(d => d.message);
         status.textContent = analysis.groups.length + " groups · " + analysis.inputRows + " input rows. " + notes.join(" ");
@@ -4047,6 +4056,7 @@ const AAIAWStoragePreview = (() => {
     const preview = previewElement;
     let session, revision = 0;
     let controller;
+    function clearPreview() { preview.replaceChildren(); AAIAWCore.setPreviewKeyboardRegion(preview); }
     function show(table, diagnostics) {
         preview.replaceChildren();
         status.textContent = table.rows.length + " raw rows · " + table.columnCount + " columns · " + table.sheet +
@@ -4076,6 +4086,7 @@ const AAIAWStoragePreview = (() => {
             }
         }
         preview.append(grid);
+        AAIAWCore.setPreviewKeyboardRegion(preview, "Raw data preview");
         AAIAWMappingPreview.setTable(table);
     }
     async function selectSheet() {
@@ -4085,7 +4096,7 @@ const AAIAWStoragePreview = (() => {
         controller = new AbortController();
         const current = ++revision;
         AAIAWMappingPreview.setTable();
-        preview.replaceChildren();
+        clearPreview();
         status.textContent = "Reading selection…";
         const result = await session.readSelection(selector.value, controller.signal);
         if (current !== revision)
@@ -4103,7 +4114,7 @@ const AAIAWStoragePreview = (() => {
         session = undefined;
         selector.replaceChildren();
         selector.disabled = true;
-        preview.replaceChildren();
+        clearPreview();
         const file = fileInput.files?.[0];
         if (!file) {
             status.textContent = "Select a file.";

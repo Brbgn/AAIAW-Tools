@@ -1,5 +1,16 @@
 /** Reusable, accessible DOM rendering and local download helpers. */
 namespace AAIAWCore {
+  export function setPreviewKeyboardRegion(container:HTMLElement,name?:string):void{
+    if(name!==undefined){
+      container.tabIndex=0;
+      container.setAttribute("role","region");
+      container.setAttribute("aria-label",name);
+    }else{
+      container.removeAttribute("tabindex");
+      container.removeAttribute("role");
+      container.removeAttribute("aria-label");
+    }
+  }
   export function renderReportTable(container:HTMLElement,table:ReportTable,limit=50):void{
     container.replaceChildren();
     const grid=document.createElement("table");
