@@ -3,6 +3,7 @@ import io
 import subprocess
 import tempfile
 import unittest
+from html import escape
 import zipfile
 from pathlib import Path
 
@@ -197,6 +198,17 @@ class ValidationScopeTests(unittest.TestCase):
 
 
 class CatalogPresentationTests(unittest.TestCase):
+    def test_status_names_tools_and_points_to_quality_artifacts(self):
+        apps = load()
+        status = outputs(apps)["status.html"]
+        for app in apps:
+            with self.subTest(episode=app["episode"]):
+                tool = escape(app["name"], quote=True)
+                self.assertIn(f'href="{app["slug"]}/" aria-label="Open tool: {tool}"', status)
+        self.assertIn("quality-report artifacts of the AAIAW quality reports workflow", status)
+        self.assertIn("not continuous uptime or a guarantee of security", status)
+        self.assertIn('/actions/workflows/quality.yml">Quality and benchmark runs</a>', status)
+
     def test_reader_catalog_preserves_links_and_episode_order(self):
         apps = load()
         readme = outputs(apps)["README.md"]

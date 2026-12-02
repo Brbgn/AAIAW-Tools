@@ -9,6 +9,8 @@
 
 ## Repository maintenance (unreleased)
 
+- Name each tool in the accessible labels of catalog links and point visitors to the correct workflow for benchmark reports.
+
 - Build the learning-kit ZIP from tracked files, excluding local scratch files from candidate releases.
 
 - Add Performance Management Studio to the public bug form and put private security reporting and fictional-data guidance in both issue forms.
