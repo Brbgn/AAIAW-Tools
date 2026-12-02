@@ -9,6 +9,8 @@
 
 ## Repository maintenance (unreleased)
 
+- Show Studio section links only when the corresponding panel is available.
+
 - Keep keyboard focus in hosted Meeting Tracker navigation when changing sections.
 
 - Make wide workflow reports and charts keyboard-scrollable in the hosted Studio preview.

@@ -92,3 +92,36 @@ test('Episode 06: keyboard can scroll wide workflow results',()=>withPage(async 
   assert.equal(await chart.count(),0);
   assert.equal(await report.count(),0);
 },{viewport:{width:390,height:844}}));
+
+test('Episode 06: section navigation only links to available panels',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+slug+'/');
+  const nav=page.getByRole('navigation',{name:'Studio sections'});
+  const labels=()=>nav.getByRole('link').allTextContents();
+  assert.deepEqual(await labels(),['Import','Workflows','Projects']);
+  await page.getByRole('button',{name:'Load fictional example'}).click();
+  assert.deepEqual(await labels(),['Import','Transform','KPIs','Workflows','Projects']);
+  await nav.getByRole('link',{name:'Transform',exact:true}).click();
+  assert.equal(new URL(page.url()).hash,'#transform-title');
+  await page.locator('#metric-grain').selectOption('record_id');
+  await page.getByRole('button',{name:'Calculate metrics',exact:true}).click();
+  await nav.getByRole('link',{name:'Dashboard',exact:true}).waitFor();
+  assert.deepEqual(await labels(),['Import','Transform','KPIs','Workflows','Dashboard','Projects']);
+  await page.getByLabel('Metric name',{exact:true}).fill('Changed fictional metric');
+  assert.equal(await nav.getByRole('link',{name:'Dashboard',exact:true}).count(),0);
+
+  await page.locator('#source-file').setInputFiles({
+    name:'fictional.csv',mimeType:'text/csv',buffer:Buffer.from('Agent ID;Positive;Surveys\n001;9;10\n002;1;2\n')
+  });
+  await nav.getByRole('link',{name:'Map',exact:true}).waitFor();
+  assert.deepEqual(await labels(),['Import','Map','Workflows','Projects']);
+  await page.locator('#header-row').fill('1');
+  await page.locator('#header-row').dispatchEvent('change');
+  await page.getByRole('button',{name:'Confirm and normalize',exact:true}).click();
+  assert.deepEqual(await labels(),['Import','Map','Transform','KPIs','Workflows','Projects']);
+
+  const hiddenTargets=await nav.getByRole('link').evaluateAll(links=>links.filter(link=>{
+    const target=document.getElementById(new URL(link.href).hash.slice(1));
+    return !target?.getClientRects().length;
+  }).map(link=>link.textContent));
+  assert.deepEqual(hiddenTargets,[]);
+}));

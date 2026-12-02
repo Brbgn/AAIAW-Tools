@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cGmX8+cwo5stHuCtLybNcVD/Pp+DoHs7UlJ3wGRC7Wg='; style-src 'sha256-670qG25GWfMwY1gUFjR2kCbPH7GgQ0OWqCmuRnwM+ug='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qoAQhMiW9P5JNmMe3KULaxrH70meuqkTfqI2wMlRLc8='; style-src 'sha256-670qG25GWfMwY1gUFjR2kCbPH7GgQ0OWqCmuRnwM+ug='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Performance Management Studio | AAIAW #06</title>
 <style>* { box-sizing: border-box; }
 body { margin: 0; background: #0a192d; color: #f1f7ff; font: 16px/1.6 system-ui, sans-serif; }
@@ -115,7 +115,7 @@ button { max-width: calc(100% - 8px); white-space: normal; overflow-wrap: anywhe
 <p>AAIAW Episode #06 · v0.1.0 · Core <span id="version">Loading</span></p>
 <button type="button" id="theme-toggle">Switch to light theme</button>
 <p class="studio-note">Early public preview · Local processing · No automatic persistence · Use fictional or approved data</p>
-<nav class="studio-nav" aria-label="Studio sections"><a href="#import-title">Import</a><a href="#mapping-title">Map</a><a href="#transform-title">Transform</a><a href="#analytics-title">KPIs</a><a href="#workflow-title">Workflows</a><a href="#dashboard-title">Dashboard</a><a href="#storage-title">Projects</a></nav>
+<nav class="studio-nav" aria-label="Studio sections"><a href="#import-title">Import</a><a href="#mapping-title" hidden>Map</a><a href="#transform-title" hidden>Transform</a><a href="#analytics-title" hidden>KPIs</a><a href="#workflow-title">Workflows</a><a href="#dashboard-title" hidden>Dashboard</a><a href="#storage-title">Projects</a></nav>
 <section class="studio-welcome" aria-labelledby="welcome-title"><h2 id="welcome-title">Start with a fictional example</h2><p>Turn separate business exports into a reusable data workflow. Try an example first, or import your own approved file below. After loading an example, open Workflows and select Preview workflow.</p><div class="studio-example">
 <label for="studio-example">Fictional Studio example</label><select id="studio-example"><option value="contact">Contact center</option><option value="sales">Sales</option><option value="logistics">Logistics</option></select>
 <button type="button" id="load-studio-example">Load fictional example</button>
@@ -4133,6 +4133,19 @@ const AAIAWStoragePreview = (() => {
     fileInput.addEventListener("change", () => { void load(); });
     delimiter.addEventListener("change", () => { void load(); });
     selector.addEventListener("change", () => { void selectSheet(); });
+})();
+// Keep section links in step with the existing panel availability.
+(() => {
+    const links = new Map();
+    document.querySelectorAll('.studio-nav a[href^="#"]').forEach(link => {
+        const panel = document.getElementById(link.hash.slice(1))?.closest("section");
+        if (panel)
+            links.set(panel, link);
+    });
+    const sync = () => links.forEach((link, panel) => { link.hidden = panel.hidden; });
+    const observer = new MutationObserver(sync);
+    links.forEach((_link, panel) => observer.observe(panel, { attributes: true, attributeFilter: ["hidden"] }));
+    sync();
 })();
 </script>
 </body>
