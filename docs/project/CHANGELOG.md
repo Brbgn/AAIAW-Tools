@@ -9,7 +9,8 @@
 
 ## Repository maintenance (unreleased)
 
-- Add Performance Management Studio to the public bug form and put private security reporting and fictional-data guidance in the issue flow.
+- Add Performance Management Studio to the public bug form and put private security reporting and fictional-data guidance in both issue forms.
+- Clarify offline setup and safe backup handling, and repair the privacy and download links in GitHub’s rendered security policy.
 
 ## Repository automation improvements (unreleased)
 

@@ -1,6 +1,6 @@
 # Getting started
 
-Open the [AAIAW tools homepage](https://brbgn.github.io/AAIAW-Tools/). No coding experience is required.
+Open the [AAIAW tools homepage](https://brbgn.github.io/AAIAW-Tools/) and choose a tool. No coding experience is required. Start with fictional examples. Use workplace data only with your organization's approval.
 
 | Tool | First exercise |
 | --- | --- |
@@ -9,6 +9,10 @@ Open the [AAIAW tools homepage](https://brbgn.github.io/AAIAW-Tools/). No coding
 | [Meeting Tracker](../05-Meeting-Intelligence-Tracker/README.md) | Open Try demo; then practice importing fictional meeting responses. |
 | [Performance Management Studio](../06-Performance-Management-Studio/README.md) | Load a fictional sector example, preview the workflow and compare the KPI results. |
 
-For local use, download the standalone HTML from GitHub using Download raw file, or use the packaged downloads on the [Releases page](https://github.com/Brbgn/AAIAW-Tools/releases). Keep all SOP kit files in their original relative folders. Use a modern browser permitted by your IT policy.
+## Use a downloaded copy
+
+1. Open the [download center](https://brbgn.github.io/AAIAW-Tools/downloads.html). For Excel Detective, Meeting Tracker or Performance Management Studio, download the HTML file and open it in a modern browser permitted by your IT policy. Do not save the GitHub preview page as the app.
+2. For the SOP Knowledge Kit, download and extract the ZIP, then open `index.html` inside the extracted `04-SOP-Knowledge-Kit` folder. Keep the extracted folder structure intact so its links and resources work.
+3. Before moving a Meeting Tracker workspace or Studio project between a hosted and downloaded copy, export a JSON backup to an approved location and review it before restoring. Browser storage does not move your data between copies automatically. A Meeting Tracker restore replaces that copy’s workspaces. A Studio restore replaces the current working data but does not overwrite saved projects.
 
 Read [privacy](PRIVACY.md) before using any workplace information. Meeting Tracker's AI exchange is manual: use an approved external AI service, review every proposal and retain backups.
