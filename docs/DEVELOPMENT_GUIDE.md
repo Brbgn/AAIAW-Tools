@@ -1,6 +1,6 @@
 # Development and publication guide
 
-Read [AGENTS.md](../AGENTS.md), [contribution guidance](../CONTRIBUTING.md), and the affected episode's instructions.
+Read [AGENTS.md](../AGENTS.md), [contribution guidance](../.github/CONTRIBUTING.md), and the affected episode's instructions.
 
 ## Development
 

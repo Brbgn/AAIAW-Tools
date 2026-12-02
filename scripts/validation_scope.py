@@ -6,7 +6,8 @@ import subprocess
 from pathlib import Path
 
 DOCS = frozenset({
-    "README.md", "CONTRIBUTING.md", "SUPPORT.md", "CODE_OF_CONDUCT.md",
+    "README.md", ".github/CONTRIBUTING.md", ".github/SUPPORT.md",
+    ".github/CODE_OF_CONDUCT.md",
     "docs/AAIAW_CORE_ARCHITECTURE.md", "docs/ARCHITECTURE.md",
     "docs/AUTOMATION.md", "docs/DESIGN_SYSTEM.md", "docs/DEVELOPMENT_GUIDE.md",
     "docs/GETTING_STARTED.md", "docs/QUALITY_REPORTS.md",

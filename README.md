@@ -8,7 +8,7 @@
 [![Open issues](https://img.shields.io/github/issues/Brbgn/AAIAW-Tools)](https://github.com/Brbgn/AAIAW-Tools/issues)
 [![Code scanning](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml)
 
-**[Open the tools website](https://brbgn.github.io/AAIAW-Tools/) · [Download center](https://brbgn.github.io/AAIAW-Tools/downloads.html) · [Tutorials](https://brbgn.github.io/AAIAW-Tools/tutorials.html) · [Project status](https://brbgn.github.io/AAIAW-Tools/status.html) · [Getting started](docs/GETTING_STARTED.md) · [Contributing](CONTRIBUTING.md)**
+**[Open the tools website](https://brbgn.github.io/AAIAW-Tools/) · [Download center](https://brbgn.github.io/AAIAW-Tools/downloads.html) · [Tutorials](https://brbgn.github.io/AAIAW-Tools/tutorials.html) · [Project status](https://brbgn.github.io/AAIAW-Tools/status.html) · [Getting started](docs/GETTING_STARTED.md) · [Contributing](.github/CONTRIBUTING.md)**
 
 ## Contents
 
@@ -120,10 +120,10 @@ The repository checks cover internal links, Office package integrity, actual sam
 | [Development guide](docs/DEVELOPMENT_GUIDE.md) | Tests, branches and publishing |
 | [Roadmap](docs/ROADMAP.md) | Development priorities |
 | [Quality reports](docs/QUALITY_REPORTS.md) | Visual regression, performance, coverage and live checks |
-| [Support](SUPPORT.md) | Help and bug reporting |
-| [Security](SECURITY.md) | Private vulnerability reporting |
+| [Support](.github/SUPPORT.md) | Help and bug reporting |
+| [Security](.github/SECURITY.md) | Private vulnerability reporting |
 | [Accessibility](ACCESSIBILITY.md) | Accessibility goals and feedback |
-| [Code of conduct](CODE_OF_CONDUCT.md) | Community participation |
+| [Code of conduct](.github/CODE_OF_CONDUCT.md) | Community participation |
 | [Citation metadata](CITATION.cff) | Crediting the project |
 
 ## License
