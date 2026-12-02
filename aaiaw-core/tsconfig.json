@@ -24,6 +24,7 @@
     "src/mapping.ts",
     "src/transform.ts",
     "src/validation.ts",
-    "src/export.ts"
+    "src/export.ts",
+    "src/analytics.ts"
   ]
 }
