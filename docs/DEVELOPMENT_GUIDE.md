@@ -20,6 +20,8 @@ Copy the [application starter](../templates/application-starter/README.md) to a 
 
 See [quality reports](QUALITY_REPORTS.md) for visual, benchmark, coverage, Lighthouse and live checks. Use npm run lint and npm run format:check for the maintained tooling files.
 
+For the Core-powered Studio, use npm run core:build, copy aaiaw-core/.build/public-studio.html to 06-Performance-Management-Studio/index.html, then run npm run core:check and npm run core:browser. CI verifies the tracked artifact matches the pinned compiler output byte for byte. Commit source and generated artifact together. Public Pages serves this tracked HTML without a runtime build.
+
 ## Release checklist
 
 - Update affected episode versions and guides, the central changelog and test fixtures.

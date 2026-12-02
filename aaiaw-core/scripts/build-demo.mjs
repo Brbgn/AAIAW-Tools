@@ -22,3 +22,20 @@ const studio = html.replace("<title>AAIAW Core | Foundation preview</title>", "<
   .replace("Data pipeline preview | Version", "Studio candidate | Core version");
 writeFileSync(new URL("performance-studio.html", out), studio, "utf8");
 console.log("Built aaiaw-core/.build/index.html and performance-studio.html");
+
+// The public episode uses the exact same compiled Core. Synchronize its tracked
+// index.html explicitly after building, then verify equality in the test suite.
+const sample = studio.match(/<div class="studio-example">[\s\S]*?<\/div>/);
+const engineering = studio.match(/<section aria-labelledby="preview-title">[\s\S]*?<\/section>/);
+if (!sample || !engineering) throw new Error("Public Studio template anchors missing");
+const welcome = '<section class="studio-welcome" aria-labelledby="welcome-title"><h2 id="welcome-title">Start with a fictional example</h2><p>Turn separate business exports into a reusable data workflow. Try an example first, or import your own approved file below. After loading an example, open Workflows and select Preview workflow.</p>' + sample[0] + '<p><a href="#workflow-title">Go to workflow preview</a> · <a href="#import-title">Import a file instead</a></p></section>';
+const publicStudio = studio
+  .replace('<title>AAIAW Performance Management Studio | Candidate</title>', '<title>Performance Management Studio | AAIAW #06</title>')
+  .replace('Studio candidate | Core version', 'AAIAW Episode #06 · v0.1.0 · Core')
+  .replace('Engineering candidate · Use fictional data only · No automatic persistence', 'Early public preview · Local processing · No automatic persistence · Use fictional or approved data')
+  .replace(sample[0], '')
+  .replace(engineering[0], welcome)
+  .replace('Universal import preview', 'Import your data')
+  .replace('KPI and analytics preview', 'Configure KPIs and analytics');
+writeFileSync(new URL("public-studio.html", out), publicStudio, "utf8");
+console.log("Built public Studio episode artifact");

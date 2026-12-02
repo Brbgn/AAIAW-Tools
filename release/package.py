@@ -28,8 +28,8 @@ def main():
         "version": 1,
         "metadata": {"component": {"type": "application", "name": "AAIAW Tools", "version": manifest["version"]}},
         "components": [
-            {"type": "library", "name": "JSZip", "version": "3.10.1", "purl": "pkg:npm/jszip@3.10.1", "licenses": [{"license": {"id": "MIT"}}], "description": "Bundled in Excel Difference Detective."},
-            {"type": "library", "name": "pako", "licenses": [{"license": {"id": "MIT"}}], "description": "Bundled by JSZip; exact embedded version not independently verified."}
+            {"type": "library", "name": "JSZip", "version": "3.10.1", "purl": "pkg:npm/jszip@3.10.1", "licenses": [{"license": {"id": "MIT"}}], "description": "Bundled in Excel Difference Detective and Performance Management Studio (the same JSZip bundle)."},
+            {"type": "library", "name": "pako", "licenses": [{"license": {"id": "MIT"}}], "description": "Bundled by JSZip in Excel Difference Detective and Performance Management Studio; exact embedded version not independently verified."}
         ]
     }
     (OUT / "runtime-sbom.cdx.json").write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")

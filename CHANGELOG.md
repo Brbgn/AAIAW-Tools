@@ -1,5 +1,12 @@
 # AAIAW changelog
 
+## Collection 1.3.0 (Episode 06 launch)
+
+- Add Performance Management Studio v0.1.0, powered by AAIAW Core v0.4.2, as an early public educational preview.
+- Provide local import, mapping, transformations, data quality, KPI analytics, reusable workflows, dashboards and CSV/XLSX reports.
+- Register the new tool, actual screenshot and standalone download; expand runtime SBOM, tutorials and public regression coverage.
+- Preserve Episodes 03, 04 and 05 unchanged. Core remains pre-1.0.
+
 ## Repository automation improvements (unreleased)
 
 - Enforce conservative HTML size and Excel benchmark limits using the existing quality workflow; publish the observed measurements.

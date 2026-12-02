@@ -275,8 +275,11 @@ test('Dashboard charts, theme and typed workbook export work offline',()=>withPa
   await page.locator('#dashboard-panel').waitFor();
   assert.equal(await page.locator('#dashboard-chart .chart-bar').count(),2);
   assert.match(await page.locator('#dashboard-chart table').textContent(),/001.*89/);
-  await page.getByRole('button',{name:'Light theme'}).click();
+  await page.getByRole('button',{name:'Switch to light theme'}).click();
   assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('light-theme')),true);
+  await page.getByRole('button',{name:'Switch to dark theme'}).click();
+  assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('light-theme')),false);
+  await page.getByRole('button',{name:'Switch to light theme'}).waitFor();
   const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Export normalized Excel'}).click();
   const downloaded=await pending;const buffer=await require('node:fs/promises').readFile(await downloaded.path());
   await page.locator('#source-file').setInputFiles({name:'roundtrip.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer});

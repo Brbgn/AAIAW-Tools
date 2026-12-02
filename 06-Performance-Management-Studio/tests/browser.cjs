@@ -1,0 +1,34 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {test}=require('node:test');
+const path=require('node:path');
+const {pathToFileURL}=require('node:url');
+const {root,withPage,getBase}=require('../../tests/browser-harness.cjs');
+const slug='06-Performance-Management-Studio';
+test('Episode 06: public entry screen, both theme directions, offline workflow and export',()=>withPage(async(page,context)=>{
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(path.join(root,slug,'index.html')).href);
+  await page.getByRole('heading',{name:'Performance Management Studio',exact:true}).waitFor();
+  assert.equal(await page.locator('#run-check').count(),0);
+  await page.getByRole('button',{name:'Switch to light theme'}).click();
+  assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('light-theme')),true);
+  await page.getByRole('button',{name:'Switch to dark theme'}).click();
+  assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('light-theme')),false);
+  await page.getByRole('button',{name:'Load fictional example'}).click();
+  await page.getByRole('button',{name:'Preview workflow'}).click();
+  await page.locator('#workflow-status').getByText(/Preview complete: 4 output rows/).waitFor();
+  assert.equal(await page.locator('#workflow-chart .chart-bar').count(),2);
+  assert.match(await page.locator('#workflow-report').textContent(),/83\.333/);
+  assert.match(await page.locator('#workflow-scores').textContent(),/90\.4/);
+  const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Export workflow metrics Excel'}).click();
+  const file=await pending;assert.equal(file.suggestedFilename(),'aaiaw-workflow-metrics.xlsx');
+  const bytes=await require('node:fs/promises').readFile(await file.path());assert.equal(bytes.subarray(0,2).toString(),'PK');
+}));
+test('Episode 06: hosted public Studio opens without external runtime calls',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+slug+'/');
+  await page.getByRole('heading',{name:'Start with a fictional example'}).waitFor();
+  await page.getByRole('button',{name:'Load fictional example'}).click();
+  await page.getByRole('button',{name:'Preview workflow'}).click();
+  await page.locator('#workflow-status').getByText(/Preview complete/).waitFor();
+  assert.equal(await page.locator('#apply-workflow').isEnabled(),true);
+}));

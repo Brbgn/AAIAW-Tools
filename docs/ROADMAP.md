@@ -4,7 +4,7 @@ The project prioritizes practical, small workflows that non-programmers can use 
 
 ## Current foundations
 
-Three published tools, fictional examples, static GitHub Pages hosting, browser regression tests, community documentation and per-tool versioning.
+Four registered tools including the early public Performance Studio preview, fictional examples, static GitHub Pages hosting, browser regression tests, community documentation and per-tool versioning.
 
 ## Next priorities
 

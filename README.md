@@ -26,12 +26,21 @@
 <!-- BEGIN APP_CATALOG -->
 | Episode | Resource | What it does |
 | --- | --- | --- |
+| #06 | [Performance Management Studio](https://brbgn.github.io/AAIAW-Tools/06-Performance-Management-Studio/) | Import and map different business reports, validate and combine data, calculate configurable KPIs, and reuse workflows with local dashboards and Excel exports. |
 | #05 | [Meeting Intelligence & Action Tracker](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/) | Turn meeting notes into proposed commitments with an AI assistant. Review updates, track deadlines and prepare the next meeting. |
 | #04 | [SOP Knowledge Kit](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/) | Turn scattered process information into readable procedures. Browse a fictional SOP catalog, download an Excel ledger, and explore editable Word templates. |
 | #03 | [Excel Difference Detective](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/) | Compare original and updated Excel or CSV files by ID, review changes and export a difference report. |
 <!-- END APP_CATALOG -->
 
 <!-- BEGIN APP_DETAILS -->
+## AAIAW #06: Performance Management Studio
+
+Import and map different business reports, validate and combine data, calculate configurable KPIs, and reuse workflows with local dashboards and Excel exports.
+
+- **[Open online](https://brbgn.github.io/AAIAW-Tools/06-Performance-Management-Studio/)**
+- **[User guide and resources](06-Performance-Management-Studio/README.md)**
+- **[Download Performance-Management-Studio.html](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Performance-Management-Studio.html)**
+
 ## AAIAW #05: Meeting Intelligence & Action Tracker
 
 Turn meeting notes into proposed commitments with an AI assistant. Review updates, track deadlines and prepare the next meeting.
@@ -62,9 +71,9 @@ Compare original and updated Excel or CSV files by ID, review changes and export
 Real screenshots are produced from the fictional demonstrations as part of collection releases. [Browse the screenshot and download assets](https://github.com/Brbgn/AAIAW-Tools/releases/latest).
 
 <!-- BEGIN APP_SCREENSHOTS -->
-| Meeting Intelligence & Action Tracker | SOP Knowledge Kit | Excel Difference Detective |
-| --- | --- | --- |
-| [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/meeting-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/sop-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/excel-screenshot.png) |
+| Performance Management Studio | Meeting Intelligence & Action Tracker | SOP Knowledge Kit | Excel Difference Detective |
+| --- | --- | --- | --- |
+| [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/studio-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/meeting-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/sop-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/excel-screenshot.png) |
 <!-- END APP_SCREENSHOTS -->
 
 ## Repository structure
@@ -97,6 +106,7 @@ The repository checks cover internal links, Office package integrity, actual sam
 - Check your organization's IT security and software policies before opening custom apps or using AI tools with work files.
 - Excel Difference Detective processes user-selected files inside the browser and does not intentionally upload workbook contents to a server. It is an educational tool, **not** a security certification or an enterprise reconciliation system.
 - The SOP Knowledge Kit illustrates document governance but does **not** automatically index an organization's Google Drive or SharePoint for AI. Real SOPs need authorized validation, publication, access controls, and version management.
+- Performance Management Studio is an early public educational preview. Local persistence and exported backups are not encrypted by AAIAW; confirm business definitions and review results independently before use.
 - Review important AI results independently before operational decisions.
 
 ## Project documentation
@@ -120,4 +130,4 @@ The repository checks cover internal links, Office package integrity, actual sam
 
 The original project code and documentation are available under the [MIT License](LICENSE). Reuse and redistribution are permitted subject to its terms.
 
-Excel Difference Detective includes [JSZip v3.10.1](https://github.com/Stuk/jszip) (MIT or GPLv3) and its [pako](https://github.com/nodeca/pako) dependency (MIT). Their existing copyright notices are preserved in the HTML application. See [Third-party notices](THIRD_PARTY_NOTICES.md).
+Excel Difference Detective and Performance Management Studio include [JSZip v3.10.1](https://github.com/Stuk/jszip) (MIT or GPLv3) and its [pako](https://github.com/nodeca/pako) dependency (MIT). Their existing copyright notices are preserved in the HTML application. See [Third-party notices](THIRD_PARTY_NOTICES.md).

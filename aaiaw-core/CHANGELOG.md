@@ -1,5 +1,10 @@
 # AAIAW Core changelog
 
+## 0.4.2 (Episode 06 public preview)
+
+- Fix theme action text in both directions and add a public Studio entry screen.
+- Build the public standalone artifact from pinned Core and enforce byte-for-byte synchronization in CI. Core API remains pre-1.0.
+
 ## 0.4.1 (release-readiness candidate)
 
 - Harden metric policies, ratio scaling, XLSX text decoding/expansion limits and CSV output bounds.

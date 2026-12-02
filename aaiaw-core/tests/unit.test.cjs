@@ -437,3 +437,12 @@ test('Audit: declared scalar bounds reject oversized normalized fields',()=>{
   const over={...d,rows:[{...row,cells:{...row.cells,id:{raw:'x'.repeat(262145),value:'001',status:'value'}}}]};
   assert.equal(core.checkDataset(over).status,'error');
 });
+
+test('Public episode artifact exactly matches pinned Core build',()=>{
+  const generated=read('.build/public-studio.html');
+  assert.match(generated,/<title>Performance Management Studio \| AAIAW #06<\/title>/);
+  assert.doesNotMatch(generated,/<button id="run-check"/);
+  assert.equal(fs.readFileSync(path.join(root,'..','06-Performance-Management-Studio','index.html'),'utf8'),generated,'Public Studio is stale. Rebuild and synchronize the tracked artifact.');
+  execFileSync(process.execPath,[path.join(root,'scripts/build-demo.mjs')]);
+  assert.equal(read('.build/public-studio.html'),generated);
+});
