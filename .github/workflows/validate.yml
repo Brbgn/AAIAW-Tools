@@ -68,6 +68,14 @@ jobs:
           node-version: '22'
       - name: Install pinned test dependencies
         run: npm ci --ignore-scripts
+      - name: Configure Firefox container home
+        if: matrix.browser == 'firefox'
+        # Firefox refuses to run as root when HOME belongs to another user.
+        # Apply its documented workaround only to subsequent Firefox steps.
+        run: |
+          test "$(id -u)" -eq 0
+          test -d /root && test -w /root
+          printf 'HOME=/root\n' >> "$GITHUB_ENV"
       - name: Verify preinstalled browser
         run: |
           node -e 'const { chromium, firefox, webkit } = require("playwright"); const engines = { chromium, firefox, webkit }; (async () => { const name = process.env.BROWSER; if (!Object.hasOwn(engines, name)) throw new Error("Unsupported browser"); const browser = await engines[name].launch({ headless: true }); try { console.log(name + " ready:", browser.version()); } finally { await browser.close(); } })().catch(error => { console.error(error); process.exitCode = 1; });'
