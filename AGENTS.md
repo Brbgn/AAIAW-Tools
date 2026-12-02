@@ -19,7 +19,7 @@ Actual AI at Work is a public collection of practical educational tools for non-
 
 ## Before publication
 
-1. Run the repository validation script and browser regression tests described in the root README.
+1. Run the repository validation script and browser regression tests described in the [development guide](docs/DEVELOPMENT_GUIDE.md#development).
 2. Check any affected standalone HTML and binary examples, plus relevant links and download instructions.
 3. Update the episode documentation and [central changelog](docs/project/CHANGELOG.md). Use a descriptive commit or pull request and report verified tests and remaining limitations.
 4. Merge substantial changes only after review and successful validation. Never claim tests were run if they were not.

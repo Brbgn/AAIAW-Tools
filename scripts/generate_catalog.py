@@ -87,11 +87,19 @@ def page(title, description, path, body):
 def outputs(apps):
     homepage = (ROOT / "index.html").read_text(encoding="utf-8")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    table = "| Episode | Resource | What it does |\n| --- | --- | --- |\n" + "\n".join(
-        f'| #{a["episode"]:02} | [{a["name"]}]({SITE}{a["slug"]}/) | {a["description"]} |' for a in apps
+    table = " · ".join(
+        f'[**#{a["episode"]:02} {a["name"]}**]({SITE}{a["slug"]}/)' for a in apps
     )
-    details = "\n\n".join(f'## AAIAW #{a["episode"]:02}: {a["name"]}\n\n{a["description"]}\n\n- **[Open online]({SITE}{a["slug"]}/)**\n- **[User guide and resources]({a["guide"]})**\n- **[Download {a["asset"]}]({RELEASE}{a["asset"]})**' for a in apps)
-    screenshots = "| " + " | ".join(a["name"] for a in apps) + " |\n| " + " | ".join("---" for a in apps) + " |\n| " + " | ".join(f'[View screenshot]({RELEASE}{a["screenshot"]})' for a in apps) + " |"
+    details = "\n\n".join(
+        f'## AAIAW #{a["episode"]:02}: {a["name"]}\n\n'
+        f'{a["category"]} · v{a["version"]}'
+        + (' · **Early public preview**' if "early public preview" in a["kind"].lower() else "")
+        + f'\n\n{a["description"]}\n\n'
+        f'**[Open online]({SITE}{a["slug"]}/)** · [Guide and examples]({a["guide"]}) · '
+        f'[Download {"ZIP" if a["package"] == "zip" else "HTML"}]({RELEASE}{a["asset"]})'
+        for a in apps
+    )
+    screenshots = "\n".join(f'- [{a["name"]}]({RELEASE}{a["screenshot"]})' for a in apps)
     downloads = '<h1>Download AAIAW tools</h1><p>Free educational tools, no account or installation needed for standalone HTML. Extract ZIP files before opening their index.html.</p>'
     tutorials = '<h1>Try the fictional examples</h1><p>Follow these short walkthroughs. Check off each step as you go; progress is not stored.</p>'
     status = '<h1>Project status</h1><p>Versions below come from the maintained application registry. Build and release links point to live GitHub results; this page is not an uptime monitor.</p>'
