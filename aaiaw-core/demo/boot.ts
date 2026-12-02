@@ -14,18 +14,24 @@
 })();
 
 (() => {
-  const fileInput = document.getElementById("source-file");
-  const selector = document.getElementById("sheet");
-  const delimiter = document.getElementById("delimiter");
-  const status = document.getElementById("import-status");
-  const preview = document.getElementById("preview");
-  if (!(fileInput instanceof HTMLInputElement && selector instanceof HTMLSelectElement &&
-      delimiter instanceof HTMLSelectElement && status && preview)) throw new Error("Import preview markup missing");
+  const inputElement = document.getElementById("source-file");
+  const sheetElement = document.getElementById("sheet");
+  const delimiterElement = document.getElementById("delimiter");
+  const statusElement = document.getElementById("import-status");
+  const previewElement = document.getElementById("preview");
+  if (!(inputElement instanceof HTMLInputElement && sheetElement instanceof HTMLSelectElement &&
+      delimiterElement instanceof HTMLSelectElement && statusElement && previewElement)) throw new Error("Import preview markup missing");
+  // Capture validated, explicitly typed references for the asynchronous handlers.
+  const fileInput: HTMLInputElement = inputElement;
+  const selector: HTMLSelectElement = sheetElement;
+  const delimiter: HTMLSelectElement = delimiterElement;
+  const status: HTMLElement = statusElement;
+  const preview: HTMLElement = previewElement;
   let session: AAIAWCore.ImportSession | undefined, revision = 0;
   let controller: AbortController | undefined;
   function show(table: AAIAWCore.RawTable, diagnostics: readonly AAIAWCore.Diagnostic[]) {
-    preview!.replaceChildren();
-    status!.textContent = table.rows.length + " raw rows · " + table.columnCount + " columns · " + table.sheet +
+    preview.replaceChildren();
+    status.textContent = table.rows.length + " raw rows · " + table.columnCount + " columns · " + table.sheet +
       (diagnostics.length ? " · " + diagnostics.map(d => d.message).join(" ") : "");
     const grid = document.createElement("table");
     const caption = grid.createCaption(); caption.textContent = "First 20 raw rows and 10 columns";
@@ -43,36 +49,36 @@
         td.textContent = cell?.status === "unavailable" ? "[Formula unavailable]" : cell?.status === "invalid" ? "[Invalid] " + String(cell.raw ?? "") : String(cell?.raw ?? "");
       }
     }
-    preview!.append(grid);
+    preview.append(grid);
   }
   async function selectSheet() {
     if (!session) return;
     controller?.abort(); controller = new AbortController();
     const current = ++revision;
-    preview!.replaceChildren(); status!.textContent = "Reading selection…";
-    const result = await session.readSelection(selector!.value, controller.signal);
+    preview.replaceChildren(); status.textContent = "Reading selection…";
+    const result = await session.readSelection(selector.value, controller.signal);
     if (current !== revision) return;
     if (result.status === "ok") show(result.value, result.diagnostics);
-    else status!.textContent = result.status === "cancelled" ? "Cancelled." : result.diagnostics.map(d => d.message).join(" ");
+    else status.textContent = result.status === "cancelled" ? "Cancelled." : result.diagnostics.map(d => d.message).join(" ");
   }
   async function load() {
     controller?.abort(); controller = new AbortController();
     const current = ++revision;
-    session = undefined; selector!.replaceChildren(); selector!.disabled = true; preview!.replaceChildren();
-    const file = fileInput!.files?.[0];
-    if (!file) { status!.textContent = "Select a file."; return; }
-    status!.textContent = "Inspecting file…";
-    const selected = delimiter!.value === "tab" ? "\t" : delimiter!.value;
+    session = undefined; selector.replaceChildren(); selector.disabled = true; preview.replaceChildren();
+    const file = fileInput.files?.[0];
+    if (!file) { status.textContent = "Select a file."; return; }
+    status.textContent = "Inspecting file…";
+    const selected = delimiter.value === "tab" ? "\t" : delimiter.value;
     const options: AAIAWCore.ImportOptions = { signal: controller.signal,
       ...(selected === "," || selected === ";" || selected === "\t" ? { delimiter: selected } : {}) };
     const result = await AAIAWCore.inspectFile(file, options);
     if (current !== revision) return;
-    if (result.status !== "ok") { status!.textContent = result.status === "cancelled" ? "Cancelled." : result.diagnostics.map(d => d.message).join(" "); return; }
+    if (result.status !== "ok") { status.textContent = result.status === "cancelled" ? "Cancelled." : result.diagnostics.map(d => d.message).join(" "); return; }
     session = result.value;
     for (const sheet of session.sheets) {
-      const option = document.createElement("option"); option.value = sheet.id; option.textContent = sheet.name + (sheet.hidden ? " (hidden)" : ""); selector!.append(option);
+      const option = document.createElement("option"); option.value = sheet.id; option.textContent = sheet.name + (sheet.hidden ? " (hidden)" : ""); selector.append(option);
     }
-    selector!.disabled = false; await selectSheet();
+    selector.disabled = false; await selectSheet();
   }
   fileInput.addEventListener("change", () => { void load(); });
   delimiter.addEventListener("change", () => { void load(); });
