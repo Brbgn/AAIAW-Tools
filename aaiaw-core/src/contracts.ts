@@ -1,4 +1,4 @@
-/** Batch 2 contracts. No import, mapping or calculation engine is implemented here. */
+/** Shared Core contracts. */
 namespace AAIAWCore {
   export type CellScalar = string | number | boolean | null;
   export type CellStatus = "value" | "missing" | "invalid" | "unavailable";
@@ -51,6 +51,9 @@ namespace AAIAWCore {
     | { readonly status: "error"; readonly diagnostics: readonly [Diagnostic<"error">, ...Diagnostic[]] }
     | { readonly status: "cancelled"; readonly diagnostics: readonly Notice[] };
 
+  export type NumberFormat = "decimal-dot" | "decimal-comma";
+  export type NumberInput = "number" | "percent-text" | "fraction-as-percent";
+  export type DateFormat = "iso" | "dmy" | "mdy" | "excel-serial";
   export interface FieldMapping {
     readonly sourceColumnId: string;
     readonly observedHeader: string;
@@ -58,11 +61,16 @@ namespace AAIAWCore {
     readonly type: ColumnType;
     readonly unit?: string;
     readonly locale?: string;
+    readonly numberFormat?: NumberFormat;
+    readonly numberInput?: NumberInput;
+    readonly dateFormat?: DateFormat;
   }
   export interface ImportProfile {
     readonly schemaVersion: 1;
     readonly format: "csv" | "tsv" | "json" | "xlsx";
     readonly sheet?: string;
+    readonly delimiter?: "," | ";" | "\t";
+    readonly excelDateSystem?: "1900" | "1904";
     readonly headerRow: number;
     readonly headerSignature: readonly string[];
     readonly mappings: readonly FieldMapping[];

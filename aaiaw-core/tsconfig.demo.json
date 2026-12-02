@@ -8,6 +8,8 @@
     "src/foundation.ts",
     "src/import.ts",
     "src/xlsx.ts",
+    "src/mapping.ts",
+    "demo/mapping.ts",
     "demo/boot.ts"
   ]
 }
