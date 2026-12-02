@@ -86,3 +86,16 @@
   delimiter.addEventListener("change", () => { void load(); });
   selector.addEventListener("change", () => { void selectSheet(); });
 })();
+
+// Keep section links in step with the existing panel availability.
+(() => {
+  const links = new Map<HTMLElement, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>('.studio-nav a[href^="#"]').forEach(link => {
+    const panel = document.getElementById(link.hash.slice(1))?.closest("section");
+    if (panel) links.set(panel, link);
+  });
+  const sync = () => links.forEach((link, panel) => { link.hidden = panel.hidden; });
+  const observer = new MutationObserver(sync);
+  links.forEach((_link, panel) => observer.observe(panel, { attributes: true, attributeFilter: ["hidden"] }));
+  sync();
+})();

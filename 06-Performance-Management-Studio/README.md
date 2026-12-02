@@ -14,6 +14,8 @@ Business exports rarely use identical headings, units or file layouts. This free
 4. Download the metric Excel report (it contains KPI rows; the weighted scorecard remains in the preview), workflow recipe or CSV. A preview does not apply or save the working data automatically. Apply reviewed workflow result only when desired.
 5. Try a different sector example. The example mappings, metrics and targets are preconfigured for the fictional dataset. A real report requires human confirmation.
 
+The hosted Studio shows section links as their panels become available. Open a file to see Map, or use a fictional example to jump into a workflow.
+
 ## Use your own fictional file
 
 - Choose XLSX, CSV, TSV or flat JSON, select its worksheet and review source rows.
