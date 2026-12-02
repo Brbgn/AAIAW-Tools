@@ -13,7 +13,7 @@ concurrency:
 jobs:
   repository:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
       playwright_version: ${{ steps.playwright.outputs.version }}
     steps:
@@ -41,6 +41,30 @@ jobs:
           python3 scripts/generate_catalog.py --check
           python3 -m unittest discover -s tests -p test_automation.py
           python3 scripts/performance_budgets.py
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install pinned Core development dependencies
+        run: npm ci --ignore-scripts
+      - name: Build and verify AAIAW Core once
+        run: npm run core:check
+      - name: Record verified Core build checksums
+        working-directory: aaiaw-core/.build
+        run: sha256sum core.js demo.js index.html performance-studio.html public-studio.html > SHA256SUMS.txt
+      - name: Share verified Core build within this run
+        uses: actions/upload-artifact@v7
+        with:
+          name: aaiaw-core-verified-build
+          path: |
+            aaiaw-core/.build/core.js
+            aaiaw-core/.build/demo.js
+            aaiaw-core/.build/index.html
+            aaiaw-core/.build/performance-studio.html
+            aaiaw-core/.build/public-studio.html
+            aaiaw-core/.build/SHA256SUMS.txt
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
   browser:
     name: Browser regression (${{ matrix.browser }})
     needs: repository
@@ -81,8 +105,21 @@ jobs:
           node -e 'const { chromium, firefox, webkit } = require("playwright"); const engines = { chromium, firefox, webkit }; (async () => { const name = process.env.BROWSER; if (!Object.hasOwn(engines, name)) throw new Error("Unsupported browser"); const browser = await engines[name].launch({ headless: true }); try { console.log(name + " ready:", browser.version()); } finally { await browser.close(); } })().catch(error => { console.error(error); process.exitCode = 1; });'
       - name: Run browser, mobile and selected accessibility tests
         run: npm test
-      - name: Build and verify AAIAW Core
-        run: npm run core:check
+      - name: Retrieve verified Core build from this run
+        uses: actions/download-artifact@v8
+        with:
+          name: aaiaw-core-verified-build
+          path: aaiaw-core/.build
+      - name: Verify Core build integrity
+        working-directory: aaiaw-core/.build
+        run: |
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 6
+          for file in core.js demo.js index.html performance-studio.html public-studio.html; do
+            test -s "$file"
+            test "$(grep -Ec "^[0-9a-f]{64}  ${file//./\\.}$" SHA256SUMS.txt)" -eq 1
+          done
+          test "$(wc -l < SHA256SUMS.txt)" -eq 5
+          sha256sum --strict --check SHA256SUMS.txt
       - name: Test hosted and standalone Core demo
         run: npm run core:browser
       - name: Benchmark synthetic Core workloads
@@ -94,7 +131,7 @@ jobs:
           node aaiaw-core/scripts/package-review.mjs
           (cd aaiaw-core/.build/audit && sha256sum --check SHA256SUMS.txt)
       - name: Upload Core foundation preview
-        if: matrix.browser == 'chromium'
+        if: matrix.browser == 'chromium' && github.event_name != 'push'
         uses: actions/upload-artifact@v7
         with:
           name: aaiaw-core-foundation-preview
