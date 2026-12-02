@@ -91,3 +91,10 @@ button { max-width: calc(100% - 8px); white-space: normal; overflow-wrap: anywhe
   .studio-example { padding: 10px; }
   #workflow-panel input, #workflow-panel select { min-width: 0; max-width: 100%; }
 }
+
+.studio-welcome h2 { margin-top:0; }
+.studio-welcome p { max-width:76ch; }
+.studio-welcome .studio-example { margin-top:16px; }
+.studio-welcome a { color:var(--core-blue); }
+.studio-welcome a:focus-visible { outline:3px solid var(--core-warning); }
+.studio-welcome .studio-example label { margin-top:0; }

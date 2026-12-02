@@ -34,7 +34,7 @@ const AAIAWDashboard=(()=>{
   });
   el("print-dashboard","button").addEventListener("click",()=>window.print());
   el("theme-toggle","button").addEventListener("click",()=>{
-    const active=document.body.classList.toggle("light-theme");el("theme-toggle","button").setAttribute("aria-pressed",String(active));
+    const active=document.body.classList.toggle("light-theme");el("theme-toggle","button").textContent=active?"Switch to dark theme":"Switch to light theme";
   });
   return {setAnalysis};
 })();
