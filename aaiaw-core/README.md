@@ -1,6 +1,6 @@
 # AAIAW Core
 
-Status: 0.4.0 workflow and Performance Management Studio candidate (Batch 9), not a public release or a working data Studio. Read the [architecture and delivery plan](../docs/AAIAW_CORE_ARCHITECTURE.md) and root [development instructions](../AGENTS.md).
+Status: 0.4.1 release-readiness candidate (Batch 10), not a public episode or stable 1.0 release. Read the [architecture and delivery plan](../docs/AAIAW_CORE_ARCHITECTURE.md) and root [development instructions](../AGENTS.md).
 
 Core is an internal, reusable TypeScript library for local-first AAIAW browser tools. The foundation defines typed dataset, diagnostic, mapping, metric, workflow and storage contracts; provides result helpers; and generates a standalone engineering demo. Contracts are design boundaries, not runtime schema validation. Raw import, confirmed mapping, bounded transformations, validation and CSV export are implemented. Configurable KPI calculations and descriptive analytics are implemented. Explicit project snapshots, backups and optional browser persistence are implemented. Reusable workflow execution and the integrated Studio candidate are implemented.
 
@@ -24,7 +24,7 @@ The same standalone builder can package trusted app source in later episodes. Se
 
 ## Versioning and limits
 
-Core version 0.4.0 is independent of collection and episode versions; 0.x contracts may change with explicit documentation. Version constants and package metadata must agree. Pin the embedded version in each consuming app. Do not silently migrate legacy tools. Tests cover pure helpers, deterministic HTML assembly, CSP hashes, raw import and offline preview behavior, not enterprise security certification or corporate approval.
+Core version 0.4.1 is independent of collection and episode versions; 0.x contracts may change with explicit documentation. Version constants and package metadata must agree. Pin the embedded version in each consuming app. Do not silently migrate legacy tools. Tests cover pure helpers, deterministic HTML assembly, CSP hashes, raw import and offline preview behavior, not enterprise security certification or corporate approval.
 
 ## Import behavior and limits
 
@@ -52,7 +52,7 @@ Join modes are left and inner; support one-to-one and many-to-one only. Key type
 
 validateDataset returns per-column status totals, required-field issues, duplicate group/row/excess counts and unusable keys. It does not repair or delete records. Use the quality report before and after each operation. exportDatasetCsv creates quoted UTF-8 BOM CSV with optional source-row and status columns. Invalid/missing/unavailable values export as blank; status columns distinguish them. Formula-like strings are prefixed with an apostrophe to reduce spreadsheet injection risk; signed numeric values remain numbers. CSV does not preserve spreadsheet types or Excel formatting, and spreadsheet applications may coerce IDs. Raw values and complete lineage are not exported by this CSV adapter. Output is bounded to 32 Mi characters (not bytes). Typed XLSX export is now available (see Visualization and reports).
 
-The candidate preview demonstrates import -> map -> validate -> transform -> export. Unit tests cover three distinct fictional input layouts with the same normalized metrics, and browser tests exercise the offline pipeline and reference join. It is not a registered public episode or collection release. The engineering candidate is ready for review only after applicable CI passes. Batch 10 remains for final audit and publication decision.
+The candidate preview demonstrates import -> map -> validate -> transform -> export. Unit tests cover three distinct fictional input layouts with the same normalized metrics, and browser tests exercise the offline pipeline and reference join. It is not a registered public episode or collection release. The engineering candidate is ready for review only after applicable CI passes. See the [release-readiness audit](../docs/AAIAW_CORE_RELEASE_AUDIT.md) and [review guide](REVIEW_GUIDE.md).
 
 ## Formula, KPI and analytics engine
 
@@ -89,3 +89,5 @@ A workflow recipe is schema 1 JSON with ordered steps and outputId, optionally a
 Preview executes on the current working dataset, with step row counts and warnings, optional analysis, metric table, chart and weighted scorecards. Errors/cancellation return no partial result; source and saved projects are unchanged. Explicitly apply a reviewed output or export CSV/metric XLSX; applying changes the working dataset, reset restores the original mapped input, and saving is separate. Applying also loads supported saved KPI definitions for review before recalculation. Editing the recipe, changing data or changing the pinned reference invalidates the preview. Limits include 1.5 million cumulative retained cell positions, in addition to existing per-operation bounds. Cancellation is cooperative between synchronous steps, not within a heavy computation. Repeating a recipe after applying uses the current working output; reset/import fresh data first if you need to repeat from original input. Workflow recipe persistence is manual JSON download/load, not part of project schema 1. Metric workbook excludes scorecard/rank/IQR columns as before. Full visual workflow graph editor, automatic recurring execution and cross-device sync are deferred.
 
 The Chromium CI artifact contains both standalone files. No registry, release manifest or existing published app changes. Batch 10 will audit correctness, privacy, compatibility, measured workloads and distribution before deciding public version/episode release. No claim of production readiness or real corporate approval.
+
+Batch 10 adds stricter metric input validation, bounded shared-string expansion (10 Mi characters), OOXML escape round-trip handling, incremental CSV bounds and a checksummed review artifact with synthetic benchmarks and browser screenshots. Project restores clear the previous reference and recipe; fictional examples clear the previous reference. Native Excel and authorized corporate device verification remain manual release gates. No public episode or stable Core 1.0 release yet.

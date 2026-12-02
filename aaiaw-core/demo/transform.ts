@@ -86,7 +86,8 @@ const AAIAWTransformPreview=(()=>{
     pinnedLabel.textContent="Pinned reference: "+pinned.sourceLabel+" ("+pinned.rows.length+" rows). Import and map a different file for the left side.";
     options(rightKey,pinned.columns,rightKey.value);AAIAWWorkflowPreview.setDataset(current);
   });
-  el("clear-right","button").addEventListener("click",()=>{pinned=undefined;pinnedLabel.textContent="No reference dataset pinned.";rightKey.replaceChildren();AAIAWWorkflowPreview.setDataset(current);});
+  function clearReference(){pinned=undefined;pinnedLabel.textContent="No reference dataset pinned.";rightKey.replaceChildren();AAIAWWorkflowPreview.setDataset(current);}
+  el("clear-right","button").addEventListener("click",clearReference);
   el("apply-join","button").addEventListener("click",()=>{
     if(!current||!pinned){status.textContent="Pin a reference dataset, then import and map the left dataset.";return;}
     const result=AAIAWCore.joinDatasets(current,pinned,{leftKey:column.value,rightKey:rightKey.value,
@@ -114,5 +115,5 @@ const AAIAWTransformPreview=(()=>{
     AAIAWCore.downloadLocalFile(result.value,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","aaiaw-normalized-data.xlsx");
     status.textContent="Excel export prepared. "+result.diagnostics.map(d=>d.message).join(" ");
   });
-  return {setDataset,getDataset:()=>current,getReference:()=>pinned,applyWorkflow:(dataset:AAIAWCore.Dataset)=>commit(AAIAWCore.success(dataset))};
+  return {setDataset,getDataset:()=>current,getReference:()=>pinned,clearReference,applyWorkflow:(dataset:AAIAWCore.Dataset)=>commit(AAIAWCore.success(dataset))};
 })();

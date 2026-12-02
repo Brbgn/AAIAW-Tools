@@ -81,6 +81,7 @@ const AAIAWWorkflowPreview=(()=>{
     const normalized=AAIAWCore.applyImportProfile(raw.value,profile.value,"fictional_sample");
     if(normalized.status!=="ok")return;
     const source=el("source-file","input");source.value="";source.dispatchEvent(new Event("change"));
+    AAIAWTransformPreview.clearReference();
     AAIAWMappingPreview.showProfile(profile.value);
     AAIAWTransformPreview.setDataset(normalized.value);
     setRecipe({schemaVersion:1,steps:[{operation:"validate",inputIds:["input"],outputId:"checked",parameters:{required:example.ids,uniqueKeys:["record_id"],strict:true}}],outputId:"checked",
@@ -155,5 +156,5 @@ const AAIAWWorkflowPreview=(()=>{
     AAIAWCore.downloadLocalFile(r.value,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","aaiaw-workflow-metrics.xlsx");
   });
   setRecipe(empty());setDataset();
-  return {setDataset};
+  return {setDataset,clearRecipe:()=>setRecipe(empty())};
 })();

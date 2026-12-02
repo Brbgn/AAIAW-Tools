@@ -19,7 +19,7 @@ namespace AAIAWCore {
       !["constructor","prototype","__proto__"].includes(id.toLowerCase());
   }
   function scalarValue(value:unknown):value is CellScalar {
-    return value===null || typeof value==="string" || typeof value==="boolean" ||
+    return value===null || (typeof value==="string" && value.length<=IMPORT_LIMITS.fieldChars) || typeof value==="boolean" ||
       (typeof value==="number" && Number.isFinite(value) && (!Number.isInteger(value)||Number.isSafeInteger(value)));
   }
   /** Validate normalized shape and bounds before operations; not a persistence schema validator. */

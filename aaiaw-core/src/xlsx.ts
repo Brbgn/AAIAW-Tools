@@ -79,11 +79,16 @@ namespace AAIAWCore {
     for (const c of label.toUpperCase()) result = result * 26 + c.charCodeAt(0) - 64;
     return result;
   }
+  // OOXML escaped UTF-16 code units are decoded once. In particular,
+  // _x005F_x0041_ represents the literal string _x0041_, not "A".
+  function decodeExcelText(text:string):string {
+    return text.replace(/_x([0-9a-f]{4})_/gi,(_,hex:string)=>String.fromCharCode(parseInt(hex,16)));
+  }
   function richText(element: Element): string {
     const texts: string[] = [];
     for (const node of Array.from(element.children)) {
-      if (node.localName === "t") texts.push(node.textContent ?? "");
-      else if (node.localName === "r") texts.push(child(node, "t")?.textContent ?? "");
+      if (node.localName === "t") texts.push(decodeExcelText(node.textContent ?? ""));
+      else if (node.localName === "r") texts.push(decodeExcelText(child(node, "t")?.textContent ?? ""));
     }
     return limitField(texts.join(""));
   }
@@ -117,7 +122,7 @@ namespace AAIAWCore {
     // Preserve numeric XML lexemes exactly, including date serials. Mapping chooses interpretation.
     if (type === "n" && !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text))
       return { ...metadata, raw: text, status: "invalid" };
-    return { ...metadata, raw: text, status: type === "e" || !["n","str","d"].includes(type) ? "invalid" : "value" };
+    return { ...metadata, raw: type === "str" ? decodeExcelText(text) : text, status: type === "e" || !["n","str","d"].includes(type) ? "invalid" : "value" };
   }
   export async function inspectXlsx(sourceLabel: string, bytes: ArrayBuffer, signal?: AbortSignal): Promise<Result<ImportSession>> {
     try {
@@ -184,7 +189,7 @@ namespace AAIAWCore {
             const data = child(xml, "sheetData");
             if (!data) throw new ImportError("import.xlsx_sheet", "Worksheet data is missing.");
             const rows: RawRow[] = [];
-            let lastRow = 0, total = 0, columnCount = 0, unavailable = 0, invalid = 0;
+            let lastRow = 0, total = 0, columnCount = 0, unavailable = 0, invalid = 0, expandedTextChars = 0;
             for (const row of children(data, "row")) {
               checkImportSignal(readSignal);
               const rowNumber = row.getAttribute("r");
@@ -203,6 +208,8 @@ namespace AAIAWCore {
                   throw new ImportError("import.cell_limit", "Worksheet columns or cells exceed supported limits or are out of order.");
                 lastColumn = sourceColumn;
                 const raw = parseXlsxCell(cell, sourceColumn, shared);
+                if(typeof raw.raw==="string") expandedTextChars+=raw.raw.length;
+                if(expandedTextChars>IMPORT_LIMITS.fileBytes) throw new ImportError("import.xlsx_text_limit","Expanded cell text exceeds 10 Mi characters, including repeated shared strings.");
                 if (raw.status === "unavailable") unavailable++;
                 if (raw.status === "invalid") invalid++;
                 cells.push(raw);

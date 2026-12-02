@@ -416,3 +416,24 @@ test('Studio standalone build is reproducible and uses the same CSP-protected co
   execFileSync(process.execPath,[path.join(root,'scripts/build-demo.mjs')]);assert.equal(read('.build/performance-studio.html'),html);
   assert.equal(html.split('<script>')[1],read('.build/index.html').split('<script>')[1]);
 });
+
+test('Audit: non-string metric policies/operators and non-boolean grain confirmation fail closed',()=>{
+  const d=analyticsFixture();
+  for(const field of ['direction','aggregation','missingPolicy','zeroDenominatorPolicy']){
+    assert.equal(core.validateMetricDefinition(d,{...ratioMetric,[field]:[ratioMetric[field]]}).status,'error',field);
+  }
+  const m={...ratioMetric,aggregation:'sum',expression:{kind:'operation',operator:['add'],left:{kind:'constant',value:1},right:{kind:'constant',value:2}}};
+  delete m.numeratorField;delete m.denominatorField;delete m.ratioScale;
+  assert.equal(core.validateMetricDefinition(d,m).status,'error');
+  assert.equal(core.analyzeMetrics(d,[{...ratioMetric,grain:[]}],{...analysisOptions,independentRowsConfirmed:'false'}).status,'error');
+});
+test('Audit: exact 29% ratio meets 29% target without avoidable intermediate rounding',()=>{
+  const d=normalized('ID,Positive,Surveys\n001,29,100',[field('id'),field('positive'),field('surveys')],l=>[mapped(l,1,'id'),mapped(l,2,'positive','number',numeric),mapped(l,3,'surveys','number',numeric)]);
+  const r=core.analyzeMetrics(d,[{...ratioMetric,target:29}],{...analysisOptions,groupBy:[]});
+  assert.equal(r.status,'ok');assert.equal(r.value.groups[0].metrics[0].value,29);assert.equal(r.value.groups[0].metrics[0].targetMet,true);
+});
+test('Audit: declared scalar bounds reject oversized normalized fields',()=>{
+  const d=analyticsFixture(),row=d.rows[0];
+  const over={...d,rows:[{...row,cells:{...row.cells,id:{raw:'x'.repeat(262145),value:'001',status:'value'}}}]};
+  assert.equal(core.checkDataset(over).status,'error');
+});

@@ -1,5 +1,11 @@
 # AAIAW Core changelog
 
+## 0.4.1 (release-readiness candidate)
+
+- Harden metric policies, ratio scaling, XLSX text decoding/expansion limits and CSV output bounds.
+- Clear stale reference/recipe context on project restoration and stale references on fictional examples.
+- Add synthetic workload benchmarks, screenshot/workbook evidence, checksummed review package and release audit. Public registration remains subject to review.
+
 ## 0.4.0 (workflow and Studio candidate)
 
 - Add validated allowlisted recipes, bounded deterministic execution, validation gates, step traces and cooperative cancellation.

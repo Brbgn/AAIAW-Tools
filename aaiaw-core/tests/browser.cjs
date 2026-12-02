@@ -354,3 +354,48 @@ test('Studio workflow controls and populated reports fit a narrow viewport',()=>
   await page.locator('#workflow-status').getByText(/Preview complete/).waitFor();
   await checkWidth();
 },{viewport:{width:390,height:844}}));
+
+test('Audit: OOXML literal escape sequence and Unicode round trip; shared-string amplification is bounded',()=>withPage(async page=>{
+  await page.goto(getBase()+'/aaiaw-core/.build/index.html');
+  const r=await page.evaluate(async()=>{
+    const sample='_x0041_ & <tag> café 😀';
+    const generated=await AAIAWCore.exportReportXlsx({name:'Report',headers:['Text'],rows:[[sample]]});
+    if(generated.status!=='ok')return {status:generated.status};
+    const opened=await AAIAWCore.inspectFile(new File([generated.value],'escape.xlsx'));
+    if(opened.status!=='ok')return {status:opened.status};
+    const table=await opened.value.readSelection(opened.value.sheets[0].id);
+    const zip=new JSZip();
+    zip.file('xl/workbook.xml','<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Data" r:id="r1"/></sheets></workbook>');
+    zip.file('xl/_rels/workbook.xml.rels','<Relationships><Relationship Id="r1" Type="x/worksheet" Target="worksheets/sheet1.xml"/></Relationships>');
+    zip.file('xl/sharedStrings.xml','<sst><si><t>'+'x'.repeat(262144)+'</t></si></sst>');
+    zip.file('xl/worksheets/sheet1.xml','<worksheet><sheetData>'+Array.from({length:41},(_,i)=>'<row r="'+(i+1)+'"><c r="A'+(i+1)+'" t="s"><v>0</v></c></row>').join('')+'</sheetData></worksheet>');
+    const bomb=await AAIAWCore.inspectFile(new File([await zip.generateAsync({type:'arraybuffer'})],'expanded.xlsx'));
+    const selected=bomb.status==='ok'?await bomb.value.readSelection(bomb.value.sheets[0].id):bomb;
+    return {text:table.status==='ok'?table.value.rows[1].cells[0].raw:null,code:selected.diagnostics[0]?.code};
+  });
+  assert.deepEqual(r,{text:'_x0041_ & <tag> café 😀',code:'import.xlsx_text_limit'});
+}));
+test('Audit: switching to fictional examples clears the pinned reference',()=>withPage(async page=>{
+  await page.goto(getBase()+'/aaiaw-core/.build/performance-studio.html');
+  await page.getByRole('button',{name:'Load fictional example'}).click();
+  await page.getByRole('button',{name:'Pin as reference'}).click();
+  await page.locator('#pinned-label').getByText(/Pinned reference/).waitFor();
+  await page.locator('#studio-example').selectOption('sales');
+  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Load fictional example'}).click();
+  await page.locator('#pinned-label').getByText('No reference dataset pinned.',{exact:true}).waitFor();
+}));
+test('Audit: generate actual Studio review screenshot and typed workbook on Chromium',()=>withPage(async(page,context)=>{
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(path.join(root,'aaiaw-core/.build/performance-studio.html')).href);
+  await page.getByRole('button',{name:'Load fictional example'}).click();
+  await page.getByRole('button',{name:'Preview workflow'}).click();
+  await page.locator('#workflow-status').getByText(/Preview complete/).waitFor();
+  if((process.env.BROWSER||'chromium')==='chromium'){
+    const fs=require('node:fs/promises'),dir=path.join(root,'aaiaw-core/.build/audit');
+    await fs.mkdir(dir,{recursive:true});
+    await page.locator('#workflow-chart').screenshot({path:path.join(dir,'studio-chart.png')});
+    await page.locator('#workflow-trace').screenshot({path:path.join(dir,'studio-trace.png')});
+    const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Export workflow metrics Excel'}).click();
+    const download=await pending;await download.saveAs(path.join(dir,'fictional-metrics.xlsx'));
+  }
+}));

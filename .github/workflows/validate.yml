@@ -53,14 +53,20 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
         run: npm run core:browser
+      - name: Benchmark synthetic Core workloads
+        if: matrix.browser == 'chromium'
+        run: npm --prefix aaiaw-core run benchmark
+      - name: Prepare and verify Studio review artifact
+        if: matrix.browser == 'chromium'
+        run: |
+          node aaiaw-core/scripts/package-review.mjs
+          (cd aaiaw-core/.build/audit && sha256sum --check SHA256SUMS.txt)
       - name: Upload Core foundation preview
         if: matrix.browser == 'chromium'
         uses: actions/upload-artifact@v7
         with:
           name: aaiaw-core-foundation-preview
-          path: |
-            aaiaw-core/.build/index.html
-            aaiaw-core/.build/performance-studio.html
+          path: aaiaw-core/.build/audit/
           if-no-files-found: error
           retention-days: 7
   package:

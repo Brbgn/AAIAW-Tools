@@ -32,7 +32,7 @@ namespace AAIAWCore {
       switch(node.kind){
         case "constant":return finite(node.value);
         case "field":return numericColumn(dataset,node.columnId);
-        case "operation":return ["add","subtract","multiply","divide"].includes(String(node.operator))&&
+        case "operation":return typeof node.operator==="string"&&["add","subtract","multiply","divide"].includes(node.operator)&&
           visit(node.left,depth+1)&&visit(node.right,depth+1);
         default:return false;
       }
@@ -44,10 +44,10 @@ namespace AAIAWCore {
     const d=input;
     if(typeof d.id!=="string"||!/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(d.id)||
        typeof d.name!=="string"||!d.name.trim()||d.name.length>128||typeof d.unit!=="string"||d.unit.length>64||
-       !["higher","lower","neutral"].includes(String(d.direction))||
-       !["sum","mean","ratio","direct"].includes(String(d.aggregation))||
-       !["exclude","error"].includes(String(d.missingPolicy))||
-       !["unavailable","error"].includes(String(d.zeroDenominatorPolicy))||
+       typeof d.direction!=="string"||!["higher","lower","neutral"].includes(d.direction)||
+       typeof d.aggregation!=="string"||!["sum","mean","ratio","direct"].includes(d.aggregation)||
+       typeof d.missingPolicy!=="string"||!["exclude","error"].includes(d.missingPolicy)||
+       typeof d.zeroDenominatorPolicy!=="string"||!["unavailable","error"].includes(d.zeroDenominatorPolicy)||
        typeof d.precision!=="number"||!Number.isInteger(d.precision)||d.precision<0||d.precision>8||
        (d.target!==undefined&&!finite(d.target))||
        (d.weight!==undefined&&(!finite(d.weight)||d.weight<0||d.weight>100))||
@@ -124,7 +124,8 @@ namespace AAIAWCore {
     }
     let value:number|null=null;
     if(included){
-      value=d.aggregation==="ratio"?numerator.total/denominator.total*d.ratioScale!:
+      const scaled=numerator.total*(d.ratioScale??1);
+      value=d.aggregation==="ratio"?(finite(scaled)?scaled/denominator.total:numerator.total/denominator.total*d.ratioScale!):
         d.aggregation==="mean"?numerator.total/included:numerator.total;
       if(!finite(value))return failure("metric.arithmetic","Metric output exceeds supported numeric precision.");
     }
@@ -136,7 +137,7 @@ namespace AAIAWCore {
   export function analyzeMetrics(dataset:Dataset,definitions:readonly MetricDefinition[],options:AnalysisOptions):Result<AnalysisResult>{
     const checked=checkDataset(dataset);if(checked.status!=="ok")return checked;
     if(!Array.isArray(definitions)||!definitions.length||definitions.length>ANALYTICS_LIMITS.metrics||
-      !options||!Array.isArray(options.groupBy)||
+      !options||typeof options.independentRowsConfirmed!=="boolean"||!Array.isArray(options.groupBy)||
       (options.groupBy.length>0&&!validateKeyColumns(dataset,options.groupBy))||
       !["error","exclude"].includes(options.missingGroupPolicy))
       return failure("metric.config","Select valid metrics and grouping fields.");

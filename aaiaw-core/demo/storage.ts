@@ -34,6 +34,7 @@ const AAIAWStoragePreview=(()=>{
     // Restore only the normalized working dataset, not the original workbook or mapping session.
     const source=el("source-file","input");source.value="";source.dispatchEvent(new Event("change"));
     AAIAWMappingPreview.setTable();
+    AAIAWTransformPreview.clearReference();AAIAWWorkflowPreview.clearRecipe();
     AAIAWTransformPreview.setDataset(p.payload.dataset);
     AAIAWAnalyticsPreview.restoreConfiguration(p.payload.analysis);
     AAIAWMappingPreview.showProfile(p.payload.profile);
