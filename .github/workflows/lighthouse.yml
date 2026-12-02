@@ -1,0 +1,68 @@
+name: AAIAW informational Lighthouse reports
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.html'
+      - '**/*.css'
+      - '**/*.js'
+      - '**/*.svg'
+      - '**/*.png'
+      - '**/*.jpg'
+      - '**/*.jpeg'
+      - '**/*.webp'
+      - '**/*.ico'
+      - '**/*.woff*'
+      - 'assets/**'
+      - 'apps.json'
+      - 'release/manifest.json'
+      - '.github/workflows/lighthouse.yml'
+  schedule:
+    - cron: '20 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: lighthouse-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lighthouse:
+    name: Informational public-site Lighthouse reports
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Audit public pages using the runner's installed Chrome
+        run: |
+          set -euo pipefail
+          export CHROME_PATH="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          test -x "$CHROME_PATH"
+          "$CHROME_PATH" --version
+          mkdir -p lighthouse-reports
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/aaiaw-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --retry 5 --retry-connrefused --retry-delay 1 --silent --show-error --fail http://127.0.0.1:8765/ >/dev/null
+          pages=$(node -e 'for(const a of require("./apps.json"))console.log(a.slug+"/index.html")')
+          for page in index.html $pages; do
+            name=$(echo "$page" | tr / - | sed 's/\.html$//')
+            npx --yes lighthouse@12.8.2 "http://127.0.0.1:8765/$page" --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="lighthouse-reports/lighthouse-$name.json" --quiet
+          done
+      - name: Upload informational reports
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: lighthouse-reports/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Explain report scope
+        if: always()
+        run: |
+          printf '## Informational Lighthouse reports\n\nScores are not release gates, WCAG certification, or uptime guarantees. This workflow audits the checked-out public pages, not the live deployment. Reports may be incomplete on failure. Mandatory quality, accessibility, security and performance checks are unchanged.\n' >> "$GITHUB_STEP_SUMMARY"

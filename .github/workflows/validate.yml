@@ -151,6 +151,9 @@ jobs:
         run: sha256sum --check SHA256SUMS.txt
       - uses: actions/upload-artifact@v7
         id: preview
+        # Keep PR/manual previews and assets for a new release. Existing
+        # releases are immutable; do not retain another identical-purpose ZIP.
+        if: github.event_name != 'push' || needs.repository.outputs.release_published != 'true'
         with:
           name: aaiaw-release-assets
           path: release-assets/
