@@ -28,3 +28,7 @@ Core 0.4.1 is a candidate, not stable 1.0. Existing registry, collection manifes
 - Native Excel compatibility, accessibility beyond tested cases, dependency provenance/license review of the exact bundled pako version and independent security review are not completed by this change.
 
 CI results and benchmark observations are review evidence, not assumed outcomes. Merge only with all required checks green; public publication requires separate maintainer approval after review.
+
+## Episode 06 publication follow-up
+
+Maintainer approved preparing the public Episode 06 launch and confirmed the candidate HTML opens on their laptop. The release PR registers an early public preview (Studio 0.1.0, Core 0.4.2), adds the generated-artifact equality gate and updates the collection SBOM and documentation. No claim of stable Core 1.0, native Excel verification or corporate security approval. Review the actual release screenshot, test the fictional workbook in native Excel and require all CI checks before merge. The exact embedded pako version remains unverified; existing bundled attribution and SBOM disclosure are retained. The public launch remains conditional on approval and successful Pages/release publication.

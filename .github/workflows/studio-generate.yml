@@ -1,0 +1,36 @@
+name: Generate Episode 06 candidate files
+on:
+  push:
+    branches: ['release/episode-06-studio']
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: npm run core:build
+      - run: |
+          cp aaiaw-core/.build/public-studio.html 06-Performance-Management-Studio/index.html
+          python3 scripts/generate_catalog.py
+          python3 scripts/generate_catalog.py --check
+      - name: Emit reproducible public build and catalog
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib
+          from pathlib import Path
+          for name in ['06-Performance-Management-Studio/index.html','index.html','README.md','downloads.html','tutorials.html','status.html','sitemap.xml','robots.txt']:
+              data=Path(name).read_bytes()
+              encoded=base64.b64encode(data).decode('ascii')
+              chunks=[encoded[i:i+2000] for i in range(0,len(encoded),2000)]
+              print(f"AAIAW_FILE {name} {len(chunks)} {hashlib.sha256(data).hexdigest()}")
+              for i,chunk in enumerate(chunks):
+                  print(f"AAIAW_CHUNK {name} {i} {chunk}")
+          PY
