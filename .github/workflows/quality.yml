@@ -42,16 +42,6 @@ jobs:
         run: node scripts/quality.cjs
       - name: Enforce measured performance budgets
         run: python3 scripts/performance_budgets.py --benchmarks
-      - name: Lighthouse CI reports (informational scores)
-        run: |
-          mkdir -p quality-reports
-          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/aaiaw-http.log 2>&1 &
-          server=$!
-          trap 'kill "$server" 2>/dev/null || true' EXIT
-          for page in index.html $(node -e 'for(const a of require("./apps.json"))console.log(a.slug+"/index.html")'); do
-            name=$(echo "$page" | tr / - | sed 's/\.html$//')
-            npx --yes lighthouse@12.8.2 "http://127.0.0.1:8765/$page" --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="quality-reports/lighthouse-$name.json" --quiet
-          done
       - name: Generate development dependency SBOM
         run: |
           mkdir -p quality-reports
@@ -63,7 +53,7 @@ jobs:
           name: quality-reports
           path: quality-reports/
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: ${{ github.event_name == 'pull_request' && 7 || 14 }}
       - name: Link quality report artifacts
         if: always() && github.event_name == 'pull_request' && steps.reports.outputs.artifact-url != ''
         env:

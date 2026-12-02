@@ -3,6 +3,7 @@ on:
   workflow_run:
     workflows: ["AAIAW validation", "AAIAW quality reports", "CodeQL"]
     types: [completed]
+    branches: ['dependabot/npm_and_yarn/**']
   schedule:
     - cron: '35 8 * * *'
   workflow_dispatch:
@@ -20,7 +21,16 @@ concurrency:
   cancel-in-progress: false
 jobs:
   policy:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.event == 'pull_request')
+    # Ordinary PRs, failed checks and non-npm updates cannot be auto-merged.
+    # Daily and manual policy evaluation remain as a fallback.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.actor.login == 'dependabot[bot]' &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/')))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
