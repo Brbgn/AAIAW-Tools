@@ -14,10 +14,27 @@ jobs:
   repository:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    outputs:
+      playwright_version: ${{ steps.playwright.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Resolve pinned Playwright container version
+        id: playwright
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          with open("package.json") as f:
+              declared = json.load(f)["devDependencies"]["playwright"]
+          with open("package-lock.json") as f:
+              packages = json.load(f)["packages"]
+          version = packages["node_modules/playwright"]["version"]
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or declared != version or packages[""]["devDependencies"]["playwright"] != version or packages["node_modules/playwright-core"]["version"] != version:
+              raise SystemExit("Expected matching, exactly pinned stable Playwright versions.")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"version={version}\n")
+          PY
       - name: Validate links and sample files
         run: |
           python3 tests/check_repository.py
@@ -27,12 +44,11 @@ jobs:
   browser:
     name: Browser regression (${{ matrix.browser }})
     runs-on: ubuntu-24.04
-    # WebKit installs a larger system dependency set on fresh Linux runners.
-    timeout-minutes: ${{ matrix.browser == 'webkit' && 60 || 25 }}
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        browser: [chromium, firefox]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -70,6 +86,38 @@ jobs:
           path: aaiaw-core/.build/audit/
           if-no-files-found: error
           retention-days: 7
+  webkit:
+    # Preserve the required check name and test coverage; use the matching
+    # official image instead of installing system packages on every run.
+    name: Browser regression (webkit)
+    needs: repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.repository.outputs.playwright_version }}-noble-amd64
+    defaults:
+      run:
+        shell: bash
+    env:
+      BROWSER: webkit
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install pinned test dependencies
+        run: npm ci --ignore-scripts
+      - name: Verify preinstalled WebKit
+        run: |
+          node -e 'const { webkit } = require("playwright"); (async () => { const browser = await webkit.launch({ headless: true }); try { console.log("WebKit ready:", browser.version()); } finally { await browser.close(); } })().catch(error => { console.error(error); process.exitCode = 1; });'
+      - name: Run browser, mobile and selected accessibility tests
+        run: npm test
+      - name: Build and verify AAIAW Core
+        run: npm run core:check
+      - name: Test hosted and standalone Core demo
+        run: npm run core:browser
   package:
     name: Validate release packaging
     runs-on: ubuntu-24.04
@@ -109,7 +157,7 @@ jobs:
   publish:
     name: Publish new collection release
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [repository, browser, package]
+    needs: [repository, browser, webkit, package]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
