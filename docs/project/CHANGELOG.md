@@ -9,6 +9,8 @@
 
 ## Repository maintenance (unreleased)
 
+- Clarify that the hosted tools may have newer fixes than versioned downloads.
+
 - Make wide raw data, KPI results and dashboard charts keyboard-scrollable in the hosted Studio.
 
 - Show Studio section links only when the corresponding panel is available.
