@@ -77,6 +77,7 @@ button:focus-visible { outline:3px solid var(--core-warning); }
 #workflow-context,#workflow-status { overflow-wrap:anywhere; }
 #workflow-panel input:not([type=file]) { width:100%; }
 #workflow-panel .preview { margin-top:12px; }
+#workflow-panel .preview[tabindex]:focus-visible { outline:3px solid var(--core-warning);outline-offset:-3px; }
 @media print { .studio-nav { display:none !important; } }
 
 /* Keep narrow layouts usable without hiding document overflow. Long workflow

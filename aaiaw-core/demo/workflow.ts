@@ -12,9 +12,15 @@ const AAIAWWorkflowPreview=(()=>{
   let dataset:AAIAWCore.Dataset|undefined,pending:AAIAWCore.WorkflowRun|undefined,controller:AbortController|undefined,revision=0;
   let metricReport:AAIAWCore.ReportTable|undefined;
   const empty=():AAIAWCore.WorkflowRecipe=>({schemaVersion:1,steps:[],outputId:"input"});
+  function labelScrollableResult(container:HTMLElement,name:string){
+    container.tabIndex=0;
+    container.setAttribute("role","region");
+    container.setAttribute("aria-label",name);
+  }
   function invalidate(){
     revision++;controller?.abort();controller=undefined;pending=undefined;metricReport=undefined;
     trace.replaceChildren();report.replaceChildren();chart.replaceChildren();scores.replaceChildren();
+    chart.removeAttribute("tabindex");chart.removeAttribute("role");chart.removeAttribute("aria-label");
     apply.disabled=true;cancel.disabled=true;exportButton.disabled=true;metricExport.disabled=true;run.disabled=!dataset;
   }
   function setDataset(value?:AAIAWCore.Dataset){
@@ -105,10 +111,13 @@ const AAIAWWorkflowPreview=(()=>{
       const metrics=AAIAWCore.analysisReport(r.value.analysis,r.value.configuration.definitions);
       if(metrics.status==="ok"){
         metricReport=metrics.value;metricExport.disabled=false;
-        const table=document.createElement("div");table.className="preview";report.append(table);AAIAWCore.renderReportTable(table,metrics.value,50);
+        const table=document.createElement("div");table.className="preview";labelScrollableResult(table,"Workflow metric report");report.append(table);AAIAWCore.renderReportTable(table,metrics.value,50);
       }
       const first=r.value.configuration.definitions[0];
-      if(first){const model=AAIAWCore.metricChart(r.value.analysis,first);if(model.status==="ok")AAIAWCore.renderMetricChart(chart,model.value);}
+      if(first){
+        const model=AAIAWCore.metricChart(r.value.analysis,first);
+        if(model.status==="ok"){labelScrollableResult(chart,"Workflow chart");AAIAWCore.renderMetricChart(chart,model.value);}
+      }
       if(r.value.scores)AAIAWCore.renderReportTable(scores,{name:"Weighted scorecard (%)",headers:["Group","Score"],rows:r.value.scores.map(s=>[r.value.analysis!.groups.find(g=>g.key===s.key)?.labels.map(String).join(" / ")||"All rows",s.score])},50);
     }
     status.textContent="Preview complete: "+r.value.dataset.rows.length+" output rows. Nothing applied. "+r.diagnostics.map(d=>d.message).join(" ");
