@@ -14,7 +14,7 @@
 <p>Foundation preview | Version <span id="version">Loading</span></p>
 <section aria-labelledby="preview-title">
 <h2 id="preview-title">Standalone build check</h2>
-<p>This engineering preview verifies the shared foundation and offline packaging. Import preview supports CSV, TSV, JSON and XLSX. Mapping and analysis are not available yet. Files are held in memory only. Use fictional data.</p>
+<p>This engineering preview verifies the shared foundation and offline packaging. Import preview supports CSV, TSV, JSON and XLSX. Mapping preview supports confirmed header and field configurations. Analysis is not available yet. Files are held in memory only. Use fictional data.</p>
 <button id="run-check" type="button">Run foundation check</button>
 <p id="result" role="status" aria-live="polite"></p>
 </section>
@@ -29,6 +29,26 @@
 <select id="sheet" disabled></select>
 <p id="import-status" role="status" aria-live="polite"></p>
 <div id="preview" class="preview"></div>
+</section>
+<section id="mapping-panel" aria-labelledby="mapping-title" hidden>
+<h2 id="mapping-title">Map your data</h2>
+<p>Choose the header and review every source, target, type and conversion rule. Suggestions are based on names only; they do not prove KPI equivalence.</p>
+<label for="header-row">Source header row (0 = no consumed header)</label>
+<input id="header-row" type="number" min="0" max="25000" step="1" value="0">
+<p id="header-hint" class="mapping-hint"></p>
+<label for="mapping-preset">Example target schema</label>
+<select id="mapping-preset"><option value="contact">Contact center</option><option value="sales">Sales</option><option value="logistics">Logistics</option><option value="custom">Custom fields</option></select>
+<div id="mapping-fields"></div>
+<button id="add-mapping-field" type="button">Add custom field</button>
+<button id="confirm-mapping" type="button">Confirm and normalize</button>
+<p id="mapping-status" role="status" aria-live="polite"></p>
+<div id="mapped-preview" class="preview"></div>
+<h3>Reusable import profile</h3>
+<p>Profiles contain column names and configuration, not record rows. Header names may still be confidential. Save only to an approved location. Paste a saved profile to review it against another export.</p>
+<label for="profile-json">Import profile JSON</label>
+<textarea id="profile-json" rows="8" maxlength="524288"></textarea>
+<button id="review-profile" type="button">Review saved profile</button>
+<button id="download-profile" type="button" disabled>Download profile</button>
 </section>
 </main>
 <script>{{SCRIPT}}</script>

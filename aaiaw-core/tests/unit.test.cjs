@@ -89,3 +89,92 @@ test('JSON accepts flat row arrays and object union keys, preserves strings and 
   for (const bad of ['{"a":1}', '[]', '[{"x":{"y":2}}]', '[{},[]]', '[{"x":9007199254740993}]', '[{"x":1e999}]', '[x]'])
     assert.equal(core.parseJsonTable(bad, 'f.json').status, 'error', bad);
 });
+
+const tableFrom=(text,delimiter=',')=>{const r=core.parseDelimited(text,'fictional.csv','csv',delimiter);assert.equal(r.status,'ok');return r.value;};
+const field=(id,label=id,required=false,aliases=[])=>({id,label,required,aliases});
+const mapped=(layout,index,target,type='text',extra={})=>({sourceColumnId:'column-'+index,observedHeader:layout.columns[index-1].header,targetFieldId:target,type,...extra});
+const makeProfile=(table,row,fields,mappings)=>core.createImportProfile(table,row,fields,mappings);
+test('Mapping suggests late headers, preserves duplicates/blanks and distinguishes JSON keys',()=>{
+  const table=tableFrom('Report\nGenerated today\n\nTeam,ID,ID,,CSAT\nA,001,002,,89%');
+  assert.equal(core.suggestHeaderRows(table)[0].sourceRow,4);
+  const layout=core.getHeaderLayout(table,4).value;
+  assert.equal(JSON.stringify(layout.signature),'["Team","ID","ID","","CSAT"]');
+  assert.notEqual(layout.columns[1].id,layout.columns[2].id);
+  const suggestions=core.suggestMappings(layout,[field('employee_id','Employee identifier',true,['ID']),field('satisfaction','Satisfaction',false,['CSAT'])]).value;
+  assert.equal(suggestions[0].ambiguous,true);
+  assert.equal(suggestions[1].candidates[0].sourceColumnId,'column-5');
+  const json=core.parseJsonTable('[{"Agent":"001","Score":0.89}]','fictional.json').value;
+  assert.equal(core.suggestHeaderRows(json)[0].sourceRow,0);
+  assert.equal(core.getHeaderLayout(json,1).status,'error');
+  assert.equal(core.getHeaderLayout(json,0).value.columns[0].header,'Agent');
+});
+test('Mapping requires distinct sources/targets, required fields and explicit conventions',()=>{
+  const table=tableFrom('ID,CSAT\n001,89%');
+  const layout=core.getHeaderLayout(table,1).value;
+  const fields=[field('id','ID',true),field('satisfaction','Satisfaction')];
+  const id=mapped(layout,1,'id');
+  const percent=mapped(layout,2,'satisfaction','number',{unit:'%',numberFormat:'decimal-dot',numberInput:'percent-text'});
+  assert.equal(makeProfile(table,1,fields,[percent]).diagnostics[0].code,'mapping.required');
+  assert.equal(makeProfile(table,1,fields,[id,mapped(layout,1,'satisfaction')]).status,'error');
+  assert.equal(makeProfile(table,1,fields,[id,mapped(layout,2,'satisfaction','number')]).status,'error');
+  assert.equal(makeProfile(table,1,fields,[id,percent]).status,'ok');
+  assert.equal(makeProfile(table,1,[field('constructor')],[mapped(layout,1,'constructor')]).status,'error');
+});
+test('Normalization preserves IDs and original values, explicitly converts percents, decimal conventions and dates',()=>{
+  const table=tableFrom('ID;CSAT;Fraction;Count;Date;Flag;Duration\n001;89%;0,91;1.234,5;03/12/2026;true;1,5\n002;wrong;0,7;bad;31/02/2026;maybe;-2',';');
+  const layout=core.getHeaderLayout(table,1).value;
+  const fields=['id','sat','fraction','count','date','flag','duration'].map(id=>field(id));
+  const options={numberFormat:'decimal-comma',numberInput:'number'};
+  const profile=makeProfile(table,1,fields,[
+    mapped(layout,1,'id'),
+    mapped(layout,2,'sat','number',{...options,unit:'%',numberInput:'percent-text'}),
+    mapped(layout,3,'fraction','number',{...options,unit:'%',numberInput:'fraction-as-percent'}),
+    mapped(layout,4,'count','number',options),
+    mapped(layout,5,'date','date',{dateFormat:'dmy'}),
+    mapped(layout,6,'flag','boolean'),
+    mapped(layout,7,'duration','duration',{...options,unit:'hours'})
+  ]);
+  assert.equal(profile.status,'ok',JSON.stringify(profile));
+  const result=core.applyImportProfile(table,profile.value,'dataset');
+  assert.equal(result.status,'ok');
+  const [a,b]=result.value.rows;
+  assert.equal(a.sourceRow,2);
+  assert.equal(a.cells.id.value,'001');
+  assert.equal(a.cells.sat.value,89);
+  assert.equal(a.cells.fraction.value,91);
+  assert.equal(a.cells.count.value,1234.5);
+  assert.equal(a.cells.date.value,'2026-12-03');
+  assert.equal(a.cells.flag.value,true);
+  assert.equal(a.cells.duration.value,1.5);
+  for(const id of ['sat','count','date','flag','duration']) assert.equal(b.cells[id].status,'invalid');
+  assert.equal(b.cells.sat.raw,'wrong');
+  assert.equal(b.cells.sat.value,null);
+  assert.equal(result.diagnostics.filter(d=>d.code==='mapping.invalid_value').length,5);
+});
+test('Profile round trip is data-free, detects ordered header/delimiter drift and rejects untrusted transformations',()=>{
+  const table=tableFrom('ID,Score\n001,89'),layout=core.getHeaderLayout(table,1).value;
+  const profile=makeProfile(table,1,[field('id')],[mapped(layout,1,'id')]).value;
+  const encoded=JSON.stringify(profile);
+  assert.ok(!encoded.includes('001'));
+  const restored=core.decodeImportProfile(encoded);
+  assert.equal(restored.status,'ok');
+  assert.equal(core.checkProfileDrift(tableFrom('ID,Score\n002,90'),restored.value).status,'ok');
+  assert.equal(core.checkProfileDrift(tableFrom('Score,ID\n90,002'),restored.value).diagnostics[0].code,'mapping.drift');
+  assert.equal(core.checkProfileDrift(tableFrom('ID;Score\n002;90',';'),restored.value).diagnostics[0].code,'mapping.drift');
+  assert.equal(core.decodeImportProfile(JSON.stringify({...profile,transformations:[{operation:'eval'}]})).status,'error');
+  assert.equal(core.decodeImportProfile('{"schemaVersion":2}').status,'error');
+  assert.equal(core.decodeImportProfile('x'.repeat(524289)).diagnostics[0].code,'mapping.profile_limit');
+});
+test('Excel serial dates use workbook date system and reject fictitious leap day',()=>{
+  const raw={sourceLabel:'fictional.xlsx',sheet:'Sheet',format:'xlsx',excelDateSystem:'1900',columnCount:1,
+    rows:[{sourceRow:1,cells:[{raw:'Date',status:'value',sourceColumn:1,excelType:'s'}]},
+      ...['59','60','61','9007199254740993'].map((raw,i)=>({sourceRow:i+2,cells:[{raw,status:'value',sourceColumn:1,excelType:'n'}]}))]};
+  const layout=core.getHeaderLayout(raw,1).value;
+  const p=makeProfile(raw,1,[field('date')],[mapped(layout,1,'date','date',{dateFormat:'excel-serial'})]).value;
+  const result=core.applyImportProfile(raw,p,'date-test');
+  assert.equal(result.value.rows[0].cells.date.value,'1900-02-28');
+  assert.equal(result.value.rows[1].cells.date.status,'invalid');
+  assert.equal(result.value.rows[2].cells.date.value,'1900-03-01');
+  assert.equal(result.value.rows[3].cells.date.status,'invalid');
+  assert.equal(core.checkProfileDrift({...raw,excelDateSystem:'1904'},p).status,'error');
+});

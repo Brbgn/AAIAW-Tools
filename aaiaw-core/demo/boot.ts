@@ -50,12 +50,13 @@
       }
     }
     preview.append(grid);
+    AAIAWMappingPreview.setTable(table);
   }
   async function selectSheet() {
     if (!session) return;
     controller?.abort(); controller = new AbortController();
     const current = ++revision;
-    preview.replaceChildren(); status.textContent = "Reading selection…";
+    AAIAWMappingPreview.setTable(); preview.replaceChildren(); status.textContent = "Reading selection…";
     const result = await session.readSelection(selector.value, controller.signal);
     if (current !== revision) return;
     if (result.status === "ok") show(result.value, result.diagnostics);
@@ -64,7 +65,7 @@
   async function load() {
     controller?.abort(); controller = new AbortController();
     const current = ++revision;
-    session = undefined; selector.replaceChildren(); selector.disabled = true; preview.replaceChildren();
+    AAIAWMappingPreview.setTable(); session = undefined; selector.replaceChildren(); selector.disabled = true; preview.replaceChildren();
     const file = fileInput.files?.[0];
     if (!file) { status.textContent = "Select a file."; return; }
     status.textContent = "Inspecting file…";

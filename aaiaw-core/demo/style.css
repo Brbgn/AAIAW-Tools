@@ -14,3 +14,12 @@ input, select { font: inherit; max-width: 100%; color: #f1f7ff; background: #0a1
 .preview { overflow-x: auto; max-width: 100%; }
 table { border-collapse: collapse; min-width: 100%; }
 th, td { padding: 6px 10px; text-align: left; border: 1px solid #375573; max-width: 220px; overflow-wrap: anywhere; }
+
+.mapping-field { border: 1px solid #375573; border-radius: 12px; margin: 16px 0; padding: 12px; min-width: 0; }
+.mapping-field label { overflow-wrap: anywhere; }
+.mapping-field input, .mapping-field select { display: block; width: 100%; }
+.mapping-hint { color: #bbd0e5; font-size: .9rem; overflow-wrap: anywhere; }
+#mapping-panel button { margin: 8px 8px 4px 0; }
+#mapping-panel button:disabled { opacity: .5; cursor: not-allowed; }
+textarea { display: block; width: 100%; max-width: 100%; font: 14px/1.5 monospace; color: #f1f7ff; background: #0a192d; border: 1px solid #375573; border-radius: 6px; padding: 8px; }
+#mapping-status { overflow-wrap: anywhere; }

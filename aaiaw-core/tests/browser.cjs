@@ -94,3 +94,54 @@ test('XLSX rejects malformed archives and external workbook relationships', () =
   });
   assert.deepEqual(result,['import.xlsx_zip','import.xlsx_external','import.file_limit']);
 }));
+
+test('Mapping preview: confirm named fields, save reusable profile and reject changed header offline',()=>withPage(async(page,context)=>{
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(path.join(root,'aaiaw-core/.build/index.html')).href);
+  const input=page.locator('#source-file');
+  const file=(data)=>({name:'fictional.csv',mimeType:'text/csv',buffer:Buffer.from(data)});
+  await input.setInputFiles(file('Agent ID;CSAT;CPH\n001;89%;5.2'));
+  await page.locator('#mapping-panel').waitFor();
+  await page.locator('#header-row').fill('1');await page.locator('#header-row').dispatchEvent('change');
+  const satisfaction=page.locator('fieldset').filter({has:page.locator('legend',{hasText:'Satisfaction'})});
+  await satisfaction.getByLabel('Numeric input').selectOption('percent-text');
+  await page.getByRole('button',{name:'Confirm and normalize'}).click();
+  await page.locator('#mapping-status').getByText(/1 normalized rows/).waitFor();
+  assert.match(await page.locator('#mapped-preview').textContent(),/001.*89.*5.2/);
+  const profile=await page.locator('#profile-json').inputValue();
+  assert.equal(JSON.parse(profile).mappings.length,3);
+  assert.ok(!profile.includes('001'));
+  await input.setInputFiles(file('Agent ID;CSAT;CPH\n002;91%;4.8'));
+  await page.locator('#preview').getByText('002',{exact:true}).waitFor();
+  await page.locator('#profile-json').fill(profile);
+  await page.getByRole('button',{name:'Review saved profile'}).click();
+  await page.locator('#mapping-status').getByText(/Profile loaded for review/).waitFor();
+  assert.equal(await page.locator('#mapped-preview table').count(),0);
+  await page.getByRole('button',{name:'Confirm and normalize'}).click();
+  await page.locator('#mapped-preview').getByText('002',{exact:true}).waitFor();
+  await input.setInputFiles(file('CSAT;Agent ID;CPH\n91%;002;4.8'));
+  await page.locator('#preview').getByText('91%',{exact:true}).waitFor();
+  await page.locator('#profile-json').fill(profile);
+  await page.getByRole('button',{name:'Review saved profile'}).click();
+  await page.locator('#mapping-status').getByText(/Column headers or their order changed/).waitFor();
+  assert.equal(await page.locator('#mapped-preview table').count(),0);
+}));
+test('Mapping preview supports custom fields and safe text rendering',()=>withPage(async page=>{
+  await page.goto(getBase()+'/aaiaw-core/.build/index.html');
+  await page.locator('#source-file').setInputFiles({name:'fictional.json',mimeType:'application/json',
+    buffer:Buffer.from(JSON.stringify([{Ref:'0007',Note:'<img src=x onerror=alert(1)>'}]))});
+  await page.locator('#mapping-panel').waitFor();
+  await page.locator('#mapping-preset').selectOption('custom');
+  await page.getByRole('button',{name:'Add custom field'}).click();
+  const fieldset=page.locator('fieldset').first();
+  await fieldset.getByLabel('Target field identifier').fill('reference');
+  await fieldset.getByLabel('Source column').selectOption('column-1');
+  await page.getByRole('button',{name:'Add custom field'}).click();
+  const second=page.locator('fieldset').nth(1);
+  await second.getByLabel('Target field identifier').fill('note');
+  await second.getByLabel('Source column').selectOption('column-2');
+  await page.getByRole('button',{name:'Confirm and normalize'}).click();
+  await page.locator('#mapped-preview').getByText('0007',{exact:true}).waitFor();
+  assert.match(await page.locator('#mapped-preview').textContent(),/<img src=x/);
+  assert.equal(await page.locator('#mapped-preview img').count(),0);
+}));
