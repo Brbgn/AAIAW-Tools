@@ -28,3 +28,69 @@ test('Core foundation: standalone file with network disabled', () => withPage(as
   await page.goto(pathToFileURL(path.join(root, 'aaiaw-core/.build/index.html')).href);
   await verify(page);
 }));
+
+test('Import preview: CSV, TSV, JSON and existing fictional XLSX with network disabled', () => withPage(async (page, context) => {
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(path.join(root, 'aaiaw-core/.build/index.html')).href);
+  const input = page.locator('#source-file');
+  const file = (name, data) => ({name, mimeType:'application/octet-stream', buffer:Buffer.from(data)});
+  await input.setInputFiles(file('fictional.csv','ID;Rate\n001;0,89'));
+  await page.locator('#import-status').getByText(/2 raw rows/).waitFor();
+  assert.match(await page.locator('#preview').textContent(), /001.*0,89/);
+  await input.setInputFiles(file('fictional.tsv','ID\tRate\n002\t0.91'));
+  await page.locator('#preview').getByText('002',{exact:true}).waitFor();
+  await input.setInputFiles(file('fictional.json','[{"Employee":"003","Score":92}]'));
+  await page.locator('#preview').getByText('003',{exact:true}).waitFor();
+  await input.setInputFiles(path.join(root,'03-Excel-Difference-Detective/Sample_Original.xlsx'));
+  await page.locator('#preview').getByText('Record ID',{exact:true}).waitFor();
+  assert.match(await page.locator('#import-status').textContent(), /Projects/);
+  await input.setInputFiles(file('bad.csv','A,"bad'));
+  await page.locator('#import-status').getByText(/Unclosed quoted field/).waitFor();
+  assert.equal(await page.locator('#preview table').count(),0);
+}));
+test('XLSX lazy selection, exact numeric lexemes, date system, formula metadata and limits', () => withPage(async page => {
+  await page.goto(getBase()+'/aaiaw-core/.build/index.html');
+  const result = await page.evaluate(async () => {
+    const zip = new JSZip();
+    const ns = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+    const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    zip.file('xl/workbook.xml','<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><workbookPr date1904="1"/><sheets><sheet name="Data" sheetId="1" r:id="r1"/><sheet name="Large" sheetId="2" state="hidden" r:id="r2"/></sheets></workbook>');
+    zip.file('xl/_rels/workbook.xml.rels','<Relationships><Relationship Id="r1" Type="'+rel+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="r2" Type="'+rel+'/worksheet" Target="worksheets/sheet2.xml"/></Relationships>');
+    zip.file('xl/sharedStrings.xml','<sst xmlns="'+ns+'"><si><t>001</t></si></sst>');
+    zip.file('xl/worksheets/sheet1.xml','<worksheet xmlns="'+ns+'"><sheetData><row r="5"><c r="A5" t="s"><v>0</v></c><c r="C5" s="1"><v>9007199254740993</v></c><c r="D5"><f>1+2</f><v>3</v></c><c r="E5"><f>1+2</f></c><c r="F5" t="e"><v>#N/A</v></c></row></sheetData></worksheet>');
+    zip.file('xl/worksheets/sheet2.xml','<worksheet xmlns="'+ns+'"><sheetData><row r="25001"><c r="A25001"><v>1</v></c></row></sheetData></worksheet>');
+    const file = new File([await zip.generateAsync({type:'uint8array'})], 'fictional.xlsx');
+    const inspected = await AAIAWCore.inspectFile(file);
+    if (inspected.status !== 'ok') return {inspected};
+    const session = inspected.value;
+    const first = await session.readSelection(session.sheets[0].id);
+    const second = await session.readSelection(session.sheets[1].id);
+    return {sheets:session.sheets, first, second};
+  });
+  assert.equal(result.sheets.length,2,JSON.stringify(result));
+  assert.equal(result.sheets[1].hidden,true);
+  assert.equal(result.first.status,'ok');
+  const table=result.first.value;
+  assert.equal(table.excelDateSystem,'1904');
+  assert.equal(table.rows[0].sourceRow,5);
+  assert.equal(table.rows[0].cells[0].raw,'001');
+  assert.equal(table.rows[0].cells[1].sourceColumn,3);
+  assert.equal(table.rows[0].cells[1].raw,'9007199254740993');
+  assert.equal(table.rows[0].cells[2].formula.cached,true);
+  assert.equal(table.rows[0].cells[3].status,'unavailable');
+  assert.equal(table.rows[0].cells[4].status,'invalid');
+  assert.equal(result.second.diagnostics[0].code,'import.row_limit');
+}));
+test('XLSX rejects malformed archives and external workbook relationships', () => withPage(async page => {
+  await page.goto(getBase()+'/aaiaw-core/.build/index.html');
+  const result = await page.evaluate(async () => {
+    const bad = await AAIAWCore.inspectFile(new File(['not a zip'],'bad.xlsx'));
+    const zip = new JSZip();
+    zip.file('xl/workbook.xml','<workbook><sheets/></workbook>');
+    zip.file('xl/_rels/workbook.xml.rels','<Relationships><Relationship Id="r1" Type="worksheet" TargetMode="External" Target="https://example.invalid/data"/></Relationships>');
+    const external = await AAIAWCore.inspectFile(new File([await zip.generateAsync({type:'uint8array'})],'bad.xlsx'));
+    const oversize = await AAIAWCore.inspectFile(new File([new Uint8Array(10*1024*1024+1)],'large.csv'));
+    return [bad,external,oversize].map(r=>r.diagnostics[0].code);
+  });
+  assert.deepEqual(result,['import.xlsx_zip','import.xlsx_external','import.file_limit']);
+}));

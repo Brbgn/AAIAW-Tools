@@ -6,6 +6,8 @@
   "files": [
     "src/contracts.ts",
     "src/foundation.ts",
+    "src/import.ts",
+    "src/xlsx.ts",
     "demo/boot.ts"
   ]
 }

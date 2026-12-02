@@ -7,3 +7,10 @@ section { padding: 24px; border: 1px solid #375573; background: #112941; border-
 button { font: inherit; font-weight: 600; background: #9acaff; color: #0a192d; border: 0; border-radius: 10px; padding: 12px 16px; cursor: pointer; }
 button:focus-visible { outline: 3px solid #ffd596; outline-offset: 4px; }
 #result { color: #8edfc2; min-height: 1.6em; overflow-wrap: anywhere; }
+
+section + section { margin-top: 16px; }
+label { display: block; margin-top: 12px; }
+input, select { font: inherit; max-width: 100%; color: #f1f7ff; background: #0a192d; border: 1px solid #375573; padding: 8px; border-radius: 6px; }
+.preview { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; min-width: 100%; }
+th, td { padding: 6px 10px; text-align: left; border: 1px solid #375573; max-width: 220px; overflow-wrap: anywhere; }
