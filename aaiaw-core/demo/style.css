@@ -33,3 +33,37 @@ textarea { display: block; width: 100%; max-width: 100%; font: 14px/1.5 monospac
 
 #storage-panel button { margin: 8px 8px 4px 0; }
 #storage-status, #backup-preview { overflow-wrap: anywhere; }
+
+:root { --core-bg:#0a192d; --core-surface:#112941; --core-border:#375573; --core-text:#f1f7ff; --core-muted:#bbd0e5; --core-blue:#9acaff; --core-mint:#8edfc2; --core-warning:#ffd596; }
+body.light-theme { --core-bg:#f1f5fa; --core-surface:#fff; --core-border:#aabed2; --core-text:#112941; --core-muted:#375573; --core-blue:#174d80; --core-mint:#176448; --core-warning:#805000; }
+body { background:var(--core-bg);color:var(--core-text); }
+main { max-width:1100px; }
+section { background:var(--core-surface);border-color:var(--core-border); }
+input,select,textarea { background:var(--core-bg);color:var(--core-text);border-color:var(--core-border); }
+th,td,.mapping-field { border-color:var(--core-border); }
+.eyebrow,#result { color:var(--core-mint); }
+.mapping-hint { color:var(--core-muted); }
+button { margin:4px 4px 4px 0; }
+button:disabled { opacity:.5;cursor:not-allowed; }
+button:focus-visible { outline:3px solid var(--core-warning); }
+.core-kpi-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px; }
+.core-kpi { background:var(--core-bg);border:1px solid var(--core-border);border-radius:12px;padding:12px;min-width:0; }
+.core-kpi p { margin:0;color:var(--core-muted);font-size:.875rem; }
+.core-kpi strong { font-size:1.75rem;color:var(--core-blue);overflow-wrap:anywhere; }
+.core-chart { width:100%;min-width:480px;display:block; }
+.core-chart text { fill:var(--core-text);font:13px system-ui,sans-serif; }
+.chart-bar { fill:var(--core-blue); }
+.chart-axis { stroke:var(--core-muted);stroke-width:1; }
+.chart-target { stroke:var(--core-warning);stroke-width:2;stroke-dasharray:5 4; }
+#dashboard-status { overflow-wrap:anywhere; }
+@media print {
+  body,body.light-theme { --core-bg:#fff;--core-surface:#fff;--core-border:#aaa;--core-text:#111;--core-muted:#444;--core-blue:#174d80;--core-mint:#176448;--core-warning:#805000;color:#111;background:#fff; }
+  main { max-width:none;padding:0; }
+  main > :not(#dashboard-panel) { display:none !important; }
+  #dashboard-panel { border:0;padding:0;margin:0; }
+  .dashboard-controls,#dashboard-status { display:none !important; }
+  .preview { overflow:visible; }
+  .core-chart { min-width:0;max-height:160mm; }
+  .core-kpi-grid { grid-template-columns:repeat(4,1fr); }
+  tr,.core-kpi { break-inside:avoid; }
+}

@@ -256,3 +256,44 @@ test('IndexedDB adapter commits atomically and detects cross-connection revision
   });
   assert.deepEqual(result,{saved:'ok',changed:'ok',stale:'error',final:'Changed'});
 }));
+
+test('Dashboard charts, theme and typed workbook export work offline',()=>withPage(async(page,context)=>{
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(path.join(root,'aaiaw-core/.build/index.html')).href);
+  await page.locator('#source-file').setInputFiles({name:'fictional.csv',mimeType:'text/csv',buffer:Buffer.from('Agent ID;CSAT;CPH\n001;89;5.2\n002;91;4.8')});
+  await page.locator('#mapping-panel').waitFor();
+  await page.locator('#header-row').fill('1');await page.locator('#header-row').dispatchEvent('change');
+  await page.getByRole('button',{name:'Confirm and normalize'}).click();
+  const metric=page.locator('#metric-fields fieldset').first();
+  await metric.getByLabel('Metric name').fill('CSAT');
+  await metric.getByLabel('Output unit').fill('%');
+  await metric.getByLabel('Aggregation').selectOption('direct');
+  await metric.getByLabel('Value / numerator field').selectOption('satisfaction');
+  await page.locator('#metric-grain').selectOption('employee_id');
+  await page.locator('#metric-group').selectOption('employee_id');
+  await page.getByRole('button',{name:'Calculate metrics'}).click();
+  await page.locator('#dashboard-panel').waitFor();
+  assert.equal(await page.locator('#dashboard-chart .chart-bar').count(),2);
+  assert.match(await page.locator('#dashboard-chart table').textContent(),/001.*89/);
+  await page.getByRole('button',{name:'Light theme'}).click();
+  assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('light-theme')),true);
+  const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Export normalized Excel'}).click();
+  const downloaded=await pending;const buffer=await require('node:fs/promises').readFile(await downloaded.path());
+  await page.locator('#source-file').setInputFiles({name:'roundtrip.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer});
+  await page.locator('#preview').getByText('001',{exact:true}).waitFor();
+  assert.equal(await page.locator('#dashboard-panel').isVisible(),false);
+}));
+test('XLSX report archive round trip retains typed strings and no executable formulas',()=>withPage(async page=>{
+  await page.goto(getBase()+'/aaiaw-core/.build/index.html');
+  const r=await page.evaluate(async()=>{
+    const result=await AAIAWCore.exportReportXlsx({name:'Report',headers:['ID','Text','Number','Flag'],rows:[['001','=1+1',-12,true]]});
+    if(result.status!=='ok')return {status:result.status};
+    const zip=await JSZip.loadAsync(result.value);
+    const xml=await zip.file('xl/worksheets/sheet1.xml').async('string');
+    const imported=await AAIAWCore.inspectFile(new File([result.value],'report.xlsx'));
+    if(imported.status!=='ok')return {status:imported.status};
+    const table=await imported.value.readSelection(imported.value.sheets[0].id);
+    return {status:table.status,values:table.status==='ok'?table.value.rows[1].cells.map(c=>c.raw):[],formula:/<f[ >]/.test(xml),external:Object.keys(zip.files).some(n=>n.includes('externalLink'))};
+  });
+  assert.deepEqual(r,{status:'ok',values:['001','=1+1','-12',true],formula:false,external:false});
+}));
