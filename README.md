@@ -26,12 +26,21 @@
 <!-- BEGIN APP_CATALOG -->
 | Episode | Resource | What it does |
 | --- | --- | --- |
+| #06 | [Performance Management Studio](https://brbgn.github.io/AAIAW-Tools/06-Performance-Management-Studio/) | Import and map different business reports, validate and combine data, calculate configurable KPIs, and reuse workflows with local dashboards and Excel exports. |
 | #05 | [Meeting Intelligence & Action Tracker](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/) | Turn meeting notes into proposed commitments with an AI assistant. Review updates, track deadlines and prepare the next meeting. |
 | #04 | [SOP Knowledge Kit](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/) | Turn scattered process information into readable procedures. Browse a fictional SOP catalog, download an Excel ledger, and explore editable Word templates. |
 | #03 | [Excel Difference Detective](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/) | Compare original and updated Excel or CSV files by ID, review changes and export a difference report. |
 <!-- END APP_CATALOG -->
 
 <!-- BEGIN APP_DETAILS -->
+## AAIAW #06: Performance Management Studio
+
+Import and map different business reports, validate and combine data, calculate configurable KPIs, and reuse workflows with local dashboards and Excel exports.
+
+- **[Open online](https://brbgn.github.io/AAIAW-Tools/06-Performance-Management-Studio/)**
+- **[User guide and resources](06-Performance-Management-Studio/README.md)**
+- **[Download Performance-Management-Studio.html](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Performance-Management-Studio.html)**
+
 ## AAIAW #05: Meeting Intelligence & Action Tracker
 
 Turn meeting notes into proposed commitments with an AI assistant. Review updates, track deadlines and prepare the next meeting.
@@ -62,9 +71,9 @@ Compare original and updated Excel or CSV files by ID, review changes and export
 Real screenshots are produced from the fictional demonstrations as part of collection releases. [Browse the screenshot and download assets](https://github.com/Brbgn/AAIAW-Tools/releases/latest).
 
 <!-- BEGIN APP_SCREENSHOTS -->
-| Meeting Intelligence & Action Tracker | SOP Knowledge Kit | Excel Difference Detective |
-| --- | --- | --- |
-| [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/meeting-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/sop-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/excel-screenshot.png) |
+| Performance Management Studio | Meeting Intelligence & Action Tracker | SOP Knowledge Kit | Excel Difference Detective |
+| --- | --- | --- | --- |
+| [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/studio-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/meeting-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/sop-screenshot.png) | [View screenshot](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/excel-screenshot.png) |
 <!-- END APP_SCREENSHOTS -->
 
 ## Repository structure
