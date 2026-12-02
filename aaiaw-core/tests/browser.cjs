@@ -145,3 +145,48 @@ test('Mapping preview supports custom fields and safe text rendering',()=>withPa
   assert.match(await page.locator('#mapped-preview').textContent(),/<img src=x/);
   assert.equal(await page.locator('#mapped-preview img').count(),0);
 }));
+
+test('End-to-end data pipeline: map, validate, filter, sort, deduplicate, export and reset offline',()=>withPage(async(page,context)=>{
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(path.join(root,'aaiaw-core/.build/index.html')).href);
+  await page.locator('#source-file').setInputFiles({name:'fictional.csv',mimeType:'text/csv',buffer:Buffer.from('Agent ID;CSAT;CPH\n001;89;5.2\n001;91;5.1\n002;85;4.8')});
+  await page.locator('#mapping-panel').waitFor();
+  await page.locator('#header-row').fill('1');await page.locator('#header-row').dispatchEvent('change');
+  await page.getByRole('button',{name:'Confirm and normalize'}).click();
+  await page.locator('#transform-panel').waitFor();
+  await page.locator('#transform-column').selectOption('employee_id');
+  await page.locator('#quality-report').getByText(/1 duplicate groups/).waitFor();
+  page.once('dialog',dialog=>dialog.accept());
+  await page.getByRole('button',{name:'Remove duplicate keys (keep first)'}).click();
+  await page.locator('#transform-status').getByText(/Removed 1 duplicate rows/).waitFor();
+  await page.locator('#transform-column').selectOption('satisfaction');
+  await page.locator('#filter-op').selectOption('gte');await page.locator('#filter-value').fill('89');
+  await page.getByRole('button',{name:'Apply filter'}).click();
+  await page.locator('#transform-status').getByText(/1 rows/).waitFor();
+  const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Export normalized CSV'}).click();
+  const downloaded=await pending;const csv=await require('node:fs/promises').readFile(await downloaded.path(),'utf8');
+  assert.match(csv,/"001"/);assert.doesNotMatch(csv,/"002"/);assert.match(csv,/satisfaction \[status\]/);
+  await page.getByRole('button',{name:'Reset transformations'}).click();
+  await page.locator('#transform-status').getByText(/3 rows/).waitFor();
+}));
+test('End-to-end reference join retains pinned data across new imports',()=>withPage(async page=>{
+  await page.goto(getBase()+'/aaiaw-core/.build/index.html');
+  const input=page.locator('#source-file');
+  async function load(data,fields){
+    await input.setInputFiles({name:'fictional.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+    await page.locator('#mapping-panel').waitFor();
+    await page.locator('#mapping-preset').selectOption('contact');await page.locator('#mapping-preset').selectOption('custom');
+    for(let i=0;i<fields.length;i++){
+      await page.getByRole('button',{name:'Add custom field'}).click();const fieldset=page.locator('#mapping-fields fieldset').nth(i);
+      await fieldset.getByLabel('Target field identifier').fill(fields[i]);await fieldset.getByLabel('Source column').selectOption('column-'+(i+1));
+    }
+    await page.getByRole('button',{name:'Confirm and normalize'}).click();await page.locator('#transform-panel').waitFor();
+  }
+  await load([{ID:'001',Team:'A'},{ID:'003',Team:'B'}],['id','team']);
+  await page.getByRole('button',{name:'Pin as reference'}).click();
+  await load([{ID:'001',Score:'89'},{ID:'002',Score:'85'}],['id','score']);
+  await page.locator('#transform-column').selectOption('id');await page.locator('#right-key').selectOption('id');
+  await page.getByRole('button',{name:'Join datasets'}).click();
+  await page.locator('#transform-status').getByText(/Matched 1; unmatched left 1; unmatched right 1/).waitFor();
+  await page.locator('#transform-preview').getByText('A',{exact:true}).waitFor();
+}));

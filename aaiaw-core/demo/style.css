@@ -23,3 +23,7 @@ th, td { padding: 6px 10px; text-align: left; border: 1px solid #375573; max-wid
 #mapping-panel button:disabled { opacity: .5; cursor: not-allowed; }
 textarea { display: block; width: 100%; max-width: 100%; font: 14px/1.5 monospace; color: #f1f7ff; background: #0a192d; border: 1px solid #375573; border-radius: 6px; padding: 8px; }
 #mapping-status { overflow-wrap: anywhere; }
+
+#transform-panel button { margin: 8px 8px 4px 0; }
+#selected-columns label { display: inline-block; margin-right: 12px; overflow-wrap: anywhere; }
+#transform-status, #pinned-label { overflow-wrap: anywhere; }

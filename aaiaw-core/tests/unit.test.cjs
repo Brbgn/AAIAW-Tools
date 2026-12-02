@@ -178,3 +178,66 @@ test('Excel serial dates use workbook date system and reject fictitious leap day
   assert.equal(result.value.rows[3].cells.date.status,'invalid');
   assert.equal(core.checkProfileDrift({...raw,excelDateSystem:'1904'},p).status,'error');
 });
+
+function normalized(text,fields,mappings,delimiter=',',row=1,id='data'){
+  const table=tableFrom(text,delimiter);const layout=core.getHeaderLayout(table,row).value;
+  const profile=makeProfile(table,row,fields,mappings(layout));
+  assert.equal(profile.status,'ok',JSON.stringify(profile));
+  const result=core.applyImportProfile(table,profile.value,id);
+  assert.equal(result.status,'ok',JSON.stringify(result));return result.value;
+}
+const numeric={numberFormat:'decimal-dot',numberInput:'number'};
+test('Three export layouts normalize to the same fictional business fields',()=>{
+  const fields=[field('id'),field('score')];
+  const a=normalized('Agent ID,CSAT\n001,89%',fields,l=>[mapped(l,1,'id'),mapped(l,2,'score','number',{...numeric,unit:'%',numberInput:'percent-text'})]);
+  const b=normalized('Report\nEmployee;Satisfaction\n001;0,89',fields,l=>[mapped(l,1,'id'),mapped(l,2,'score','number',{numberFormat:'decimal-comma',numberInput:'fraction-as-percent',unit:'%'})],';',2);
+  const j=core.parseJsonTable('[{"User":"001","Score":89}]','fixture.json').value;
+  const layout=core.getHeaderLayout(j,0).value;
+  const p=makeProfile(j,0,fields,[mapped(layout,1,'id'),mapped(layout,2,'score','number',{...numeric,unit:'%'})]).value;
+  const c=core.applyImportProfile(j,p,'json').value;
+  for(const d of [a,b,c]){assert.equal(d.rows[0].cells.id.value,'001');assert.equal(d.rows[0].cells.score.value,89);}
+});
+test('Filter, sort, select and reset semantics preserve source records and typed values',()=>{
+  const d=normalized('ID,Score\n001,89\n002,90\n003,bad\n004,90\n005,', [field('id'),field('score')],l=>[mapped(l,1,'id'),mapped(l,2,'score','number',numeric)]);
+  assert.equal(core.checkDataset(d).status,'ok');
+  const filtered=core.filterRows(d,{columnId:'score',operator:'gte',value:90}).value;
+  assert.equal(JSON.stringify(filtered.rows.map(r=>r.cells.id.value)),'["002","004"]');
+  assert.equal(core.filterRows(d,{columnId:'score',operator:'gte',value:'90'}).status,'error');
+  assert.equal(core.filterRows(d,{columnId:'score',operator:'invalid'}).value.rows[0].sourceRow,4);
+  const sorted=core.sortRows(d,[{columnId:'score',direction:'desc'}]).value;
+  assert.equal(JSON.stringify(sorted.rows.map(r=>r.cells.id.value)),'["002","004","001","003","005"]');
+  const selected=core.selectColumns(sorted,['id']).value;
+  assert.equal(selected.columns.length,1);assert.equal(selected.rows[0].cells.score,undefined);
+  assert.equal(d.rows[0].cells.id.value,'001');assert.equal(d.columns.length,2);
+});
+test('Quality report reconciles statuses and duplicates; dedup retains blank keys',()=>{
+  const d=normalized('ID,Score\n001,89\n001,90\n002,bad\n,', [field('id'),field('score')],l=>[mapped(l,1,'id'),mapped(l,2,'score','number',numeric)]);
+  const q=core.validateDataset(d,{required:['id','score'],uniqueKeys:['id']}).value;
+  assert.equal(q.rows,4);assert.equal(q.duplicateGroups,1);assert.equal(q.duplicateRows,2);assert.equal(q.duplicateExcess,1);assert.equal(q.unusableKeys,1);
+  assert.equal(q.requiredIssues,3);assert.equal(q.rowsWithRequiredIssues,2);
+  for(const c of q.columns)assert.equal(c.value+c.missing+c.invalid+c.unavailable,q.rows);
+  const first=core.deduplicateRows(d,['id'],'first').value,last=core.deduplicateRows(d,['id'],'last').value;
+  assert.equal(first.removed,1);assert.equal(first.unresolved,1);assert.equal(first.dataset.rows[0].cells.score.value,89);
+  assert.equal(last.dataset.rows[0].cells.score.value,90);assert.equal(first.dataset.rows.length,3);assert.equal(d.rows.length,4);
+});
+test('Joins enforce cardinality, preserve provenance and account for unmatched and unusable keys',()=>{
+  const left=normalized('ID,Score\n001,89\n001,90\n002,85\n,80',[field('id'),field('score')],l=>[mapped(l,1,'id'),mapped(l,2,'score','number',numeric)],',',1,'left');
+  const right=normalized('Employee,Team\n001,A\n003,B\n,C',[field('id'),field('team')],l=>[mapped(l,1,'id'),mapped(l,2,'team')],',',1,'right');
+  const cfg={leftKey:'id',rightKey:'id',mode:'left',cardinality:'many-to-one',outputId:'joined'};
+  const r=core.joinDatasets(left,right,cfg);
+  assert.equal(r.status,'ok',JSON.stringify(r));const j=r.value;
+  assert.equal(j.matched,2);assert.equal(j.unmatchedLeft,2);assert.equal(j.unmatchedRight,2);assert.equal(j.unusableLeftKeys,1);assert.equal(j.unusableRightKeys,1);
+  assert.equal(j.dataset.rows.length,4);assert.equal(j.dataset.rows[0].cells.right_team.value,'A');
+  assert.equal(j.dataset.rows[0].origins.length,2);assert.equal(j.dataset.rows[2].cells.right_team.status,'missing');
+  assert.equal(core.joinDatasets(left,right,{...cfg,mode:'inner'}).value.dataset.rows.length,2);
+  assert.equal(core.joinDatasets(left,right,{...cfg,cardinality:'one-to-one'}).diagnostics[0].code,'transform.join_duplicate_left');
+  assert.equal(core.joinDatasets(left,{...right,rows:[...right.rows,right.rows[0]]},cfg).diagnostics[0].code,'transform.join_duplicate_right');
+  assert.equal(core.joinDatasets(left,right,{...cfg,leftKey:'score'}).status,'error');
+});
+test('CSV export quotes content, neutralizes formula text and preserves signed numeric values',()=>{
+  const d=normalized('ID,Score,Note\n001,-12,=SUM(A1)\n002,bad,"a,b"\n003,0,"a""b"',[field('id'),field('score'),field('note')],l=>[mapped(l,1,'id'),mapped(l,2,'score','number',numeric),mapped(l,3,'note')]);
+  const r=core.exportDatasetCsv(d,{includeSourceRow:true,includeStatus:true});
+  assert.equal(r.status,'ok');assert.ok(r.value.includes('"001"'));assert.ok(r.value.includes('"-12"'));
+  assert.ok(r.value.includes("\"'=SUM(A1)\""));assert.ok(r.value.includes('"","invalid"'));assert.ok(r.value.includes('"a,b"'));assert.ok(r.value.includes('"a""b"'));
+  assert.ok(r.value.includes('"score [status]"'));assert.ok(r.value.startsWith('\uFEFF'));
+});

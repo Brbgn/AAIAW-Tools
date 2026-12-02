@@ -1,5 +1,12 @@
 # AAIAW Core changelog
 
+## 0.1.0 (data pipeline candidate)
+
+- Add bounded, immutable selection, filtering, stable sorting, explicit deduplication and controlled joins with lineage and match counts.
+- Add status/required/key quality reports and formula-protected normalized CSV export.
+- Extend the in-memory demonstration to validate, transform, join and export mapped files; add three-layout and end-to-end regression tests.
+- No public episode, release manifest change, KPI aggregation or persistent storage yet.
+
 ## 0.0.3 (mapping preview)
 
 - Add header selection, stable source column identifiers, explainable mapping suggestions and custom target fields.

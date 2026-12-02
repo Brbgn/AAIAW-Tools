@@ -21,6 +21,9 @@
     "src/foundation.ts",
     "src/import.ts",
     "src/xlsx.ts",
-    "src/mapping.ts"
+    "src/mapping.ts",
+    "src/transform.ts",
+    "src/validation.ts",
+    "src/export.ts"
   ]
 }

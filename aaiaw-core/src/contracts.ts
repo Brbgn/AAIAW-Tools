@@ -24,9 +24,15 @@ namespace AAIAWCore {
     readonly unit?: string;
     readonly locale?: string;
   }
+  export interface RowOrigin {
+    readonly datasetId: string;
+    readonly sourceRow: number;
+    readonly sheet?: string;
+  }
   export interface Row {
     readonly sourceRow: number;
     readonly cells: Readonly<Record<string, Cell>>;
+    readonly origins?: readonly RowOrigin[];
   }
   export interface Dataset {
     readonly id: string;

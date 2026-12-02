@@ -48,7 +48,7 @@ const AAIAWMappingPreview=(()=>{
   let rows:ControlRow[]=[], accepted:AAIAWCore.ImportProfile|undefined;
   let customCount=0;
   function fail(result:AAIAWCore.Result<unknown>) {status.textContent=result.diagnostics.map(d=>d.message).join(" ");}
-  function invalidate() {accepted=undefined;download.disabled=true;output.replaceChildren();status.textContent="Review and confirm the mapping before normalization.";}
+  function invalidate() {AAIAWTransformPreview.setDataset();accepted=undefined;download.disabled=true;output.replaceChildren();status.textContent="Review and confirm the mapping before normalization.";}
   function selectOptions(select:HTMLSelectElement, values:readonly (readonly [string,string])[]) {
     for(const [value,label] of values) {const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);}
   }
@@ -150,6 +150,7 @@ const AAIAWMappingPreview=(()=>{
     if(normalized.status!=="ok") {fail(normalized);return;}
     accepted=profile.value;profileText.value=JSON.stringify(accepted,null,2);download.disabled=false;
     renderDataset(normalized.value,normalized.diagnostics);
+    AAIAWTransformPreview.setDataset(normalized.value);
   }
   function loadProfile() {
     invalidate();
@@ -164,7 +165,7 @@ const AAIAWMappingPreview=(()=>{
       (checked.diagnostics.length?" "+checked.diagnostics.map(d=>d.message).join(" "):"");
   }
   function setTable(value?:AAIAWCore.RawTable) {
-    table=value;layout=undefined;rows=[];body.replaceChildren();output.replaceChildren();accepted=undefined;download.disabled=true;
+    AAIAWTransformPreview.setDataset();table=value;layout=undefined;rows=[];body.replaceChildren();output.replaceChildren();accepted=undefined;download.disabled=true;
     panel.hidden=!value;
     if(!value) return;
     const suggestions=AAIAWCore.suggestHeaderRows(value);
