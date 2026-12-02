@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oZU5F6NBoz4uXwXvjrDyT6fwTW0s2P4DjU6FkmiTrrs='; style-src 'sha256-hnSh7MviyNewrKgS97tU3YDEDmrQcsY5CzloTvlsS3g='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cGmX8+cwo5stHuCtLybNcVD/Pp+DoHs7UlJ3wGRC7Wg='; style-src 'sha256-670qG25GWfMwY1gUFjR2kCbPH7GgQ0OWqCmuRnwM+ug='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Performance Management Studio | AAIAW #06</title>
 <style>* { box-sizing: border-box; }
 body { margin: 0; background: #0a192d; color: #f1f7ff; font: 16px/1.6 system-ui, sans-serif; }
@@ -84,6 +84,7 @@ button:focus-visible { outline:3px solid var(--core-warning); }
 #workflow-context,#workflow-status { overflow-wrap:anywhere; }
 #workflow-panel input:not([type=file]) { width:100%; }
 #workflow-panel .preview { margin-top:12px; }
+#workflow-panel .preview[tabindex]:focus-visible { outline:3px solid var(--core-warning);outline-offset:-3px; }
 @media print { .studio-nav { display:none !important; } }
 
 /* Keep narrow layouts usable without hiding document overflow. Long workflow
@@ -2729,6 +2730,11 @@ const AAIAWWorkflowPreview = (() => {
     let dataset, pending, controller, revision = 0;
     let metricReport;
     const empty = () => ({ schemaVersion: 1, steps: [], outputId: "input" });
+    function labelScrollableResult(container, name) {
+        container.tabIndex = 0;
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", name);
+    }
     function invalidate() {
         revision++;
         controller?.abort();
@@ -2739,6 +2745,9 @@ const AAIAWWorkflowPreview = (() => {
         report.replaceChildren();
         chart.replaceChildren();
         scores.replaceChildren();
+        chart.removeAttribute("tabindex");
+        chart.removeAttribute("role");
+        chart.removeAttribute("aria-label");
         apply.disabled = true;
         cancel.disabled = true;
         exportButton.disabled = true;
@@ -2894,14 +2903,17 @@ const AAIAWWorkflowPreview = (() => {
                 metricExport.disabled = false;
                 const table = document.createElement("div");
                 table.className = "preview";
+                labelScrollableResult(table, "Workflow metric report");
                 report.append(table);
                 AAIAWCore.renderReportTable(table, metrics.value, 50);
             }
             const first = r.value.configuration.definitions[0];
             if (first) {
                 const model = AAIAWCore.metricChart(r.value.analysis, first);
-                if (model.status === "ok")
+                if (model.status === "ok") {
+                    labelScrollableResult(chart, "Workflow chart");
                     AAIAWCore.renderMetricChart(chart, model.value);
+                }
             }
             if (r.value.scores)
                 AAIAWCore.renderReportTable(scores, { name: "Weighted scorecard (%)", headers: ["Group", "Score"], rows: r.value.scores.map(s => [r.value.analysis.groups.find(g => g.key === s.key)?.labels.map(String).join(" / ") || "All rows", s.score]) }, 50);

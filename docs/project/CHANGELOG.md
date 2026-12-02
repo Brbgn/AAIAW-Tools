@@ -9,6 +9,8 @@
 
 ## Repository maintenance (unreleased)
 
+- Make wide workflow reports and charts keyboard-scrollable in the hosted Studio preview.
+
 - Name each tool in the accessible labels of catalog links and point visitors to the correct workflow for benchmark reports.
 
 - Build the learning-kit ZIP from tracked files, excluding local scratch files from candidate releases.

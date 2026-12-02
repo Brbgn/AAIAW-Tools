@@ -71,3 +71,24 @@ test('Episode 06: hosted public Studio opens without external runtime calls',()=
   await page.locator('#workflow-status').getByText(/Preview complete/).waitFor();
   assert.equal(await page.locator('#apply-workflow').isEnabled(),true);
 }));
+test('Episode 06: keyboard can scroll wide workflow results',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+slug+'/');
+  const chart=page.getByRole('region',{name:'Workflow chart',exact:true});
+  assert.equal(await chart.count(),0);
+  await page.getByRole('button',{name:'Load fictional example'}).click();
+  await page.getByRole('button',{name:'Preview workflow'}).click();
+  await page.locator('#workflow-status').getByText(/Preview complete/).waitFor();
+  const report=page.getByRole('region',{name:'Workflow metric report',exact:true});
+  await page.getByRole('button',{name:'Preview workflow'}).focus();
+  for(const region of [report,chart]){
+    assert.equal(await region.getAttribute('tabindex'),'0');
+    assert.ok(await region.evaluate(el=>el.scrollWidth>el.clientWidth));
+    for(let i=0;i<5&&!(await region.evaluate(el=>document.activeElement===el));i++)await page.keyboard.press('Tab');
+    assert.ok(await region.evaluate(el=>document.activeElement===el));
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(el=>el.scrollLeft>0,await region.elementHandle());
+  }
+  await page.getByRole('button',{name:'New empty recipe'}).click();
+  assert.equal(await chart.count(),0);
+  assert.equal(await report.count(),0);
+},{viewport:{width:390,height:844}}));
