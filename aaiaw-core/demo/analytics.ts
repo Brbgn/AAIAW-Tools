@@ -101,8 +101,9 @@ const AAIAWAnalyticsPreview=(()=>{
   for(const item of [group,grain,confirmed,cap])item.addEventListener("change",invalidate);
   function restoreConfiguration(saved?:AAIAWCore.SavedAnalysis){
     if(!dataset||!saved)return;
-    if(saved.options.groupBy.length>1||saved.definitions.some(d=>d.expression||d.grain.length>1||JSON.stringify(d.grain)!==JSON.stringify(saved.definitions[0]?.grain))){
-      status.textContent="Saved advanced KPI definitions require the Core API; the preview cannot edit them.";return;
+    if(saved.options.groupBy.length>1||saved.options.missingGroupPolicy!=="error"||saved.definitions.some(d=>d.expression||d.precision!==2||d.grain.length>1||JSON.stringify(d.grain)!==JSON.stringify(saved.definitions[0]?.grain))){
+      configuration=saved;
+      status.textContent="Saved advanced KPI definitions are retained for backup, but require the Core API to edit or calculate. Changing preview controls replaces them.";return;
     }
     controls=[];serial=0;fields.replaceChildren();
     group.value=saved.options.groupBy[0]??"";grain.value=saved.definitions[0]?.grain[0]??"";confirmed.checked=saved.options.independentRowsConfirmed;cap.value=String(saved.cap);

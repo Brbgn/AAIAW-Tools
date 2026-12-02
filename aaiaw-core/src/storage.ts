@@ -49,12 +49,15 @@ namespace AAIAWCore {
     const ids=new Set((d.columns as Column[]).map(c=>c.id));
     if(d.grain!==undefined&&(!Array.isArray(d.grain)||!d.grain.length||d.grain.length>TRANSFORM_LIMITS.keys||
       new Set(d.grain).size!==d.grain.length||!d.grain.every(id=>typeof id==="string"&&ids.has(id))))return invalid();
+    let cellChars=0;
     for(const r of d.rows as unknown[]){
       if(!obj(r)||!only(r,["sourceRow","cells","origins"])||!positiveInt(r.sourceRow)||!obj(r.cells)||
         Object.keys(r.cells).length!==ids.size||Object.keys(r.cells).some(id=>!ids.has(id)))return invalid();
       for(const cell of Object.values(r.cells)){
         if(!obj(cell)||!only(cell,["raw","value","status","formula"])||!scalar(cell.raw)||!scalar(cell.value)||
           (cell.formula!==undefined&&(!obj(cell.formula)||!only(cell.formula,["cached"])||typeof cell.formula.cached!=="boolean")))return invalid();
+        cellChars+=JSON.stringify(cell).length;
+        if(cellChars>STORAGE_LIMITS.projectChars)return failure("storage.project_limit","Project exceeds 2 Mi characters. Export CSV or reduce the dataset.");
       }
       if(r.origins!==undefined){
         if(!Array.isArray(r.origins)||!r.origins.length||r.origins.length>TRANSFORM_LIMITS.origins)return invalid();
@@ -81,11 +84,12 @@ namespace AAIAWCore {
         !Array.isArray(a.options.groupBy)||!a.options.groupBy.every(id=>typeof id==="string")||
         (a.options.groupBy.length>0&&!validateKeyColumns(dataset,a.options.groupBy))||
         typeof a.options.independentRowsConfirmed!=="boolean"||
-        !["error","exclude"].includes(String(a.options.missingGroupPolicy))||
+        typeof a.options.missingGroupPolicy!=="string"||!["error","exclude"].includes(a.options.missingGroupPolicy)||
         typeof a.cap!=="number"||!Number.isFinite(a.cap)||a.cap<100||a.cap>ANALYTICS_LIMITS.scoreCap)return invalid();
       const metricIds=new Set<string>();
       for(const m of a.definitions as unknown[]){
         if(!obj(m)||!only(m,["id","name","unit","direction","target","weight","aggregation","valueField","expression","numeratorField","denominatorField","ratioScale","grain","missingPolicy","zeroDenominatorPolicy","precision"])||
+          !["id","name","unit","direction","aggregation","missingPolicy","zeroDenominatorPolicy"].every(k=>typeof m[k]==="string")||
           (m.expression!==undefined&&!expression(m.expression,1,{n:0})))return invalid();
         const checked=validateMetricDefinition(dataset,m);if(checked.status!=="ok")return checked;
         if(metricIds.has(checked.value.id))return invalid();metricIds.add(checked.value.id);

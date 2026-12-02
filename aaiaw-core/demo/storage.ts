@@ -8,7 +8,7 @@ const AAIAWStoragePreview=(()=>{
     save=el("save-project","button"),load=el("load-project","button"),remove=el("delete-project","button"),restore=el("restore-backup","button");
   let store:AAIAWCore.ProjectStore|undefined,selected:AAIAWCore.ProjectEnvelope|undefined,pending:AAIAWCore.ProjectEnvelope|undefined,busy=false;
   function message(r:AAIAWCore.Result<unknown>){status.textContent=r.diagnostics.map(d=>d.message).join(" ");}
-  function sync(){save.disabled=busy||!store;load.disabled=busy||!store||!list.value;remove.disabled=load.disabled;restore.disabled=busy||!pending;}
+  function sync(){backup.disabled=busy;list.disabled=busy||!store;save.disabled=busy||!store;load.disabled=busy||!store||!list.value;remove.disabled=load.disabled;restore.disabled=busy||!pending;}
   async function refresh(){
     selected=undefined;list.replaceChildren();
     if(store){
@@ -32,6 +32,7 @@ const AAIAWStoragePreview=(()=>{
   }
   function apply(p:AAIAWCore.ProjectEnvelope){
     // Restore only the normalized working dataset, not the original workbook or mapping session.
+    const source=el("source-file","input");source.value="";source.dispatchEvent(new Event("change"));
     AAIAWMappingPreview.setTable();
     AAIAWTransformPreview.setDataset(p.payload.dataset);
     AAIAWAnalyticsPreview.restoreConfiguration(p.payload.analysis);
