@@ -10,7 +10,7 @@ Keep a record of commitments across recurring meetings. Use an AI assistant to e
 
 1. Select **New workspace** and name the meeting group or project.
 2. Open **New meeting**, choose the meeting date and paste the transcript or notes. A plain text file also works.
-3. Select **Generate AI prompt**, then **Copy AI prompt**. Paste it into an AI assistant approved for the information you are sharing. The prompt includes current records and a context code. The assistant must return that code with its response.
+3. Select **Generate AI prompt**, then **Copy AI prompt**. Review the prompt before pasting it into an approved AI service: it includes the notes, current records and a context code. The assistant must return that code with its response.
 4. Copy the assistant's JSON response into the response field or upload it as a JSON file. Select **Validate and review**.
 5. Check each proposal against the notes. Accept, reject or edit it as appropriate. Select **Apply reviewed changes** to record the meeting. If no changes are proposed, the meeting can still be recorded.
 

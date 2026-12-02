@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes target the latest published versions of AAIAW tools. Older downloaded HTML files are not updated automatically. Check the [release notes](../docs/project/CHANGELOG.md) for newer copies.
+Security fixes target the latest published versions of AAIAW tools. Older downloaded HTML files are not updated automatically. Get newer copies from [GitHub Releases](https://github.com/Brbgn/AAIAW-Tools/releases/latest).
 
 ## Reporting vulnerabilities
 
@@ -12,4 +12,4 @@ Provide the tool and version, affected browser, minimal fictional reproduction, 
 
 The maintainer will review reports as availability permits. There is no guaranteed response SLA, bug bounty, or security certification. Coordinate disclosure before publishing sensitive findings.
 
-See [privacy and data handling](../docs/PRIVACY.md) for operational limitations.
+See [privacy and data handling](https://github.com/Brbgn/AAIAW-Tools/blob/main/docs/PRIVACY.md) for operational limitations.

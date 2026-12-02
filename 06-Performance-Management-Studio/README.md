@@ -22,7 +22,7 @@ Business exports rarely use identical headings, units or file layouts. This free
 - Define KPI numerator/denominator, aggregation, grouping, unique row grain, targets, weights and missing/zero-denominator rules. Ratio metrics use summed numerator divided by summed denominator, not an unweighted mean of individual percentages.
 - Calculate and review metrics. Use the dashboard and export CSV, typed XLSX or browser print/PDF.
 - Build a reusable recipe, attach reviewed KPI configuration, preview and confirm output. Load a saved profile and recipe separately when a new export arrives. Recipes do not auto-run.
-- Optional project storage is session-only or explicit browser persistence. Download JSON backups and restore only after reviewing their metadata.
+- Optional project storage is session-only or explicit browser persistence. Persistent browser saves and JSON backups are not encrypted by AAIAW and can contain source data. Keep backups in an approved location and review their metadata before restoring.
 
 ## Important boundaries
 
