@@ -1,6 +1,7 @@
 """Unit tests for the conservative dependency merge policy."""
 import unittest
 from scripts.performance_budgets import budget_results
+from scripts.generate_catalog import load, outputs, SITE, RELEASE
 from scripts.validation_scope import docs_only, choose_scope, published_release, validated_base
 from scripts.dependency_merge import REQUIRED, safe_versions, safe_files, safe_commits, safe_checks
 
@@ -148,6 +149,32 @@ class ValidationScopeTests(unittest.TestCase):
                         {"status": "in_progress"}):
             with patch("scripts.validation_scope.api", return_value={"workflow_runs": [{**run, **changes}]}):
                 self.assertFalse(validated_base("owner/repo", base))
+
+
+class CatalogPresentationTests(unittest.TestCase):
+    def test_reader_catalog_preserves_links_and_episode_order(self):
+        apps = load()
+        readme = outputs(apps)["README.md"]
+        catalog = readme.split("<!-- BEGIN APP_CATALOG -->")[1].split("<!-- END APP_CATALOG -->")[0]
+        details = readme.split("<!-- BEGIN APP_DETAILS -->")[1].split("<!-- END APP_DETAILS -->")[0]
+        screenshots = readme.split("<!-- BEGIN APP_SCREENSHOTS -->")[1].split("<!-- END APP_SCREENSHOTS -->")[0]
+        positions = []
+        for app in apps:
+            heading = f'## AAIAW #{app["episode"]:02}: {app["name"]}'
+            positions.append(details.index(heading))
+            with self.subTest(episode=app["episode"]):
+                self.assertEqual(details.count(heading), 1)
+                self.assertIn(SITE + app["slug"] + "/", catalog)
+                self.assertIn(SITE + app["slug"] + "/", details)
+                self.assertIn("(" + app["guide"] + ")", details)
+                self.assertIn(RELEASE + app["asset"], details)
+                self.assertIn(RELEASE + app["screenshot"], screenshots)
+                self.assertIn(app["description"], details)
+                self.assertNotIn(app["description"], catalog)
+                if "early public preview" in app["kind"].lower():
+                    self.assertIn("**Early public preview**", details.split(heading)[1].split("## AAIAW #")[0])
+        self.assertEqual(positions, sorted(positions))
+        self.assertEqual([app["episode"] for app in apps], sorted((app["episode"] for app in apps), reverse=True))
 
 
 if __name__ == "__main__":
