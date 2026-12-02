@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: validation-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -16,10 +17,13 @@ jobs:
     timeout-minutes: 10
     outputs:
       playwright_version: ${{ steps.playwright.outputs.version }}
+      scope: ${{ steps.scope.outputs.scope }}
+      release_published: ${{ steps.scope.outputs.release_published }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 2
       - name: Resolve pinned Playwright container version
         id: playwright
         run: |
@@ -41,17 +45,29 @@ jobs:
           python3 scripts/generate_catalog.py --check
           python3 -m unittest discover -s tests -p test_automation.py
           python3 scripts/performance_budgets.py
+      - name: Determine validation scope
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AAIAW_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          AAIAW_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 scripts/validation_scope.py
       - uses: actions/setup-node@v7
+        if: steps.scope.outputs.scope != 'docs-only'
         with:
           node-version: '22'
       - name: Install pinned Core development dependencies
+        if: steps.scope.outputs.scope != 'docs-only'
         run: npm ci --ignore-scripts
       - name: Build and verify AAIAW Core once
+        if: steps.scope.outputs.scope != 'docs-only'
         run: npm run core:check
       - name: Record verified Core build checksums
+        if: steps.scope.outputs.scope != 'docs-only'
         working-directory: aaiaw-core/.build
         run: sha256sum core.js demo.js index.html performance-studio.html public-studio.html > SHA256SUMS.txt
       - name: Share verified Core build within this run
+        if: steps.scope.outputs.scope != 'docs-only'
         uses: actions/upload-artifact@v7
         with:
           name: aaiaw-core-verified-build
@@ -65,84 +81,60 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
-  browser:
-    name: Browser regression (${{ matrix.browser }})
+  chromium:
+    name: Browser regression (chromium)
     needs: repository
+    # Keep explicit check names even when a documentation-only change is scoped out.
+    if: needs.repository.outputs.scope != 'docs-only'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chromium, firefox, webkit]
-    # The official image includes all three browsers and their OS dependencies.
-    # Its version is validated against the exact lockfile before any pull.
     container:
       image: mcr.microsoft.com/playwright:v${{ needs.repository.outputs.playwright_version }}-noble-amd64
-    defaults:
-      run:
-        shell: bash
     env:
-      BROWSER: ${{ matrix.browser }}
+      BROWSER: chromium
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: ./.github/actions/browser-regression
+  firefox:
+    name: Browser regression (firefox)
+    needs: repository
+    # Keep explicit check names even when a documentation-only change is scoped out.
+    if: needs.repository.outputs.scope != 'docs-only'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.repository.outputs.playwright_version }}-noble-amd64
+    env:
+      BROWSER: firefox
+    steps:
+      - uses: actions/checkout@v7
         with:
-          node-version: '22'
-      - name: Install pinned test dependencies
-        run: npm ci --ignore-scripts
-      - name: Configure Firefox container home
-        if: matrix.browser == 'firefox'
-        # Firefox refuses to run as root when HOME belongs to another user.
-        # Apply its documented workaround only to subsequent Firefox steps.
-        run: |
-          test "$(id -u)" -eq 0
-          test -d /root && test -w /root
-          printf 'HOME=/root\n' >> "$GITHUB_ENV"
-      - name: Verify preinstalled browser
-        run: |
-          node -e 'const { chromium, firefox, webkit } = require("playwright"); const engines = { chromium, firefox, webkit }; (async () => { const name = process.env.BROWSER; if (!Object.hasOwn(engines, name)) throw new Error("Unsupported browser"); const browser = await engines[name].launch({ headless: true }); try { console.log(name + " ready:", browser.version()); } finally { await browser.close(); } })().catch(error => { console.error(error); process.exitCode = 1; });'
-      - name: Run browser, mobile and selected accessibility tests
-        run: npm test
-      - name: Retrieve verified Core build from this run
-        uses: actions/download-artifact@v8
+          persist-credentials: false
+      - uses: ./.github/actions/browser-regression
+  webkit:
+    name: Browser regression (webkit)
+    needs: repository
+    # Keep explicit check names even when a documentation-only change is scoped out.
+    if: needs.repository.outputs.scope != 'docs-only'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.repository.outputs.playwright_version }}-noble-amd64
+    env:
+      BROWSER: webkit
+    steps:
+      - uses: actions/checkout@v7
         with:
-          name: aaiaw-core-verified-build
-          path: aaiaw-core/.build
-      - name: Verify Core build integrity
-        working-directory: aaiaw-core/.build
-        run: |
-          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 6
-          for file in core.js demo.js index.html performance-studio.html public-studio.html; do
-            test -s "$file"
-            test "$(grep -Ec "^[0-9a-f]{64}  ${file//./\\.}$" SHA256SUMS.txt)" -eq 1
-          done
-          test "$(wc -l < SHA256SUMS.txt)" -eq 5
-          sha256sum --strict --check SHA256SUMS.txt
-      - name: Test hosted and standalone Core demo
-        run: npm run core:browser
-      - name: Benchmark synthetic Core workloads
-        if: matrix.browser == 'chromium'
-        run: npm --prefix aaiaw-core run benchmark
-      - name: Prepare and verify Studio review artifact
-        if: matrix.browser == 'chromium'
-        run: |
-          node aaiaw-core/scripts/package-review.mjs
-          (cd aaiaw-core/.build/audit && sha256sum --check SHA256SUMS.txt)
-      - name: Upload Core foundation preview
-        if: matrix.browser == 'chromium' && github.event_name != 'push'
-        uses: actions/upload-artifact@v7
-        with:
-          name: aaiaw-core-foundation-preview
-          path: aaiaw-core/.build/audit/
-          if-no-files-found: error
-          retention-days: 7
+          persist-credentials: false
+      - uses: ./.github/actions/browser-regression
   package:
     name: Validate release packaging
     runs-on: ubuntu-24.04
     timeout-minutes: 22
     needs: repository
+    if: needs.repository.outputs.scope != 'docs-only'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -176,8 +168,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
   publish:
     name: Publish new collection release
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [repository, browser, package]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.repository.outputs.scope != 'docs-only' && needs.repository.outputs.release_published != 'true'
+    needs: [repository, chromium, firefox, webkit, package]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

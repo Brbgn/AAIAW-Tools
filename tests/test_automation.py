@@ -1,6 +1,7 @@
 """Unit tests for the conservative dependency merge policy."""
 import unittest
 from scripts.performance_budgets import budget_results
+from scripts.validation_scope import docs_only, choose_scope, published_release, validated_base
 from scripts.dependency_merge import REQUIRED, safe_versions, safe_files, safe_commits, safe_checks
 
 
@@ -62,6 +63,67 @@ class PerformanceBudgetTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 budget_results(observed, limits)
  
+
+class ValidationScopeTests(unittest.TestCase):
+    def raw(self, name="docs/AUTOMATION.md", mode="100644", status="M"):
+        return (f":100644 {mode} {'a' * 40} {'b' * 40} {status}\0{name}\0").encode()
+
+    def test_only_explicit_existing_documentation(self):
+        self.assertTrue(docs_only(self.raw()))
+        self.assertTrue(docs_only(self.raw() + self.raw("README.md")))
+        for raw in (None, b"", b"bad", self.raw("new.md"),
+                    self.raw("SECURITY.md"), self.raw("docs/PRIVACY.md"),
+                    self.raw("release/NOTES.md"), self.raw("aaiaw-core/README.md"),
+                    self.raw("04-SOP-Knowledge-Kit/Source_Pack/README.md"),
+                    self.raw("package-lock.json"), self.raw(".github/workflows/validate.yml"),
+                    self.raw("index.html"), self.raw("docs/../README.md"),
+                    self.raw(mode="120000"), self.raw(mode="100755"),
+                    self.raw(status="A"), self.raw(status="D"), self.raw(status="R100"),
+                    self.raw() + self.raw(), self.raw()[:-1],
+                    self.raw() + self.raw("aaiaw-core/src/import.ts")):
+            with self.subTest(raw=raw):
+                self.assertFalse(docs_only(raw))
+
+    def test_full_is_default(self):
+        raw = self.raw()
+        for event in ("pull_request", "push"):
+            self.assertEqual(choose_scope(event, raw, True, True, True), "docs-only")
+            for flags in ((False, True, True), (True, False, True),
+                          (True, True, False), (True, None, True),
+                          (1, True, True)):
+                self.assertEqual(choose_scope(event, raw, *flags), "full")
+        self.assertEqual(choose_scope("workflow_dispatch", raw, True, True, True), "full")
+        self.assertEqual(choose_scope("push", self.raw("release/manifest.json"),
+                                      True, True, True), "full")
+
+    def test_release_confirmation_requires_complete_published_assets(self):
+        from unittest.mock import patch
+        release = {"tag_name": "v1.3.0", "draft": False, "prerelease": False,
+                   "published_at": "2026-12-02T00:00:00Z",
+                   "assets": [{"name": "a", "state": "uploaded", "size": 1}]}
+        with patch("scripts.validation_scope.api", return_value=release):
+            self.assertTrue(published_release("owner/repo", "1.3.0", {"a"}))
+            self.assertFalse(published_release("owner/repo", "1.3.0", {"a", "b"}))
+            self.assertFalse(published_release("owner/repo", "1.3.1", {"a"}))
+            self.assertFalse(published_release("owner/repo", "bad", {"a"}))
+        for changes in ({"draft": True}, {"prerelease": True}, {"published_at": None},
+                        {"assets": [{"name": "a", "state": "uploaded", "size": 0}]}):
+            with patch("scripts.validation_scope.api", return_value={**release, **changes}):
+                self.assertFalse(published_release("owner/repo", "1.3.0", {"a"}))
+
+    def test_baseline_requires_exact_successful_main_push(self):
+        from unittest.mock import patch
+        base = "a" * 40
+        run = {"head_sha": base, "head_branch": "main", "event": "push",
+               "status": "completed", "conclusion": "success"}
+        with patch("scripts.validation_scope.api", return_value={"workflow_runs": [run]}):
+            self.assertTrue(validated_base("owner/repo", base))
+        for changes in ({"head_sha": "b" * 40}, {"event": "pull_request"},
+                        {"head_branch": "other"}, {"conclusion": "failure"},
+                        {"status": "in_progress"}):
+            with patch("scripts.validation_scope.api", return_value={"workflow_runs": [{**run, **changes}]}):
+                self.assertFalse(validated_base("owner/repo", base))
+
 
 if __name__ == "__main__":
     unittest.main()

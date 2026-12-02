@@ -28,3 +28,7 @@ Open Actions, select Dependabot safe merge, click Run workflow on main and leave
 ## AI code review
 
 Prefer the repository's native GitHub Copilot review configuration if the maintainer has access and approves its use. Do not send PR contents to a third-party API by default. AI findings are advisory and do not replace the required tests or manual review of consequential changes. No AI API key or paid service is provisioned by this batch.
+
+## Change-aware validation
+
+The repository check always runs. It verifies the effective Git diff against the event's base, checks that the exact base has a successful main-push validation, and confirms that the manifest release is already published with all expected assets. Only edits to existing ordinary files in the explicit documentation allowlist in `scripts/validation_scope.py` may omit Core compilation, browser regression and release packaging. Changes to source, dependencies, samples, workflows, permissions, release files, new or deleted files, unknown paths, manual runs, incomplete history and unconfirmed metadata use full validation. The named checks are reported as skipped, not as executed tests. CodeQL and quality continue to run. The job summary records the scope and rationale. An already published complete release is not rebuilt or republished by the publication job. New releases still require the complete browser and packaging suite. To force a full check, use a manual AAIAW validation run.
