@@ -43,12 +43,22 @@ jobs:
           python3 scripts/performance_budgets.py
   browser:
     name: Browser regression (${{ matrix.browser }})
+    needs: repository
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox]
+        browser: [chromium, firefox, webkit]
+    # The official image includes all three browsers and their OS dependencies.
+    # Its version is validated against the exact lockfile before any pull.
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.repository.outputs.playwright_version }}-noble-amd64
+    defaults:
+      run:
+        shell: bash
+    env:
+      BROWSER: ${{ matrix.browser }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -58,17 +68,22 @@ jobs:
           node-version: '22'
       - name: Install pinned test dependencies
         run: npm ci --ignore-scripts
-      - name: Install browser
-        run: bash scripts/install-browser.sh ${{ matrix.browser }}
+      - name: Configure Firefox container home
+        if: matrix.browser == 'firefox'
+        # Firefox refuses to run as root when HOME belongs to another user.
+        # Apply its documented workaround only to subsequent Firefox steps.
+        run: |
+          test "$(id -u)" -eq 0
+          test -d /root && test -w /root
+          printf 'HOME=/root\n' >> "$GITHUB_ENV"
+      - name: Verify preinstalled browser
+        run: |
+          node -e 'const { chromium, firefox, webkit } = require("playwright"); const engines = { chromium, firefox, webkit }; (async () => { const name = process.env.BROWSER; if (!Object.hasOwn(engines, name)) throw new Error("Unsupported browser"); const browser = await engines[name].launch({ headless: true }); try { console.log(name + " ready:", browser.version()); } finally { await browser.close(); } })().catch(error => { console.error(error); process.exitCode = 1; });'
       - name: Run browser, mobile and selected accessibility tests
-        env:
-          BROWSER: ${{ matrix.browser }}
         run: npm test
       - name: Build and verify AAIAW Core
         run: npm run core:check
       - name: Test hosted and standalone Core demo
-        env:
-          BROWSER: ${{ matrix.browser }}
         run: npm run core:browser
       - name: Benchmark synthetic Core workloads
         if: matrix.browser == 'chromium'
@@ -86,38 +101,6 @@ jobs:
           path: aaiaw-core/.build/audit/
           if-no-files-found: error
           retention-days: 7
-  webkit:
-    # Preserve the required check name and test coverage; use the matching
-    # official image instead of installing system packages on every run.
-    name: Browser regression (webkit)
-    needs: repository
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    container:
-      image: mcr.microsoft.com/playwright:v${{ needs.repository.outputs.playwright_version }}-noble-amd64
-    defaults:
-      run:
-        shell: bash
-    env:
-      BROWSER: webkit
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-      - name: Install pinned test dependencies
-        run: npm ci --ignore-scripts
-      - name: Verify preinstalled WebKit
-        run: |
-          node -e 'const { webkit } = require("playwright"); (async () => { const browser = await webkit.launch({ headless: true }); try { console.log("WebKit ready:", browser.version()); } finally { await browser.close(); } })().catch(error => { console.error(error); process.exitCode = 1; });'
-      - name: Run browser, mobile and selected accessibility tests
-        run: npm test
-      - name: Build and verify AAIAW Core
-        run: npm run core:check
-      - name: Test hosted and standalone Core demo
-        run: npm run core:browser
   package:
     name: Validate release packaging
     runs-on: ubuntu-24.04
@@ -157,7 +140,7 @@ jobs:
   publish:
     name: Publish new collection release
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [repository, browser, webkit, package]
+    needs: [repository, browser, package]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
