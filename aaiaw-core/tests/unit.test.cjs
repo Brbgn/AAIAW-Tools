@@ -241,3 +241,64 @@ test('CSV export quotes content, neutralizes formula text and preserves signed n
   assert.ok(r.value.includes("\"'=SUM(A1)\""));assert.ok(r.value.includes('"","invalid"'));assert.ok(r.value.includes('"a,b"'));assert.ok(r.value.includes('"a""b"'));
   assert.ok(r.value.includes('"score [status]"'));assert.ok(r.value.startsWith('\uFEFF'));
 });
+
+function analyticsFixture(){
+  return normalized('ID,Team,Positive,Surveys,Contacts,Hours\n001,A,9,10,20,4\n002,A,1,2,18,6\n003,B,6,10,10,2\n004,B,4,10,12,4',
+    ['id','team','positive','surveys','contacts','hours'].map(id=>field(id)),
+    l=>[mapped(l,1,'id'),mapped(l,2,'team'),...['positive','surveys','contacts','hours'].map((id,i)=>mapped(l,i+3,id,'number',numeric))]);
+}
+const analysisOptions={groupBy:['team'],independentRowsConfirmed:false,missingGroupPolicy:'error'};
+const ratioMetric={id:'csat',name:'CSAT',unit:'%',direction:'higher',target:80,weight:60,aggregation:'ratio',numeratorField:'positive',denominatorField:'surveys',ratioScale:100,grain:['id'],missingPolicy:'error',zeroDenominatorPolicy:'error',precision:2};
+test('Ratios aggregate paired counts, not averages of row percentages; groups and targets reconcile',()=>{
+  const d=analyticsFixture(),r=core.analyzeMetrics(d,[ratioMetric],analysisOptions);
+  assert.equal(r.status,'ok',JSON.stringify(r));const [a,b]=r.value.groups;
+  assert.equal(a.metrics[0].numerator,10);assert.equal(a.metrics[0].denominator,12);
+  assert.ok(Math.abs(a.metrics[0].value-83.33333333333334)<1e-10);
+  assert.equal(a.metrics[0].targetMet,true);assert.equal(b.metrics[0].value,50);assert.equal(b.metrics[0].targetMet,false);
+  assert.equal(a.metrics[0].includedRows,2);
+  assert.equal(core.analyzeMetrics({...d,rows:[...d.rows,d.rows[0]]},[ratioMetric],analysisOptions).diagnostics[0].code,'metric.grain');
+  assert.equal(core.analyzeMetrics(d,[{...ratioMetric,grain:[]}],analysisOptions).diagnostics[0].code,'metric.grain');
+});
+test('Ratio exclusions are paired, missing and zero policies explicit; negative denominator rejected',()=>{
+  const d=analyticsFixture();
+  const replace=(row,id,cell)=>({...row,cells:{...row.cells,[id]:cell}});
+  const z={raw:'0',value:0,status:'value'},missing={raw:null,value:null,status:'missing'};
+  const modified={...d,rows:[replace(d.rows[0],'surveys',z),replace(d.rows[1],'positive',missing),...d.rows.slice(2)]};
+  const r=core.analyzeMetrics(modified,[{...ratioMetric,missingPolicy:'exclude',zeroDenominatorPolicy:'unavailable'}],analysisOptions);
+  assert.equal(r.status,'ok');const a=r.value.groups[0].metrics[0];
+  assert.equal(a.value,null);assert.equal(a.includedRows,0);assert.equal(a.zeroRows,1);assert.equal(a.missingRows,1);assert.equal(a.numerator,0);assert.equal(a.denominator,0);
+  assert.equal(core.analyzeMetrics(modified,[ratioMetric],analysisOptions).diagnostics[0].code,'metric.zero_denominator');
+  const negative={...d,rows:[replace(d.rows[0],'surveys',{raw:'-1',value:-1,status:'value'}),...d.rows.slice(1)]};
+  assert.equal(core.analyzeMetrics(negative,[ratioMetric],analysisOptions).diagnostics[0].code,'metric.negative_denominator');
+});
+test('Allowlisted arithmetic, sum and direct metrics; malformed expression trees rejected',()=>{
+  const d=analyticsFixture();
+  const metric={id:'net',name:'Example arithmetic',unit:'count',direction:'neutral',aggregation:'sum',grain:['id'],missingPolicy:'error',zeroDenominatorPolicy:'error',precision:2,
+    expression:{kind:'operation',operator:'subtract',left:{kind:'field',columnId:'contacts'},right:{kind:'constant',value:1}}};
+  assert.equal(core.analyzeMetrics(d,[metric],analysisOptions).value.groups[0].metrics[0].value,36);
+  assert.equal(core.analyzeMetrics(d,[{...metric,expression:{kind:'operation',operator:'eval',left:{kind:'constant',value:1},right:{kind:'constant',value:1}}}],analysisOptions).status,'error');
+  assert.equal(core.analyzeMetrics(d,[{...metric,aggregation:'direct'}],analysisOptions).diagnostics[0].code,'metric.direct_grain');
+  const divide={...metric,expression:{kind:'operation',operator:'divide',left:{kind:'field',columnId:'contacts'},right:{kind:'constant',value:0}}};
+  assert.equal(core.analyzeMetrics(d,[divide],analysisOptions).diagnostics[0].code,'metric.zero_denominator');
+});
+test('Weighted scorecard caps achievement, respects lower direction and refuses silent reweighting',()=>{
+  const d=analyticsFixture();
+  const productivity={...ratioMetric,id:'cph',name:'CPH',unit:'contacts/hour',direction:'higher',target:5,weight:40,numeratorField:'contacts',denominatorField:'hours',ratioScale:1};
+  const a=core.analyzeMetrics(d,[ratioMetric,productivity],analysisOptions).value.groups[0];
+  const items=[{definition:ratioMetric,result:a.metrics[0]},{definition:productivity,result:a.metrics[1]}];
+  const score=core.weightedScorecard(items,100);
+  assert.equal(score.status,'ok');assert.ok(Math.abs(score.value.score-90.4)<1e-10);
+  assert.equal(core.weightedScorecard(items.slice(0,1),100).diagnostics[0].code,'scorecard.weights');
+  assert.equal(core.weightedScorecard([items[0],{...items[1],result:{...items[1].result,value:null,status:'unavailable'}}],100).value.score,null);
+  const lower={...productivity,direction:'lower',weight:100,target:5};
+  assert.equal(core.weightedScorecard([{definition:lower,result:{...a.metrics[1],value:0}}],120).value.score,120);
+});
+test('Percentiles and competition ranks handle ties, missing values, and descriptive outliers',()=>{
+  assert.equal(core.percentile([1,2,3,4],.25).value,1.75);
+  assert.equal(core.percentile([], .9).value,null);
+  assert.equal(core.percentile([1],2).status,'error');
+  const r=core.rankValues([{key:'a',value:100},{key:'b',value:100},{key:'c',value:10},{key:'d',value:null}],'higher').value;
+  assert.equal(JSON.stringify(r.map(x=>x.rank)),'[1,1,3,null]');
+  const o=core.rankValues([1,2,2,3,100].map((value,i)=>({key:String(i),value})),'lower').value;
+  assert.equal(o[4].outlier,true);assert.equal(o[0].rank,1);
+});

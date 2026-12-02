@@ -33,6 +33,7 @@ const AAIAWTransformPreview=(()=>{
     summary.prepend(text);
   }
   function render(){
+    AAIAWAnalyticsPreview.setDataset(current);
     panel.hidden=!current;exportButton.disabled=!current;
     if(!current){preview.replaceChildren();summary.replaceChildren();selected.replaceChildren();return;}
     options(column,current.columns,column.value);

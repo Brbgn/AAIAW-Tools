@@ -14,7 +14,7 @@
 <p>Data pipeline preview | Version <span id="version">Loading</span></p>
 <section aria-labelledby="preview-title">
 <h2 id="preview-title">Standalone build check</h2>
-<p>This engineering preview verifies the shared foundation and offline packaging. Import preview supports CSV, TSV, JSON and XLSX. Mapping preview supports confirmed header and field configurations. Transform and validate mapped datasets, then export CSV. KPI calculations are not available yet. Files are held in memory only. Use fictional data.</p>
+<p>This engineering preview verifies the shared foundation and offline packaging. Import preview supports CSV, TSV, JSON and XLSX. Mapping preview supports confirmed header and field configurations. Transform and validate mapped datasets, then export CSV. Configure metrics, targets and descriptive analytics. Files are held in memory only. Use fictional data.</p>
 <button id="run-check" type="button">Run foundation check</button>
 <p id="result" role="status" aria-live="polite"></p>
 </section>
@@ -80,6 +80,20 @@
 <button type="button" id="reset-transform">Reset transformations</button>
 <button type="button" id="export-csv" disabled>Export normalized CSV</button>
 <p>CSV includes source row and cell status. Spreadsheet software may infer types, including leading-zero identifiers. Review before sharing.</p>
+</section>
+<section id="analytics-panel" aria-labelledby="analytics-title" hidden>
+<h2 id="analytics-title">KPI and analytics preview</h2>
+<p>Choose metric definitions and grouping. Use ratio of sums for metrics with denominators. An unweighted mean is appropriate only for equally weighted observations. Do not mix overlapping totals and detail rows.</p>
+<label for="metric-group">Group by</label><select id="metric-group"></select>
+<label for="metric-grain">Unique row grain (optional)</label><select id="metric-grain"></select>
+<label><input id="metric-independent" type="checkbox"> I confirm each row is an independent, non-overlapping observation if no unique grain is selected.</label>
+<div id="metric-fields"></div>
+<button id="add-metric" type="button">Add metric</button>
+<label for="metric-cap">Weighted achievement cap (%)</label><input id="metric-cap" type="number" min="100" max="200" value="100">
+<p>To calculate a scorecard, set positive targets and weights totaling 100% for every metric. Missing values are not reweighted. Rankings use unrounded results; IQR flags are descriptive, not employee judgments.</p>
+<button id="calculate-metrics" type="button">Calculate metrics</button>
+<p id="analytics-status" role="status" aria-live="polite"></p>
+<div id="analytics-output" class="preview"></div>
 </section>
 </main>
 <script>{{SCRIPT}}</script>

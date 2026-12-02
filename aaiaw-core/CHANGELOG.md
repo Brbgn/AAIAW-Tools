@@ -1,5 +1,11 @@
 # AAIAW Core changelog
 
+## 0.2.0 (analytics candidate)
+
+- Add configurable metrics, explicit grain and grouping, paired ratio aggregation, safe arithmetic expression trees, targets and weighted scorecards.
+- Add competition ranks, linear percentiles and descriptive IQR flags, with unavailable-value handling.
+- Extend the engineering preview and regression tests; storage, richer formula UI and public release remain out of scope.
+
 ## 0.1.0 (data pipeline candidate)
 
 - Add bounded, immutable selection, filtering, stable sorting, explicit deduplication and controlled joins with lineage and match counts.

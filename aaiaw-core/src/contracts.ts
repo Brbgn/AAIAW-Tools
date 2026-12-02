@@ -83,6 +83,11 @@ namespace AAIAWCore {
     readonly excludedRows: readonly number[];
     readonly transformations: readonly WorkflowStep[];
   }
+  /** Allowlisted expression tree, not executable source code. */
+  export type NumericExpression =
+    | { readonly kind: "constant"; readonly value: number }
+    | { readonly kind: "field"; readonly columnId: string }
+    | { readonly kind: "operation"; readonly operator: "add" | "subtract" | "multiply" | "divide"; readonly left: NumericExpression; readonly right: NumericExpression };
   export interface MetricDefinition {
     readonly id: string;
     readonly name: string;
@@ -92,8 +97,10 @@ namespace AAIAWCore {
     readonly weight?: number;
     readonly aggregation: "sum" | "mean" | "ratio" | "direct";
     readonly valueField?: string;
+    readonly expression?: NumericExpression;
     readonly numeratorField?: string;
     readonly denominatorField?: string;
+    readonly ratioScale?: 1 | 100;
     readonly grain: readonly string[];
     readonly missingPolicy: "exclude" | "error";
     readonly zeroDenominatorPolicy: "unavailable" | "error";

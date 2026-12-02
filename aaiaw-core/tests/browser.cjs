@@ -190,3 +190,31 @@ test('End-to-end reference join retains pinned data across new imports',()=>with
   await page.locator('#transform-status').getByText(/Matched 1; unmatched left 1; unmatched right 1/).waitFor();
   await page.locator('#transform-preview').getByText('A',{exact:true}).waitFor();
 }));
+
+test('KPI preview computes ratio of sums, target comparison and grouped rankings offline',()=>withPage(async(page,context)=>{
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(path.join(root,'aaiaw-core/.build/index.html')).href);
+  await page.locator('#source-file').setInputFiles({name:'fictional.csv',mimeType:'text/csv',buffer:Buffer.from('Agent ID;Positive;Surveys\n001;9;10\n002;1;2')});
+  await page.locator('#mapping-panel').waitFor();
+  await page.locator('#header-row').fill('1');await page.locator('#header-row').dispatchEvent('change');
+  await page.getByRole('button',{name:'Confirm and normalize'}).click();
+  await page.locator('#analytics-panel').waitFor();
+  const metric=page.locator('#metric-fields fieldset').first();
+  await metric.getByLabel('Metric name').fill('CSAT');
+  await metric.getByLabel('Output unit').fill('%');
+  await metric.getByLabel('Aggregation').selectOption('ratio');
+  await metric.getByLabel('Value / numerator field').selectOption('positive_surveys');
+  await metric.getByLabel('Denominator field').selectOption('survey_count');
+  await metric.getByLabel('Ratio output scale').selectOption('100');
+  await metric.getByLabel('Performance direction').selectOption('higher');
+  await metric.getByLabel('Target (optional)').fill('80');
+  await page.getByRole('button',{name:'Calculate metrics'}).click();
+  await page.locator('#analytics-status').getByText(/Confirm non-overlapping observations/).waitFor();
+  await page.locator('#metric-grain').selectOption('employee_id');
+  await page.getByRole('button',{name:'Calculate metrics'}).click();
+  await page.locator('#analytics-output').getByText('83.33 %',{exact:true}).waitFor();
+  await page.locator('#metric-group').selectOption('employee_id');
+  await page.getByRole('button',{name:'Calculate metrics'}).click();
+  await page.locator('#analytics-output').getByText('90.00 %',{exact:true}).waitFor();
+  await page.locator('#analytics-output').getByText('50.00 %',{exact:true}).waitFor();
+}));

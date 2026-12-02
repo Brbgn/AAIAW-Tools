@@ -27,3 +27,6 @@ textarea { display: block; width: 100%; max-width: 100%; font: 14px/1.5 monospac
 #transform-panel button { margin: 8px 8px 4px 0; }
 #selected-columns label { display: inline-block; margin-right: 12px; overflow-wrap: anywhere; }
 #transform-status, #pinned-label { overflow-wrap: anywhere; }
+
+#analytics-panel button { margin: 8px 8px 4px 0; }
+#analytics-status { overflow-wrap: anywhere; }

@@ -12,6 +12,8 @@
     "src/transform.ts",
     "src/validation.ts",
     "src/export.ts",
+    "src/analytics.ts",
+    "demo/analytics.ts",
     "demo/transform.ts",
     "demo/mapping.ts",
     "demo/boot.ts"
