@@ -4,7 +4,9 @@ title: "[Feature]: "
 body:
   - type: markdown
     attributes:
-      value: Use fictional or sanitized examples only. Do not include internal workplace records.
+      value: >-
+        This is a public issue. Describe the workflow using fictional examples. Do not paste or attach real records, prompts, screenshots, exports, or backups from work.
+        For a suspected security vulnerability, [use the private reporting instructions](https://github.com/Brbgn/AAIAW-Tools/blob/main/.github/SECURITY.md#reporting-vulnerabilities) instead.
   - type: textarea
     id: problem
     attributes:
@@ -26,5 +28,5 @@ body:
     attributes:
       label: Privacy
       options:
-        - label: This submission contains no confidential or personal workplace data.
+        - label: This public request and any attachments contain only fictional example data and no confidential information.
           required: true

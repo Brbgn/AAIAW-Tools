@@ -7,6 +7,10 @@
 - Register the new tool, actual screenshot and standalone download; expand runtime SBOM, tutorials and public regression coverage.
 - Preserve Episodes 03, 04 and 05 unchanged. Core remains pre-1.0.
 
+## Repository maintenance (unreleased)
+
+- Add Performance Management Studio to the public bug form and put private security reporting and fictional-data guidance in the issue flow.
+
 ## Repository automation improvements (unreleased)
 
 - Enforce conservative HTML size and Excel benchmark limits using the existing quality workflow; publish the observed measurements.
