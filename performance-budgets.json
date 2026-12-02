@@ -19,7 +19,8 @@
     "index.html": 16384,
     "03-Excel-Difference-Detective/index.html": 262144,
     "04-SOP-Knowledge-Kit/index.html": 24576,
-    "05-Meeting-Intelligence-Tracker/index.html": 81920
+    "05-Meeting-Intelligence-Tracker/index.html": 81920,
+    "06-Performance-Management-Studio/index.html": 524288
   },
   "maxExcelMedianMs": {
     "1000": 50,

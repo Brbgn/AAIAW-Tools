@@ -1,0 +1,3 @@
+# Episode 06 development rules
+
+Follow the [root development instructions](../AGENTS.md) and [Core guide](../aaiaw-core/README.md). index.html is generated from pinned Core source; never hand-edit it. Rebuild and synchronize it with changes to the underlying Core. Preserve the published path and episode version policy, synthetic examples, local-only processing and explicit user confirmations. Validate the public artifact against the generated file, run the public episode suite and Core tests, and review the release screenshot before publishing. Do not add confidential examples or claim security certification.

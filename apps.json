@@ -1,5 +1,50 @@
 [
   {
+    "episode": 6,
+    "slug": "06-Performance-Management-Studio",
+    "name": "Performance Management Studio",
+    "category": "Performance analytics",
+    "version": "0.1.0",
+    "description": "Import and map different business reports, validate and combine data, calculate configurable KPIs, and reuse workflows with local dashboards and Excel exports.",
+    "guide": "06-Performance-Management-Studio/README.md",
+    "asset": "Performance-Management-Studio.html",
+    "kind": "Standalone HTML (early public preview)",
+    "screenshot": "studio-screenshot.png",
+    "tutorial": [
+      "Open the Studio and load the fictional contact center example.",
+      "Preview the workflow and inspect weighted CSAT, CPH, input counts and scorecard.",
+      "Try the sales or logistics example to compare different file layouts and metric definitions.",
+      "Review or export a recipe, download the metric workbook, and experiment with a fictional file using confirmed mappings."
+    ],
+    "demo": [
+      {
+        "action": "click",
+        "selector": "#load-studio-example"
+      },
+      {
+        "action": "click",
+        "selector": "#preview-workflow"
+      },
+      {
+        "action": "wait",
+        "selector": "#workflow-chart .chart-bar"
+      },
+      {
+        "action": "scroll",
+        "selector": "#workflow-chart"
+      }
+    ],
+    "baseline": null,
+    "package": "html",
+    "smoke": [
+      {
+        "action": "assertCount",
+        "selector": "#workflow-chart .chart-bar",
+        "count": 2
+      }
+    ]
+  },
+  {
     "episode": 5,
     "slug": "05-Meeting-Intelligence-Tracker",
     "name": "Meeting Intelligence & Action Tracker",

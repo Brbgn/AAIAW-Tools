@@ -97,6 +97,7 @@ The repository checks cover internal links, Office package integrity, actual sam
 - Check your organization's IT security and software policies before opening custom apps or using AI tools with work files.
 - Excel Difference Detective processes user-selected files inside the browser and does not intentionally upload workbook contents to a server. It is an educational tool, **not** a security certification or an enterprise reconciliation system.
 - The SOP Knowledge Kit illustrates document governance but does **not** automatically index an organization's Google Drive or SharePoint for AI. Real SOPs need authorized validation, publication, access controls, and version management.
+- Performance Management Studio is an early public educational preview. Local persistence and exported backups are not encrypted by AAIAW; confirm business definitions and review results independently before use.
 - Review important AI results independently before operational decisions.
 
 ## Project documentation
@@ -120,4 +121,4 @@ The repository checks cover internal links, Office package integrity, actual sam
 
 The original project code and documentation are available under the [MIT License](LICENSE). Reuse and redistribution are permitted subject to its terms.
 
-Excel Difference Detective includes [JSZip v3.10.1](https://github.com/Stuk/jszip) (MIT or GPLv3) and its [pako](https://github.com/nodeca/pako) dependency (MIT). Their existing copyright notices are preserved in the HTML application. See [Third-party notices](THIRD_PARTY_NOTICES.md).
+Excel Difference Detective and Performance Management Studio include [JSZip v3.10.1](https://github.com/Stuk/jszip) (MIT or GPLv3) and its [pako](https://github.com/nodeca/pako) dependency (MIT). Their existing copyright notices are preserved in the HTML application. See [Third-party notices](THIRD_PARTY_NOTICES.md).
