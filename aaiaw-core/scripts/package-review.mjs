@@ -1,0 +1,13 @@
+import {readFileSync,writeFileSync,copyFileSync,readdirSync} from "node:fs";
+import {createHash} from "node:crypto";
+import {join} from "node:path";
+import {fileURLToPath} from "node:url";
+const root=fileURLToPath(new URL("../../",import.meta.url));
+const build=join(root,"aaiaw-core",".build"),audit=join(build,"audit");
+for(const [source,name] of [["LICENSE","LICENSE"],["THIRD_PARTY_NOTICES.md","THIRD_PARTY_NOTICES.md"],["aaiaw-core/REVIEW_GUIDE.md","REVIEW_GUIDE.md"]])copyFileSync(join(root,source),join(audit,name));
+const expected=["benchmark.json","studio-chart.png","studio-trace.png","fictional-metrics.xlsx","LICENSE","THIRD_PARTY_NOTICES.md","REVIEW_GUIDE.md"];
+for(const name of ["index.html","performance-studio.html"])copyFileSync(join(build,name),join(audit,name)),expected.push(name);
+const actual=readdirSync(audit).filter(n=>n!=="SHA256SUMS.txt").sort();
+if(JSON.stringify(actual)!==JSON.stringify(expected.sort()))throw new Error("Missing or unexpected review files");
+writeFileSync(join(audit,"SHA256SUMS.txt"),actual.map(name=>createHash("sha256").update(readFileSync(join(audit,name))).digest("hex")+"  "+name).join("\n")+"\n");
+console.log("Prepared checksummed Core review artifact.");

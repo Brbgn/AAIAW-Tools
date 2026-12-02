@@ -1,8 +1,8 @@
 # AAIAW Core: architecture and delivery plan
 
-Status: proposed for maintainer approval, Batch 1 (documentation only).
+Status: historical Batch 1 architecture baseline. See the [Batch 10 release-readiness audit](AAIAW_CORE_RELEASE_AUDIT.md) for implementation status and outstanding gates.
 Audit baseline: main at 6eeadf4fcd18314624f22a315db3e8791da269b7.
-Core is not yet implemented. No release or enterprise suitability is promised.
+At the baseline, Core was not yet implemented. This document retains the original architecture decisions and planned gates.
 
 ## Purpose and boundaries
 

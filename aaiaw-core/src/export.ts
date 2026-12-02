@@ -14,7 +14,7 @@ namespace AAIAWCore {
     if(options.includeSourceRow)header.push("Source row");
     for(const column of dataset.columns){header.push(column.id);if(options.includeStatus)header.push(column.id+" [status]");}
     const lines:string[]=[header.map(csvField).join(",")];
-    let size=lines[0]!.length;
+    let size=lines[0]!.length+1;
     for(const row of dataset.rows){
       const values:CellScalar[]=[];
       if(options.includeSourceRow)values.push(row.sourceRow);
@@ -23,10 +23,15 @@ namespace AAIAWCore {
         values.push(cell.status==="value"?cell.value:null);
         if(options.includeStatus)values.push(cell.status);
       }
-      const line=values.map(csvField).join(",");
-      size+=line.length+2;
-      if(size>CSV_EXPORT_LIMIT)return failure("export.csv_limit","CSV output exceeds the supported 32 Mi-character limit.");
-      lines.push(line);
+      // Bound the row before joining it; repeated large cells can otherwise
+      // allocate an oversized string before the output limit is checked.
+      const fields:string[]=[];size+=2;
+      for(const value of values){
+        const encoded=csvField(value);size+=encoded.length+(fields.length?1:0);
+        if(size>CSV_EXPORT_LIMIT)return failure("export.csv_limit","CSV output exceeds the supported 32 Mi-character limit.");
+        fields.push(encoded);
+      }
+      lines.push(fields.join(","));
     }
     return success("\uFEFF"+lines.join("\r\n"),[{severity:"info",code:"export.csv_types",message:"CSV contains normalized values; non-value cells are blank. Spreadsheet programs may infer types, including leading-zero identifiers. Use status columns to distinguish missing, invalid and unavailable cells."}]);
   }
