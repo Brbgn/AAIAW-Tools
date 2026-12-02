@@ -69,6 +69,32 @@ def check_links():
                 check_link(path, link)
 
 
+def check_issue_reporting():
+    templates = ROOT / ".github/ISSUE_TEMPLATE"
+    bug = (templates / "bug_report.yml").read_text(encoding="utf-8")
+    fields = re.split(r"(?m)^  - type: ", bug)
+    dropdowns = [f for f in fields if f.startswith("dropdown\n") and re.search(r"(?m)^    id: tool$", f)]
+    assert len(dropdowns) == 1, "The bug form needs one affected-tool dropdown"
+    block = re.search(r"(?m)^      options:\n        # BEGIN REGISTERED TOOLS\n"
+                      r"((?:        - [^\n]+\n)+)        # END REGISTERED TOOLS$", dropdowns[0])
+    assert block, "Registered tool options must appear inside the affected-tool dropdown"
+    choices = Counter(line.removeprefix("        - ") for line in block[1].splitlines())
+    apps = json.loads((ROOT / "development/config/apps.json").read_text(encoding="utf-8"))
+    expected = Counter(f'{app["name"]} ({app["episode"]:02})' for app in apps)
+    assert choices == expected, f"Bug form tools differ from the registry; missing {expected - choices}, extra {choices - expected}"
+
+    repo = "https://github.com/Brbgn/AAIAW-Tools/"
+    route = repo + "blob/main/.github/SECURITY.md#reporting-vulnerabilities"
+    for filename in ("bug_report.yml", "feature_request.yml"):
+        text = (templates / filename).read_text(encoding="utf-8")
+        assert f"]({route})" in text, f"{filename} must link to the private reporting policy"
+    policy = (ROOT / ".github/SECURITY.md").read_text(encoding="utf-8")
+    assert re.search(r"(?m)^## Reporting vulnerabilities$", policy), "Security reporting policy heading is missing"
+    for url in (repo + "releases/latest", repo + "blob/main/docs/PRIVACY.md"):
+        assert f"]({url})" in policy, f"Expected an absolute link in .github/SECURITY.md: {url}"
+    print("Issue forms match the app registry and private reporting policy")
+
+
 def check_office_files():
     apps = json.loads((ROOT / "development/config/apps.json").read_text(encoding="utf-8"))
     files = sorted({p for a in apps for pattern in ("*.xlsx", "*.docx") for p in (ROOT / a["slug"]).rglob(pattern)})
@@ -165,6 +191,7 @@ def main():
     if ERRORS:
         raise AssertionError("\n".join(ERRORS))
     print(f"Internal link references checked: {LINKS}")
+    check_issue_reporting()
     check_office_files()
     check_excel_sample()
     check_meeting_samples()

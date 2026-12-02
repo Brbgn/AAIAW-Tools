@@ -32,3 +32,5 @@ Keep published resource paths stable unless the maintainer explicitly approves a
 Edit development/config/apps.json for episode metadata, packaging type, demo/smoke steps and baseline. Run python3 development/scripts/generate_catalog.py. The homepage, README catalog, downloads, tutorials, status and sitemap are generated or contain marked generated regions. Do not hand-edit those regions. Public release versions and episode versions are separate. Episode 06 index.html is a tracked generated artifact: build Core and copy .build/public-studio.html into the episode folder. The Core unit gate checks exact equality; do not hand-edit the artifact.
 
 A new episode may initially specify a null visual baseline. After reviewing its first release screenshots, set the exact published tag as baseline. Keep app-specific tests and benchmark logic as explicit code; generic workflows use registry metadata.
+
+When adding a public episode, add its bug form option as `Tool Name (NN)` in the marked registry list of [the bug form](../.github/ISSUE_TEMPLATE/bug_report.yml). Repository validation checks that every registered tool appears exactly once.
