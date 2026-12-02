@@ -11,7 +11,7 @@ Business exports rarely use identical headings, units or file layouts. This free
 1. Open the Studio, choose Contact center, Sales or Logistics, and select Load fictional example.
 2. Select Go to workflow preview, then Preview workflow. Inspect the validation trace, metric report, chart and weighted scorecards.
 3. For the contact center example, Team A has 10 positive surveys from 12 total (83.33% CSAT) and 38 contacts from 10 hours (3.80 CPH). With the illustrative 80% CSAT target, 5 CPH target, 60/40 weights and 100% achievement cap, Team A's score is 90.40%. Team B has 50% CSAT and 22 contacts / 6 hours (3.67 CPH). Targets are fictional, not business standards.
-4. Download the metric Excel report, workflow recipe or CSV. A preview does not apply or save the working data automatically. Apply reviewed workflow result only when desired.
+4. Download the metric Excel report (it contains KPI rows; the weighted scorecard remains in the preview), workflow recipe or CSV. A preview does not apply or save the working data automatically. Apply reviewed workflow result only when desired.
 5. Try a different sector example. The example mappings, metrics and targets are preconfigured for the fictional dataset. A real report requires human confirmation.
 
 ## Use your own fictional file
