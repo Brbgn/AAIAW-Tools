@@ -1,6 +1,6 @@
 export default [
   {
-    files: ["scripts/*.cjs"],
+    files: ["development/scripts/*.cjs"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "commonjs",

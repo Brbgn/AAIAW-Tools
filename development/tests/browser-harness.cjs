@@ -9,7 +9,7 @@ const playwright = require('playwright');
 const engine = process.env.BROWSER || 'chromium';
 assert.ok(['chromium','firefox','webkit'].includes(engine), 'Unsupported browser engine');
 
-const root = path.resolve(__dirname, '..');
+const root = path.resolve(__dirname, '../..');
 let browser, server, base;
 
 before(async () => {

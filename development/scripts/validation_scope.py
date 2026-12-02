@@ -112,8 +112,8 @@ def main():
         # Never pass unchecked repository/version strings into API paths.
         if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
             raise ValueError("Invalid repository context")
-        version = json.loads(Path("release/manifest.json").read_text())["version"]
-        apps = json.loads(Path("apps.json").read_text())
+        version = json.loads(Path("development/release/manifest.json").read_text())["version"]
+        apps = json.loads(Path("development/config/apps.json").read_text())
         expected = {"AAIAW-Complete-Collection.zip", "SHA256SUMS.txt",
                     "runtime-sbom.cdx.json", "social-preview.png"}
         expected.update(app[key] for app in apps for key in ("asset", "screenshot"))

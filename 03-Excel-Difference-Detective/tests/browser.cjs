@@ -1,8 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
-const {root,withPage,getBase}=require('../../tests/browser-harness.cjs');
-const registry=require('../../apps.json');
+const {root,withPage,getBase}=require('../../development/tests/browser-harness.cjs');
+const registry=require('../../development/config/apps.json');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const os=require('node:os');

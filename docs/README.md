@@ -49,6 +49,6 @@ Find the right guide for using, understanding or contributing to Actual AI at Wo
 | [Core development guide](../aaiaw-core/README.md) | Core APIs, build and test workflow |
 | [Design system](DESIGN_SYSTEM.md) | Shared visual conventions |
 | [Automation](AUTOMATION.md) | CI, release and validation behavior |
-| [Application starter](../templates/application-starter/README.md) | Template for future episodes |
+| [Application starter](../development/templates/application-starter/README.md) | Template for future episodes |
 
 Use fictional data when experimenting or reporting issues. Review the [privacy policy](PRIVACY.md) before considering any workplace use.

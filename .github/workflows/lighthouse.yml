@@ -14,8 +14,8 @@ on:
       - '**/*.ico'
       - '**/*.woff*'
       - 'assets/**'
-      - 'apps.json'
-      - 'release/manifest.json'
+      - 'development/config/apps.json'
+      - 'development/release/manifest.json'
       - '.github/workflows/lighthouse.yml'
   schedule:
     - cron: '20 6 * * 1'
@@ -49,7 +49,7 @@ jobs:
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           curl --retry 5 --retry-connrefused --retry-delay 1 --silent --show-error --fail http://127.0.0.1:8765/ >/dev/null
-          pages=$(node -e 'for(const a of require("./apps.json"))console.log(a.slug+"/index.html")')
+          pages=$(node -e 'for(const a of require("./development/config/apps.json"))console.log(a.slug+"/index.html")')
           for page in index.html $pages; do
             name=$(echo "$page" | tr / - | sed 's/\.html$//')
             npx --yes lighthouse@12.8.2 "http://127.0.0.1:8765/$page" --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="lighthouse-reports/lighthouse-$name.json" --quiet

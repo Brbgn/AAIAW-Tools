@@ -7,7 +7,7 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "release-assets"
 
 
@@ -18,7 +18,7 @@ def add_tree(archive, directory):
 
 
 def main():
-    manifest = json.loads((ROOT / "release/manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "development/release/manifest.json").read_text(encoding="utf-8"))
     assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"]), "Invalid release version"
     assert (ROOT / manifest["notes"]).is_file()
     OUT.mkdir(exist_ok=True)
@@ -33,7 +33,7 @@ def main():
         ]
     }
     (OUT / "runtime-sbom.cdx.json").write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
-    apps = json.loads((ROOT / "apps.json").read_text(encoding="utf-8"))
+    apps = json.loads((ROOT / "development/config/apps.json").read_text(encoding="utf-8"))
     for app in apps:
         slug = app["slug"]
         asset = app["asset"]
@@ -61,7 +61,20 @@ def main():
             assert z.testzip() is None, path
             assert "index.html" in z.namelist()
             if path.name == "AAIAW-Complete-Collection.zip":
-                assert {"apps.json", "docs/REPOSITORY_MAP.md", "tests/browser.test.cjs"}.issubset(z.namelist())
+                required_paths = {
+                    "development/config/apps.json",
+                    "development/config/performance-budgets.json",
+                    "development/release/manifest.json",
+                    "development/release/NOTES.md",
+                    "development/release/package.py",
+                    "development/scripts/generate_catalog.py",
+                    "development/tests/browser.test.cjs",
+                    "development/templates/application-starter/README.md",
+                    "docs/REPOSITORY_MAP.md",
+                }
+                assert required_paths.issubset(z.namelist()), "Missing development resource in collection"
+                for name in sorted(required_paths):
+                    assert z.read(name) == (ROOT / name).read_bytes(), f"Collection resource differs: {name}"
                 for name in ("LICENSE", "docs/policies/THIRD_PARTY_NOTICES.md",
                              "docs/policies/ACCESSIBILITY.md", "docs/project/CHANGELOG.md",
                              "docs/README.md"):

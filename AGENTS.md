@@ -25,7 +25,7 @@ Actual AI at Work is a public collection of practical educational tools for non-
 4. Merge substantial changes only after review and successful validation. Never claim tests were run if they were not.
 5. Follow the [design system](docs/DESIGN_SYSTEM.md), [development guide](docs/DEVELOPMENT_GUIDE.md), and [privacy policy](docs/PRIVACY.md). Keep the collection release manifest separate from episode version numbers.
 
-6. For a new episode use the [starter kit](templates/application-starter/README.md) and update [apps.json](apps.json), regenerate public pages with python3 scripts/generate_catalog.py, then validate registry-driven release packaging and run the [quality checks](docs/QUALITY_REPORTS.md). Avoid manual edits inside generated catalog regions.
+6. For a new episode use the [starter kit](development/templates/application-starter/README.md) and update [application registry](development/config/apps.json), regenerate public pages with python3 development/scripts/generate_catalog.py, then validate registry-driven release packaging and run the [quality checks](docs/QUALITY_REPORTS.md). Avoid manual edits inside generated catalog regions.
 
 7. Follow the [repository layout](docs/REPOSITORY_MAP.md). Use registry demo and packaging fields for new episodes.
 

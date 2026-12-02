@@ -39,7 +39,7 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
       - name: Verify policy before use
-        run: python3 -m unittest discover -s tests -p test_automation.py
+        run: python3 -m unittest discover -s development/tests -p test_automation.py
       - name: Evaluate eligible dependency pull requests
         env:
           GH_TOKEN: ${{ github.token }}
@@ -47,7 +47,7 @@ jobs:
           VERIFY_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_only }}
         run: |
           if [ "$VERIFY_ONLY" = "true" ]; then
-            python3 scripts/dependency_merge.py --verify-only
+            python3 development/scripts/dependency_merge.py --verify-only
           else
-            python3 scripts/dependency_merge.py
+            python3 development/scripts/dependency_merge.py
           fi

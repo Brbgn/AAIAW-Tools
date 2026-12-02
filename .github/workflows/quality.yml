@@ -26,22 +26,22 @@ jobs:
         run: npm audit --audit-level=high
       - run: npm run lint
       - run: npm run format:check
-      - run: python3 scripts/generate_catalog.py --check
-      - run: bash scripts/install-browser.sh chromium
+      - run: python3 development/scripts/generate_catalog.py --check
+      - run: bash development/scripts/install-browser.sh chromium
       - name: Starter regression
-        run: node --test templates/application-starter/app.test.cjs
+        run: node --test development/templates/application-starter/app.test.cjs
       - name: Retrieve fixed published visual baseline
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          node -e 'for(const a of require("./apps.json"))if(a.baseline)console.log(a.baseline+" "+a.screenshot)' | while read -r tag screenshot; do
+          node -e 'for(const a of require("./development/config/apps.json"))if(a.baseline)console.log(a.baseline+" "+a.screenshot)' | while read -r tag screenshot; do
             mkdir -p "visual-baseline/$tag"
             gh release download "$tag" --pattern "$screenshot" --dir "visual-baseline/$tag"
           done
       - name: Visual comparison, coverage and Excel benchmarks
-        run: node scripts/quality.cjs
+        run: node development/scripts/quality.cjs
       - name: Enforce measured performance budgets
-        run: python3 scripts/performance_budgets.py --benchmarks
+        run: python3 development/scripts/performance_budgets.py --benchmarks
       - name: Generate development dependency SBOM
         run: |
           mkdir -p quality-reports
