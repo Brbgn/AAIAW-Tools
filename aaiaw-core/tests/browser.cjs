@@ -297,3 +297,47 @@ test('XLSX report archive round trip retains typed strings and no executable for
   });
   assert.deepEqual(r,{status:'ok',values:['001','=1+1','-12',true],formula:false,external:false});
 }));
+
+test('Studio offline examples, reviewed recipe reuse, trace, KPI outputs and explicit apply',()=>withPage(async(page,context)=>{
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(path.join(root,'aaiaw-core/.build/performance-studio.html')).href);
+  await page.getByRole('heading',{name:'Performance Management Studio',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Load fictional example'}).click();
+  await page.locator('#workflow-status').getByText(/contact center loaded/).waitFor();
+  await page.getByRole('button',{name:'Preview workflow'}).click();
+  await page.locator('#workflow-status').getByText(/Preview complete: 4 output rows/).waitFor();
+  await page.locator('#workflow-chart .chart-bar').first().waitFor();
+  assert.match(await page.locator('#workflow-trace').textContent(),/validate/);
+  assert.match(await page.locator('#workflow-report').textContent(),/83\.333/);
+  assert.match(await page.locator('#workflow-scores').textContent(),/90\.4/);
+  const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download recipe'}).click();
+  const download=await pending;const buffer=await require('node:fs/promises').readFile(await download.path());
+  await page.locator('#workflow-file').setInputFiles({name:'recipe.json',mimeType:'application/json',buffer});
+  await page.locator('#workflow-status').getByText(/Recipe loaded for review/).waitFor();
+  assert.equal(await page.locator('#apply-workflow').isDisabled(),true);
+  await page.getByRole('button',{name:'Preview workflow'}).click();
+  await page.locator('#workflow-status').getByText(/Preview complete/).waitFor();
+  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Apply reviewed workflow result'}).click();
+  await page.locator('#workflow-status').getByText(/Workflow output applied/).waitFor();
+  for(const example of ['sales','logistics']){
+    await page.locator('#studio-example').selectOption(example);
+    page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Load fictional example'}).click();
+    await page.getByRole('button',{name:'Preview workflow'}).click();
+    await page.locator('#workflow-status').getByText(/Preview complete: 4 output rows/).waitFor();
+  }
+}));
+test('Workflow builder previews a filter without changing working data until confirmation',()=>withPage(async page=>{
+  await page.goto(getBase()+'/aaiaw-core/.build/performance-studio.html');
+  await page.getByRole('button',{name:'Load fictional example'}).click();
+  await page.getByRole('button',{name:'New empty recipe'}).click();
+  await page.locator('#workflow-operation').selectOption('filter');
+  await page.locator('#workflow-columns').fill('team');await page.locator('#workflow-rule').fill('eq');await page.locator('#workflow-argument').fill('"A"');
+  await page.getByRole('button',{name:'Add workflow step'}).click();
+  await page.getByRole('button',{name:'Preview workflow'}).click();
+  await page.locator('#workflow-status').getByText(/Preview complete: 2 output rows/).waitFor();
+  assert.match(await page.locator('#transform-status').textContent(),/4 rows/);
+  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Apply reviewed workflow result'}).click();
+  assert.match(await page.locator('#transform-status').textContent(),/2 rows/);
+  await page.getByRole('button',{name:'Reset transformations'}).click();
+  assert.match(await page.locator('#transform-status').textContent(),/4 rows/);
+}));

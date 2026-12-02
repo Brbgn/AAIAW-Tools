@@ -13,6 +13,8 @@
 <h1>AAIAW Core</h1>
 <p>Data pipeline preview | Version <span id="version">Loading</span></p>
 <button type="button" id="theme-toggle" aria-pressed="false">Light theme</button>
+<p class="studio-note">Engineering candidate · Use fictional data only · No automatic persistence</p>
+<nav class="studio-nav" aria-label="Studio sections"><a href="#import-title">Import</a><a href="#mapping-title">Map</a><a href="#transform-title">Transform</a><a href="#analytics-title">KPIs</a><a href="#workflow-title">Workflows</a><a href="#dashboard-title">Dashboard</a><a href="#storage-title">Projects</a></nav>
 <section aria-labelledby="preview-title">
 <h2 id="preview-title">Standalone build check</h2>
 <p>This engineering preview verifies the shared foundation and offline packaging. Import preview supports CSV, TSV, JSON and XLSX. Mapping preview supports confirmed header and field configurations. Transform and validate mapped datasets, then export CSV or Excel. Configure metrics, targets and descriptive analytics. Files stay in memory unless you explicitly save a project or download a backup. Use fictional data.</p>
@@ -105,6 +107,35 @@
 <div id="dashboard-chart" class="preview"></div>
 <div class="dashboard-controls"><button type="button" id="dashboard-xlsx" disabled>Export metric report Excel</button><button type="button" id="print-dashboard">Print dashboard / save PDF</button></div>
 <p id="dashboard-status" role="status" aria-live="polite"></p>
+</section>
+<section id="workflow-panel" aria-labelledby="workflow-title">
+<h2 id="workflow-title">Reusable workflows</h2>
+<p>Run a saved recipe on confirmed, normalized data. Preview results without changing the working dataset. Recipes contain configuration, including possible sensitive field names or filter constants, not imported rows.</p>
+<div class="studio-example">
+<label for="studio-example">Fictional Studio example</label><select id="studio-example"><option value="contact">Contact center</option><option value="sales">Sales</option><option value="logistics">Logistics</option></select>
+<button type="button" id="load-studio-example">Load fictional example</button>
+</div>
+<p id="workflow-context"></p>
+<h3>Build a recipe</h3>
+<button type="button" id="new-workflow">New empty recipe</button><button type="button" id="attach-kpis">Attach calculated KPI configuration</button>
+<label for="workflow-operation">Operation</label><select id="workflow-operation"><option value="filter">Filter</option><option value="sort">Sort</option><option value="select">Select fields</option><option value="deduplicate">Deduplicate</option><option value="validate">Required field gate</option></select>
+<label for="workflow-columns">Field IDs (comma-separated for select, deduplicate and validation)</label><input id="workflow-columns" maxlength="512">
+<label for="workflow-rule">Rule (filter: eq/ne/contains/gt/gte/lt/lte/missing/invalid/unavailable; sort: asc/desc; deduplicate: first/last)</label><input id="workflow-rule" maxlength="32">
+<label for="workflow-argument">Filter value (JSON scalar, e.g. 85 or "Team A")</label><input id="workflow-argument" maxlength="512">
+<button type="button" id="add-workflow-step">Add workflow step</button>
+<label for="workflow-json">Review / edit workflow JSON (schema 1)</label><textarea id="workflow-json" rows="12" maxlength="131072"></textarea>
+<p>Advanced recipes may use a pinned reference dataset for a join and a unique-key validation gate. Review the operation order, fields, metric semantics and row grain. No scripts or external connections are supported.</p>
+<button type="button" id="save-workflow">Download recipe</button>
+<label for="workflow-file">Load saved recipe</label><input id="workflow-file" type="file" accept=".json">
+<button type="button" id="preview-workflow" disabled>Preview workflow</button><button type="button" id="cancel-workflow" disabled>Cancel workflow</button>
+<p id="workflow-status" role="status" aria-live="polite"></p>
+<div id="workflow-trace" class="preview"></div>
+<div id="workflow-report" class="preview"></div>
+<div id="workflow-chart" class="preview"></div>
+<div id="workflow-scores" class="preview"></div>
+<button type="button" id="apply-workflow" disabled>Apply reviewed workflow result</button>
+<button type="button" id="workflow-export" disabled>Export workflow CSV</button>
+<button type="button" id="workflow-metric-export" disabled>Export workflow metrics Excel</button>
 </section>
 <section id="storage-panel" aria-labelledby="storage-title">
 <h2 id="storage-title">Projects and privacy</h2>

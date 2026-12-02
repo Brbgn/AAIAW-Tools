@@ -67,3 +67,14 @@ button:focus-visible { outline:3px solid var(--core-warning); }
   .core-kpi-grid { grid-template-columns:repeat(4,1fr); }
   tr,.core-kpi { break-inside:avoid; }
 }
+
+.studio-note { color:var(--core-muted);font-size:.875rem; }
+.studio-nav { display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px; }
+.studio-nav a { color:var(--core-blue);border:1px solid var(--core-border);border-radius:8px;padding:6px 10px;text-decoration:none; }
+.studio-nav a:focus-visible { outline:3px solid var(--core-warning); }
+.studio-example { background:var(--core-bg);border:1px solid var(--core-border);border-radius:12px;padding:12px; }
+#workflow-panel button { margin:8px 8px 4px 0; }
+#workflow-context,#workflow-status { overflow-wrap:anywhere; }
+#workflow-panel input:not([type=file]) { width:100%; }
+#workflow-panel .preview { margin-top:12px; }
+@media print { .studio-nav { display:none !important; } }
