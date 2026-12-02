@@ -1,10 +1,12 @@
 name: Bug report
-description: Report a problem with an AAIAW tool using fictional or sanitized data.
+description: Report a problem with an AAIAW tool using a fictional example.
 title: "[Bug]: "
 body:
   - type: markdown
     attributes:
-      value: Do not include real workplace data, customer or employee information, credentials, or confidential files.
+      value: >-
+        This is a public issue. Use a fictional example only. Do not paste or attach real workplace records, credentials, screenshots with real data, exported reports, recipes, or project backups from work.
+        For a suspected security vulnerability, [use the private reporting instructions](https://github.com/Brbgn/AAIAW-Tools/blob/main/.github/SECURITY.md#reporting-vulnerabilities) instead.
   - type: dropdown
     id: tool
     attributes:
@@ -13,6 +15,7 @@ body:
         - Excel Difference Detective (03)
         - SOP Knowledge Kit (04)
         - Meeting Intelligence & Action Tracker (05)
+        - Performance Management Studio (06)
         - Repository or website
     validations:
       required: true
@@ -25,7 +28,7 @@ body:
     id: steps
     attributes:
       label: Steps to reproduce
-      description: Use fictional or sanitized examples only.
+      description: Use a minimal fictional example and say whether you used the hosted tool or a downloaded copy.
     validations:
       required: true
   - type: textarea
@@ -45,5 +48,5 @@ body:
     attributes:
       label: Data handling
       options:
-        - label: I have removed confidential information and real workplace data.
+        - label: This public report and any attachments contain only fictional example data and no confidential information.
           required: true
