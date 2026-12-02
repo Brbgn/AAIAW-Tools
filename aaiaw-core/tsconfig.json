@@ -25,6 +25,8 @@
     "src/transform.ts",
     "src/validation.ts",
     "src/export.ts",
-    "src/analytics.ts"
+    "src/analytics.ts",
+    "src/storage.ts",
+    "src/browser-storage.ts"
   ]
 }

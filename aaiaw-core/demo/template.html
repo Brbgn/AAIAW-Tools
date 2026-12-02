@@ -14,7 +14,7 @@
 <p>Data pipeline preview | Version <span id="version">Loading</span></p>
 <section aria-labelledby="preview-title">
 <h2 id="preview-title">Standalone build check</h2>
-<p>This engineering preview verifies the shared foundation and offline packaging. Import preview supports CSV, TSV, JSON and XLSX. Mapping preview supports confirmed header and field configurations. Transform and validate mapped datasets, then export CSV. Configure metrics, targets and descriptive analytics. Files are held in memory only. Use fictional data.</p>
+<p>This engineering preview verifies the shared foundation and offline packaging. Import preview supports CSV, TSV, JSON and XLSX. Mapping preview supports confirmed header and field configurations. Transform and validate mapped datasets, then export CSV. Configure metrics, targets and descriptive analytics. Files stay in memory unless you explicitly save a project or download a backup. Use fictional data.</p>
 <button id="run-check" type="button">Run foundation check</button>
 <p id="result" role="status" aria-live="polite"></p>
 </section>
@@ -94,6 +94,27 @@
 <button id="calculate-metrics" type="button">Calculate metrics</button>
 <p id="analytics-status" role="status" aria-live="polite"></p>
 <div id="analytics-output" class="preview"></div>
+</section>
+<section id="storage-panel" aria-labelledby="storage-title">
+<h2 id="storage-title">Projects and privacy</h2>
+<p>Saving is optional. Persistent projects remain in this browser profile and may be accessible to others with access to it. AAIAW does not encrypt them. Browser policies or cleanup may remove storage. Use fictional or approved data only.</p>
+<p id="storage-mode">Storage disabled. Working data is in memory only.</p>
+<button type="button" id="enable-persistent">Enable persistent storage</button>
+<button type="button" id="enable-memory">Use session-only storage</button>
+<button type="button" id="close-storage">Close storage</button>
+<label for="project-id">Project ID (letters, numbers, underscores, hyphens)</label><input id="project-id" maxlength="64" value="project-1">
+<label for="project-name">Project name</label><input id="project-name" maxlength="128" value="My project">
+<button type="button" id="save-project" disabled>Save working project</button>
+<label for="saved-projects">Saved projects</label><select id="saved-projects"></select>
+<button type="button" id="load-project" disabled>Load selected project</button>
+<button type="button" id="delete-project" disabled>Delete selected project</button>
+<h3>Backup and restore</h3>
+<p>Backups contain source values, normalized data and configuration. Loading a backup replaces the working session only; nothing is saved automatically. Only compatible project schema 1 backups are accepted.</p>
+<button type="button" id="download-backup">Download working backup</button>
+<label for="backup-file">Review backup file</label><input id="backup-file" type="file" accept=".json">
+<p id="backup-preview"></p>
+<button type="button" id="restore-backup" disabled>Restore reviewed backup</button>
+<p id="storage-status" role="status" aria-live="polite"></p>
 </section>
 </main>
 <script>{{SCRIPT}}</script>

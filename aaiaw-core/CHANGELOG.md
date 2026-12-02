@@ -1,5 +1,11 @@
 # AAIAW Core changelog
 
+## 0.2.1 (storage candidate)
+
+- Add opt-in IndexedDB and session-only project storage, validated snapshots and atomic revision checks.
+- Add explicit save/load/delete, backup review and restore, with bounded collection and clear privacy warnings.
+- Add unit and browser tests for backup validation, conflicts and offline use. No automatic history or public release.
+
 ## 0.2.0 (analytics candidate)
 
 - Add configurable metrics, explicit grain and grouping, paired ratio aggregation, safe arithmetic expression trees, targets and weighted scorecards.

@@ -12,6 +12,7 @@ const AAIAWAnalyticsPreview=(()=>{
     aggregation:HTMLSelectElement;field:HTMLSelectElement;denominator:HTMLSelectElement;scale:HTMLSelectElement;
     direction:HTMLSelectElement;target:HTMLInputElement;weight:HTMLInputElement;missing:HTMLSelectElement;zero:HTMLSelectElement}
   let controls:Controls[]=[];
+  let configuration:AAIAWCore.SavedAnalysis|undefined;
   function options(select:HTMLSelectElement,entries:readonly (readonly [string,string])[]){
     select.replaceChildren();for(const [v,label] of entries){const option=document.createElement("option");option.value=v;option.textContent=label;select.append(option);}
   }
@@ -19,7 +20,7 @@ const AAIAWAnalyticsPreview=(()=>{
     const label=document.createElement("label");label.append(document.createTextNode(labelText+" "));
     const item=document.createElement(tag);label.append(item);parent.append(label);return item;
   }
-  function invalidate(){out.replaceChildren();status.textContent=dataset?"Configure and calculate metrics. Confirm the row grain and metric meaning first.":"";}
+  function invalidate(){configuration=undefined;out.replaceChildren();status.textContent=dataset?"Configure and calculate metrics. Confirm the row grain and metric meaning first.":"";}
   function addMetric(){
     if(!dataset||controls.length>=AAIAWCore.ANALYTICS_LIMITS.metrics)return;
     const id="metric_"+(++serial),box=document.createElement("fieldset");box.className="mapping-field";
@@ -91,11 +92,28 @@ const AAIAWAnalyticsPreview=(()=>{
         rank?.outlier===null||rank?.outlier===undefined?"N/A":rank.outlier?"Flagged":"No",...(weights?[score===null||score===undefined?"Unavailable":score.toFixed(2)]:[])];
       for(const text of cells)row.insertCell().textContent=text;
     }
+    configuration={definitions,options:{groupBy:group.value?[group.value]:[],independentRowsConfirmed:confirmed.checked,missingGroupPolicy:"error"},cap:cap.valueAsNumber};
     out.append(table);
     const notes=result.diagnostics.map(d=>d.message);
     status.textContent=analysis.groups.length+" groups · "+analysis.inputRows+" input rows. "+notes.join(" ");
   }
   add.addEventListener("click",addMetric);el("calculate-metrics","button").addEventListener("click",calculate);
   for(const item of [group,grain,confirmed,cap])item.addEventListener("change",invalidate);
-  return {setDataset};
+  function restoreConfiguration(saved?:AAIAWCore.SavedAnalysis){
+    if(!dataset||!saved)return;
+    if(saved.options.groupBy.length>1||saved.definitions.some(d=>d.expression||d.grain.length>1||JSON.stringify(d.grain)!==JSON.stringify(saved.definitions[0]?.grain))){
+      status.textContent="Saved advanced KPI definitions require the Core API; the preview cannot edit them.";return;
+    }
+    controls=[];serial=0;fields.replaceChildren();
+    group.value=saved.options.groupBy[0]??"";grain.value=saved.definitions[0]?.grain[0]??"";confirmed.checked=saved.options.independentRowsConfirmed;cap.value=String(saved.cap);
+    for(const d of saved.definitions){
+      addMetric();const c=controls[controls.length-1];if(!c)continue;
+      c.name.value=d.name;c.unit.value=d.unit;c.aggregation.value=d.aggregation;
+      c.field.value=d.valueField??d.numeratorField??"";c.denominator.value=d.denominatorField??"";c.scale.value=String(d.ratioScale??1);
+      c.direction.value=d.direction;c.target.value=d.target===undefined?"":String(d.target);c.weight.value=d.weight===undefined?"":String(d.weight);
+      c.missing.value=d.missingPolicy;c.zero.value=d.zeroDenominatorPolicy;c.aggregation.dispatchEvent(new Event("change"));
+    }
+    configuration=saved;status.textContent="Saved KPI configuration loaded. Review row grain, units and metric definitions before calculating.";
+  }
+  return {setDataset,getConfiguration:()=>configuration,restoreConfiguration};
 })();

@@ -302,3 +302,43 @@ test('Percentiles and competition ranks handle ties, missing values, and descrip
   const o=core.rankValues([1,2,2,3,100].map((value,i)=>({key:String(i),value})),'lower').value;
   assert.equal(o[4].outlier,true);assert.equal(o[0].rank,1);
 });
+
+function storageFixture(id='p1',name='Fictional project'){
+  return {id,name,dataset:analyticsFixture(),analysis:{definitions:[ratioMetric],options:analysisOptions,cap:100}};
+}
+test('Project snapshots validate raw values, nested metadata, configuration and size',()=>{
+  const p=storageFixture();
+  const valid=core.validateProjectSnapshot(p);assert.equal(valid.status,'ok',JSON.stringify(valid));
+  assert.equal(valid.value.dataset.rows[0].cells.id.raw,'001');
+  assert.equal(valid.value.analysis.definitions[0].id,'csat');
+  assert.equal(core.validateProjectSnapshot({...p,id:'../unsafe'}).status,'error');
+  assert.equal(core.validateProjectSnapshot({...p,dataset:{...p.dataset,unknown:'extra'}}).status,'error');
+  const malformed={...p,dataset:{...p.dataset,rows:[{...p.dataset.rows[0],cells:{...p.dataset.rows[0].cells,id:{raw:'001',value:'001',status:'value',formula:{cached:'yes'}}}}]}};
+  assert.equal(core.validateProjectSnapshot(malformed).status,'error');
+  assert.equal(core.validateProjectSnapshot({...p,analysis:{...p.analysis,definitions:[{...ratioMetric,numeratorField:'absent'}]}}).status,'error');
+});
+test('Memory project storage saves explicitly, validates revisions and prevents stale overwrite after delete/recreate',async()=>{
+  const store=core.createProjectStore('test',core.memoryProjectStorage());
+  assert.equal((await store.list()).value.length,0);
+  const a=await store.save(storageFixture(),null);assert.equal(a.status,'ok');
+  assert.equal((await store.save(storageFixture(),null)).diagnostics[0].code,'storage.conflict');
+  const b=await store.save(storageFixture('p1','Updated'),a.value.revision);assert.equal(b.value.revision,2);
+  assert.equal((await store.remove('p1',a.value.revision)).status,'error');
+  assert.equal((await store.remove('p1',b.value.revision)).status,'ok');
+  const c=await store.save(storageFixture(),null);assert.equal(c.value.revision,3);
+  assert.equal((await store.save(storageFixture(),a.value.revision)).status,'error');
+  const loaded=await store.load('p1');assert.equal(loaded.value.payload.name,'Fictional project');
+  store.close();assert.equal((await store.list()).status,'error');
+});
+test('Backup round trip validates namespace/schema and never mutates a store until explicit save',async()=>{
+  const store=core.createProjectStore('test',core.memoryProjectStorage());
+  const saved=(await store.save(storageFixture(),null)).value;
+  const encoded=core.encodeProjectBackup(saved);assert.equal(encoded.status,'ok');
+  const restored=core.decodeProjectBackup(encoded.value,'test');assert.equal(restored.status,'ok');
+  assert.equal(restored.value.payload.dataset.rows[0].cells.id.value,'001');
+  assert.equal(core.decodeProjectBackup(encoded.value,'other').status,'error');
+  assert.equal(core.decodeProjectBackup(JSON.stringify({...saved,schemaVersion:2}),'test').diagnostics[0].code,'storage.schema');
+  assert.equal(core.decodeProjectBackup('not json','test').status,'error');
+  assert.equal(core.decodeProjectBackup('x'.repeat(2*1024*1024+1025),'test').status,'error');
+  assert.equal((await store.list()).value.length,1);
+});
