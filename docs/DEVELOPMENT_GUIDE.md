@@ -24,7 +24,7 @@ For the Core-powered Studio, use npm run core:build, copy aaiaw-core/.build/publ
 
 ## Release checklist
 
-- Update affected episode versions and guides, the central changelog and test fixtures.
+- Update affected episode versions and guides, the [central changelog](project/CHANGELOG.md) and test fixtures.
 - Preserve existing paths, data and licensing. Never bundle real workplace data.
 - Pass all required validation jobs on the reviewed pull request.
 - Update the release manifest only for a deliberate collection release; its version must be new.

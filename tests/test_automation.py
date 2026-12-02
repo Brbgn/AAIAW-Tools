@@ -99,6 +99,16 @@ class ValidationScopeTests(unittest.TestCase):
         self.assertFalse(docs_only(self.raw(".github/SECURITY.md")))
         self.assertFalse(docs_only(self.raw(".github/OTHER.md")))
 
+    def test_project_and_policy_documents_remain_full_scope(self):
+        for name in ("docs/policies/ACCESSIBILITY.md",
+                     "docs/policies/THIRD_PARTY_NOTICES.md",
+                     "docs/project/CHANGELOG.md", "docs/README.md"):
+            with self.subTest(path=name):
+                self.assertFalse(docs_only(self.raw(name)))
+                self.assertEqual(choose_scope("pull_request", self.raw(name),
+                                              True, True, True), "full")
+                self.assertFalse(docs_only(self.raw(name, status="A")))
+
     def test_full_is_default(self):
         raw = self.raw()
         for event in ("pull_request", "push"):

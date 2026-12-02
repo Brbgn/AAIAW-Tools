@@ -84,7 +84,7 @@ Each episode has a numbered folder with its demonstration, sample data, and docu
 
 ## Maintenance and validation
 
-- [Release notes](CHANGELOG.md) track changes and per-tool versions.
+- [Release notes](docs/project/CHANGELOG.md) track changes and per-tool versions.
 - [Development instructions](AGENTS.md) describe privacy, testing and publication standards.
 - [Report a bug](https://github.com/Brbgn/AAIAW-Tools/issues/new/choose) using fictional or sanitized data only.
 
@@ -111,6 +111,8 @@ The repository checks cover internal links, Office package integrity, actual sam
 
 ## Project documentation
 
+Start with the [documentation index](docs/README.md) to find user guides, policies, project history and developer resources.
+
 | Resource | Purpose |
 | --- | --- |
 | [Architecture](docs/ARCHITECTURE.md) | How the static tools work |
@@ -122,7 +124,7 @@ The repository checks cover internal links, Office package integrity, actual sam
 | [Quality reports](docs/QUALITY_REPORTS.md) | Visual regression, performance, coverage and live checks |
 | [Support](.github/SUPPORT.md) | Help and bug reporting |
 | [Security](.github/SECURITY.md) | Private vulnerability reporting |
-| [Accessibility](ACCESSIBILITY.md) | Accessibility goals and feedback |
+| [Accessibility](docs/policies/ACCESSIBILITY.md) | Accessibility goals and feedback |
 | [Code of conduct](.github/CODE_OF_CONDUCT.md) | Community participation |
 | [Citation metadata](CITATION.cff) | Crediting the project |
 
@@ -130,4 +132,4 @@ The repository checks cover internal links, Office package integrity, actual sam
 
 The original project code and documentation are available under the [MIT License](LICENSE). Reuse and redistribution are permitted subject to its terms.
 
-Excel Difference Detective and Performance Management Studio include [JSZip v3.10.1](https://github.com/Stuk/jszip) (MIT or GPLv3) and its [pako](https://github.com/nodeca/pako) dependency (MIT). Their existing copyright notices are preserved in the HTML application. See [Third-party notices](THIRD_PARTY_NOTICES.md).
+Excel Difference Detective and Performance Management Studio include [JSZip v3.10.1](https://github.com/Stuk/jszip) (MIT or GPLv3) and its [pako](https://github.com/nodeca/pako) dependency (MIT). Their existing copyright notices are preserved in the HTML application. See [Third-party notices](docs/policies/THIRD_PARTY_NOTICES.md).

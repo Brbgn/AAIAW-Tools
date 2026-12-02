@@ -9,7 +9,9 @@ Start with the root [README](../README.md) for users or [AGENTS](../AGENTS.md) f
 | [05 Meeting Tracker](../05-Meeting-Intelligence-Tracker/) | Episode 05 app and fictional examples |
 | [06 Performance Studio](../06-Performance-Management-Studio/) | Generated Core-powered app, guide and public browser tests |
 | [AAIAW Core](../aaiaw-core/) | Shared TypeScript engines, build scripts and tests |
-| [docs](./) | Architecture, privacy, development, design, roadmap and quality |
+| [Documentation index](README.md) | Architecture, privacy, development, design, roadmap and quality |
+| [Policies](policies/) | Accessibility and third-party notices |
+| [Project history](project/CHANGELOG.md) | Collection changelog |
 | [scripts](../scripts/) | Catalog generation, demo and quality/smoke automation |
 | [release](../release/) | Download packaging, screenshot capture, collection manifest |
 | [tests](../tests/) | Browser and repository validation |
