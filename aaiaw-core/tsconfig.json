@@ -27,6 +27,9 @@
     "src/export.ts",
     "src/analytics.ts",
     "src/storage.ts",
-    "src/browser-storage.ts"
+    "src/browser-storage.ts",
+    "src/reports.ts",
+    "src/export-xlsx.ts",
+    "src/ui.ts"
   ]
 }

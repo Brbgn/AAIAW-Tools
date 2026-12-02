@@ -1,5 +1,11 @@
 # AAIAW Core changelog
 
+## 0.3.0 (visualization and export candidate)
+
+- Add shared report models, accessible chart/table rendering, dashboard cards and session theme selection.
+- Add bounded typed XLSX export using the existing JSZip bundle, and browser dashboard printing.
+- Add report, XML safety and offline workbook round-trip regression tests. No public release yet.
+
 ## 0.2.1 (storage candidate)
 
 - Add opt-in IndexedDB and session-only project storage, validated snapshots and atomic revision checks.

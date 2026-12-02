@@ -342,3 +342,24 @@ test('Backup round trip validates namespace/schema and never mutates a store unt
   assert.equal(core.decodeProjectBackup('x'.repeat(2*1024*1024+1025),'test').status,'error');
   assert.equal((await store.list()).value.length,1);
 });
+
+test('Report models preserve full group results and bounded chart subsets without recomputation',()=>{
+  const result=core.analyzeMetrics(analyticsFixture(),[ratioMetric],analysisOptions);
+  assert.equal(result.status,'ok');const report=core.analysisReport(result.value,[ratioMetric]);
+  assert.equal(report.status,'ok');assert.equal(report.value.rows.length,2);
+  assert.equal(report.value.rows[0][14],10);assert.equal(report.value.rows[0][15],12);
+  const chart=core.metricChart(result.value,ratioMetric,1);
+  assert.equal(chart.value.points.length,1);assert.equal(chart.value.totalGroups,2);assert.equal(chart.value.target,80);
+  assert.equal(core.metricChart(result.value,ratioMetric,51).status,'error');
+});
+test('OOXML writer encodes text, IDs, numeric/boolean values and blanks without formulas',()=>{
+  const table={name:'Example',headers:['ID','Text','Number','Flag','Missing'],rows:[['001','=SUM(A1)&<tag>',-12,true,null]]};
+  const result=core.worksheetXml(table);assert.equal(result.status,'ok',JSON.stringify(result));
+  assert.match(result.value,/<c r="A2" t="inlineStr"><is><t xml:space="preserve">001<\/t>/);
+  assert.match(result.value,/=SUM\(A1\)&amp;&lt;tag&gt;/);assert.doesNotMatch(result.value,/<f[ >]/);
+  assert.match(result.value,/<c r="C2" t="n"><v>-12<\/v>/);
+  assert.match(result.value,/<c r="D2" t="b"><v>1<\/v>/);assert.doesNotMatch(result.value,/r="E2"/);
+  assert.equal(core.worksheetXml({...table,rows:[['bad\u0000','x',1,true,null]]}).status,'error');
+  assert.equal(core.worksheetXml({...table,rows:[['x'.repeat(32768),'x',1,true,null]]}).status,'error');
+  assert.equal(core.worksheetXml({...table,rows:[['x']]}).status,'error');
+});

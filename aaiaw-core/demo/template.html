@@ -12,9 +12,10 @@
 <p class="eyebrow">Actual AI at Work</p>
 <h1>AAIAW Core</h1>
 <p>Data pipeline preview | Version <span id="version">Loading</span></p>
+<button type="button" id="theme-toggle" aria-pressed="false">Light theme</button>
 <section aria-labelledby="preview-title">
 <h2 id="preview-title">Standalone build check</h2>
-<p>This engineering preview verifies the shared foundation and offline packaging. Import preview supports CSV, TSV, JSON and XLSX. Mapping preview supports confirmed header and field configurations. Transform and validate mapped datasets, then export CSV. Configure metrics, targets and descriptive analytics. Files stay in memory unless you explicitly save a project or download a backup. Use fictional data.</p>
+<p>This engineering preview verifies the shared foundation and offline packaging. Import preview supports CSV, TSV, JSON and XLSX. Mapping preview supports confirmed header and field configurations. Transform and validate mapped datasets, then export CSV or Excel. Configure metrics, targets and descriptive analytics. Files stay in memory unless you explicitly save a project or download a backup. Use fictional data.</p>
 <button id="run-check" type="button">Run foundation check</button>
 <p id="result" role="status" aria-live="polite"></p>
 </section>
@@ -79,6 +80,7 @@
 <div id="transform-preview" class="preview"></div>
 <button type="button" id="reset-transform">Reset transformations</button>
 <button type="button" id="export-csv" disabled>Export normalized CSV</button>
+<button type="button" id="export-xlsx" disabled>Export normalized Excel</button>
 <p>CSV includes source row and cell status. Spreadsheet software may infer types, including leading-zero identifiers. Review before sharing.</p>
 </section>
 <section id="analytics-panel" aria-labelledby="analytics-title" hidden>
@@ -94,6 +96,15 @@
 <button id="calculate-metrics" type="button">Calculate metrics</button>
 <p id="analytics-status" role="status" aria-live="polite"></p>
 <div id="analytics-output" class="preview"></div>
+</section>
+<section id="dashboard-panel" aria-labelledby="dashboard-title" hidden>
+<h2 id="dashboard-title">Performance dashboard</h2>
+<p>Calculated metrics from the current working dataset. Charts show a bounded subset; the workbook contains the complete metric report within export limits.</p>
+<div id="dashboard-summary" class="core-kpi-grid"></div>
+<div class="dashboard-controls"><label for="dashboard-metric">Chart metric</label><select id="dashboard-metric"></select></div>
+<div id="dashboard-chart" class="preview"></div>
+<div class="dashboard-controls"><button type="button" id="dashboard-xlsx" disabled>Export metric report Excel</button><button type="button" id="print-dashboard">Print dashboard / save PDF</button></div>
+<p id="dashboard-status" role="status" aria-live="polite"></p>
 </section>
 <section id="storage-panel" aria-labelledby="storage-title">
 <h2 id="storage-title">Projects and privacy</h2>

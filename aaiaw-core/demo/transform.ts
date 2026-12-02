@@ -8,7 +8,7 @@ const AAIAWTransformPreview=(()=>{
     value=el("filter-value","input"),sort=el("sort-direction","select"),status=el("transform-status","p"),
     summary=el("quality-report","div"),preview=el("transform-preview","div"),selected=el("selected-columns","div"),
     required=el("required-key","input"),rightKey=el("right-key","select"),pinnedLabel=el("pinned-label","p"),
-    joinMode=el("join-mode","select"),cardinality=el("join-cardinality","select"),exportButton=el("export-csv","button");
+    joinMode=el("join-mode","select"),cardinality=el("join-cardinality","select"),exportButton=el("export-csv","button"),excelButton=el("export-xlsx","button");
   let initial:AAIAWCore.Dataset|undefined,current:AAIAWCore.Dataset|undefined,pinned:AAIAWCore.Dataset|undefined,serial=0;
   function showError(result:AAIAWCore.Result<unknown>){status.textContent=result.diagnostics.map(d=>d.message).join(" ");}
   function options(select:HTMLSelectElement,columns:readonly AAIAWCore.Column[],previous:string){
@@ -34,7 +34,7 @@ const AAIAWTransformPreview=(()=>{
   }
   function render(){
     AAIAWAnalyticsPreview.setDataset(current);
-    panel.hidden=!current;exportButton.disabled=!current;
+    panel.hidden=!current;exportButton.disabled=!current;excelButton.disabled=!current;
     if(!current){preview.replaceChildren();summary.replaceChildren();selected.replaceChildren();return;}
     options(column,current.columns,column.value);
     selected.replaceChildren();
@@ -101,6 +101,17 @@ const AAIAWTransformPreview=(()=>{
     const url=URL.createObjectURL(new Blob([result.value],{type:"text/csv;charset=utf-8"}));
     const a=document.createElement("a");a.href=url;a.download="aaiaw-normalized-data.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     status.textContent="CSV export prepared. "+result.diagnostics.map(d=>d.message).join(" ");
+  });
+  excelButton.addEventListener("click",async()=>{
+    if(!current)return;const snapshot=current;
+    const report=AAIAWCore.datasetReport(snapshot,{includeSourceRow:true,includeStatus:true});
+    if(report.status!=="ok"){showError(report);return;}
+    excelButton.disabled=true;const result=await AAIAWCore.exportReportXlsx(report.value);
+    if(current!==snapshot)return;
+    excelButton.disabled=false;
+    if(result.status!=="ok"){showError(result);return;}
+    AAIAWCore.downloadLocalFile(result.value,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","aaiaw-normalized-data.xlsx");
+    status.textContent="Excel export prepared. "+result.diagnostics.map(d=>d.message).join(" ");
   });
   return {setDataset,getDataset:()=>current};
 })();

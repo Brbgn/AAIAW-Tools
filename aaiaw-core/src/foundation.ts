@@ -1,6 +1,6 @@
 /** Pure runtime helpers shared by later Core modules. */
 namespace AAIAWCore {
-  export const VERSION = "0.2.1";
+  export const VERSION = "0.3.0";
 
   export function success<T>(value: T, diagnostics: readonly Notice[] = []): Result<T> {
     return { status: "ok", value, diagnostics: [...diagnostics] };
