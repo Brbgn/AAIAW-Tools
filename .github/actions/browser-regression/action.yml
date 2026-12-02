@@ -1,0 +1,64 @@
+name: Run required browser regression
+description: Verify the selected preinstalled engine and exercise the full application and Core suites.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '22'
+    - name: Install pinned test dependencies
+      shell: bash
+      run: npm ci --ignore-scripts
+    - name: Configure Firefox container home
+      if: env.BROWSER == 'firefox'
+      # Firefox refuses to run as root when HOME belongs to another user.
+      # Apply its documented workaround only to subsequent Firefox steps.
+      shell: bash
+      run: |
+        test "$(id -u)" -eq 0
+        test -d /root && test -w /root
+        printf 'HOME=/root\n' >> "$GITHUB_ENV"
+    - name: Verify preinstalled browser
+      shell: bash
+      run: |
+        node -e 'const { chromium, firefox, webkit } = require("playwright"); const engines = { chromium, firefox, webkit }; (async () => { const name = process.env.BROWSER; if (!Object.hasOwn(engines, name)) throw new Error("Unsupported browser"); const browser = await engines[name].launch({ headless: true }); try { console.log(name + " ready:", browser.version()); } finally { await browser.close(); } })().catch(error => { console.error(error); process.exitCode = 1; });'
+    - name: Run browser, mobile and selected accessibility tests
+      shell: bash
+      run: npm test
+    - name: Retrieve verified Core build from this run
+      uses: actions/download-artifact@v8
+      with:
+        name: aaiaw-core-verified-build
+        path: aaiaw-core/.build
+    - name: Verify Core build integrity
+      working-directory: aaiaw-core/.build
+      shell: bash
+      run: |
+        test "$(find . -maxdepth 1 -type f | wc -l)" -eq 6
+        for file in core.js demo.js index.html performance-studio.html public-studio.html; do
+          test -s "$file"
+          test "$(grep -Ec "^[0-9a-f]{64}  ${file//./\\.}$" SHA256SUMS.txt)" -eq 1
+        done
+        test "$(wc -l < SHA256SUMS.txt)" -eq 5
+        sha256sum --strict --check SHA256SUMS.txt
+    - name: Test hosted and standalone Core demo
+      shell: bash
+      run: npm run core:browser
+    - name: Benchmark synthetic Core workloads
+      if: env.BROWSER == 'chromium'
+      shell: bash
+      run: npm --prefix aaiaw-core run benchmark
+    - name: Prepare and verify Studio review artifact
+      if: env.BROWSER == 'chromium'
+      shell: bash
+      run: |
+        node aaiaw-core/scripts/package-review.mjs
+        (cd aaiaw-core/.build/audit && sha256sum --check SHA256SUMS.txt)
+    - name: Upload Core foundation preview
+      if: env.BROWSER == 'chromium' && github.event_name != 'push'
+      uses: actions/upload-artifact@v7
+      with:
+        name: aaiaw-core-foundation-preview
+        path: aaiaw-core/.build/audit/
+        if-no-files-found: error
+        retention-days: 7
