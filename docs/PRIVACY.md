@@ -10,4 +10,4 @@ AAIAW is designed as a set of educational examples. All bundled business scenari
 
 The apps do not intentionally upload work files, use analytics or require API keys. GitHub Pages serves the public files and may process ordinary hosting request metadata under its own policies. External links lead to third-party services. Never put confidential information in a public repository or issue.
 
-These are design descriptions, not an assurance of enterprise compliance, encryption, or security certification. Always verify results and obtain authorization for real operational use. See [SECURITY.md](../SECURITY.md) for private vulnerability reporting.
+These are design descriptions, not an assurance of enterprise compliance, encryption, or security certification. Always verify results and obtain authorization for real operational use. See [SECURITY.md](../.github/SECURITY.md) for private vulnerability reporting.

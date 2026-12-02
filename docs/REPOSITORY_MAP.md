@@ -15,7 +15,7 @@ Start with the root [README](../README.md) for users or [AGENTS](../AGENTS.md) f
 | [tests](../tests/) | Browser and repository validation |
 | [templates](../templates/application-starter/) | New episode starter |
 | [assets](../assets/) | Shared branding and screenshot documentation |
-| [.github](../.github/) | CI, governance and security workflows |
+| [.github](../.github/) | CI and security workflows; [contributing](../.github/CONTRIBUTING.md), [code of conduct](../.github/CODE_OF_CONDUCT.md), [security policy](../.github/SECURITY.md) and [support](../.github/SUPPORT.md) |
 
 ## Episode structure
 

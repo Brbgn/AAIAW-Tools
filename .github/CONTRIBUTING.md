@@ -2,12 +2,12 @@
 
 AAIAW welcomes reproducible bug reports, documentation corrections and practical ideas for everyday business work. Start with an issue for substantial changes; the maintainer decides scope and priorities.
 
-1. Fork or branch from main; read [AGENTS.md](AGENTS.md) and the affected episode guide.
+1. Fork or branch from main; read [AGENTS.md](../AGENTS.md) and the affected episode guide.
 2. Use fictional or sanitized data. Never include confidential workplace records or credentials.
 3. Preserve published URLs, standalone operation, license notices and existing user data. Explain any new dependency or network access before adding it.
-4. Follow the [design system](docs/DESIGN_SYSTEM.md) and [development guide](docs/DEVELOPMENT_GUIDE.md). Add regression coverage for fixes.
+4. Follow the [design system](../docs/DESIGN_SYSTEM.md) and [development guide](../docs/DEVELOPMENT_GUIDE.md). Add regression coverage for fixes.
 5. Run the tests and open a pull request with a concise explanation, verification results and any limitations. Update the changelog when user-facing behavior changes.
 
-Contributions are subject to the repository's [MIT license](LICENSE). By submitting a contribution, confirm that you have the right to license it under those terms. AI-assisted contributions are welcome when reviewed and tested by the contributor. Do not claim tests were run if they were not.
+Contributions are subject to the repository's [MIT license](../LICENSE). By submitting a contribution, confirm that you have the right to license it under those terms. AI-assisted contributions are welcome when reviewed and tested by the contributor. Do not claim tests were run if they were not.
 
 See the [code of conduct](CODE_OF_CONDUCT.md) and [security reporting policy](SECURITY.md).

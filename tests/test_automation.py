@@ -84,6 +84,21 @@ class ValidationScopeTests(unittest.TestCase):
             with self.subTest(raw=raw):
                 self.assertFalse(docs_only(raw))
 
+    def test_relocated_community_paths(self):
+        for name in ("CONTRIBUTING.md", "SUPPORT.md", "CODE_OF_CONDUCT.md"):
+            canonical = ".github/" + name
+            with self.subTest(path=canonical):
+                self.assertTrue(docs_only(self.raw(canonical)))
+                self.assertFalse(docs_only(self.raw(name)))
+                for status in ("A", "D", "R100"):
+                    self.assertFalse(docs_only(self.raw(canonical, status=status)))
+                self.assertFalse(docs_only(self.raw(canonical, mode="100755")))
+                self.assertEqual(choose_scope("pull_request",
+                    self.raw(name, status="D") + self.raw(canonical, status="A"),
+                    True, True, True), "full")
+        self.assertFalse(docs_only(self.raw(".github/SECURITY.md")))
+        self.assertFalse(docs_only(self.raw(".github/OTHER.md")))
+
     def test_full_is_default(self):
         raw = self.raw()
         for event in ("pull_request", "push"):
