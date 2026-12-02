@@ -1,8 +1,8 @@
 # AAIAW Core
 
-Status: 0.0.3 mapping engineering preview (Batch 4), not a public release or a working data Studio. Read the [architecture and delivery plan](../docs/AAIAW_CORE_ARCHITECTURE.md) and root [development instructions](../AGENTS.md).
+Status: 0.1.0 candidate engineering preview (Batch 5), not a public release or a working data Studio. Read the [architecture and delivery plan](../docs/AAIAW_CORE_ARCHITECTURE.md) and root [development instructions](../AGENTS.md).
 
-Core is an internal, reusable TypeScript library for local-first AAIAW browser tools. The foundation defines typed dataset, diagnostic, mapping, metric, workflow and storage contracts; provides result helpers; and generates a standalone engineering demo. Contracts are design boundaries, not runtime schema validation. Raw-table import and confirmed data mapping are implemented; general transformations, KPI calculations, analytics and persistence are not yet implemented.
+Core is an internal, reusable TypeScript library for local-first AAIAW browser tools. The foundation defines typed dataset, diagnostic, mapping, metric, workflow and storage contracts; provides result helpers; and generates a standalone engineering demo. Contracts are design boundaries, not runtime schema validation. Raw import, confirmed mapping, bounded transformations, validation and CSV export are implemented. KPI calculations, analytics, persistent storage and reusable workflow execution are not yet implemented.
 
 ## Maintainer commands
 
@@ -24,7 +24,7 @@ The same standalone builder can package trusted app source in later episodes. Se
 
 ## Versioning and limits
 
-Core version 0.0.3 is independent of collection and episode versions; 0.x contracts may change with explicit documentation. Version constants and package metadata must agree. Pin the embedded version in each consuming app. Do not silently migrate legacy tools. Tests cover pure helpers, deterministic HTML assembly, CSP hashes, raw import and offline preview behavior, not enterprise security certification or corporate approval.
+Core version 0.1.0 is independent of collection and episode versions; 0.x contracts may change with explicit documentation. Version constants and package metadata must agree. Pin the embedded version in each consuming app. Do not silently migrate legacy tools. Tests cover pure helpers, deterministic HTML assembly, CSP hashes, raw import and offline preview behavior, not enterprise security certification or corporate approval.
 
 ## Import behavior and limits
 
@@ -44,4 +44,12 @@ Supported conversions: text (preserve leading-zero text IDs), unchanged raw valu
 
 Save the confirmed profile as JSON, or copy its text and paste it into the preview with another export. Profiles contain configuration and headings, not record rows; headers may nevertheless be sensitive. The imported profile is validated, copied and checked for exact format, sheet, delimiter, date system, header row and ordered header signature. Changed headers, additions, removals and reordering require review. The preview loads valid matching profiles for explicit reconfirmation; it never automatically applies them. Same-name semantic changes and headerless positional drift cannot be detected from headings alone, so review each recurring export. Profiles do not yet support saved row exclusions or arbitrary transformation steps. No browser persistence is added.
 
-Batch 5 will add general transformation, validation, safe CSV export and the v0.1 demonstration workflow.
+## Transformation and validation
+
+The normalized dataset is the common interface. selectColumns, filterRows, sortRows, deduplicateRows and joinDatasets return new working datasets without mutating the input. All operations check structural and size limits. Use explicit typed filter values, exact case-sensitive equality and text containment; numeric values are compared as numbers, dates as normalized ISO text. Non-value cells do not participate in ordinary predicates and sort last in either direction. Stable sorting preserves tie order. Deduplication uses exact typed composite keys (up to ten columns), with an explicit first/last policy; missing, blank, invalid and unavailable keys remain in the output and are reported.
+
+Join modes are left and inner; support one-to-one and many-to-one only. Key types and units must match, duplicate right keys reject the operation, and one-to-one also rejects duplicate left keys. No blank-key matching, implicit coercion or many-to-many fan-out. Output contains all left fields plus right non-key fields prefixed right_, with collision checks. Counts reconcile matched/unmatched rows on both sides. Joined rows retain source origins; CSV currently exports the left source row, not full lineage. Confirm matching business meaning and review unmatched rows before use. The preview can pin a reference dataset in memory while importing another file; clear it or reload to remove it. No storage is used. Filtering, sorting, selecting and joins are limited to 25,000 rows, 201 columns and 500,000 output cells. Advanced group, pivot/unpivot, full outer joins and reusable transformation profiles are deferred.
+
+validateDataset returns per-column status totals, required-field issues, duplicate group/row/excess counts and unusable keys. It does not repair or delete records. Use the quality report before and after each operation. exportDatasetCsv creates quoted UTF-8 BOM CSV with optional source-row and status columns. Invalid/missing/unavailable values export as blank; status columns distinguish them. Formula-like strings are prefixed with an apostrophe to reduce spreadsheet injection risk; signed numeric values remain numbers. CSV does not preserve spreadsheet types or Excel formatting, and spreadsheet applications may coerce IDs. Raw values and complete lineage are not exported by this CSV adapter. Output is bounded to 32 Mi characters (not bytes). No XLSX export yet.
+
+The candidate preview demonstrates import -> map -> validate -> transform -> export. Unit tests cover three distinct fictional input layouts with the same normalized metrics, and browser tests exercise the offline pipeline and reference join. It is not a registered public episode or collection release. Batches 6-10 remain necessary for configurable KPIs, persistence, expanded UI/exports, workflows and final release audit. The 0.1.0 candidate is ready for review only after applicable CI passes.

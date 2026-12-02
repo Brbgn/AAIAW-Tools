@@ -11,10 +11,10 @@
 <main>
 <p class="eyebrow">Actual AI at Work</p>
 <h1>AAIAW Core</h1>
-<p>Foundation preview | Version <span id="version">Loading</span></p>
+<p>Data pipeline preview | Version <span id="version">Loading</span></p>
 <section aria-labelledby="preview-title">
 <h2 id="preview-title">Standalone build check</h2>
-<p>This engineering preview verifies the shared foundation and offline packaging. Import preview supports CSV, TSV, JSON and XLSX. Mapping preview supports confirmed header and field configurations. Analysis is not available yet. Files are held in memory only. Use fictional data.</p>
+<p>This engineering preview verifies the shared foundation and offline packaging. Import preview supports CSV, TSV, JSON and XLSX. Mapping preview supports confirmed header and field configurations. Transform and validate mapped datasets, then export CSV. KPI calculations are not available yet. Files are held in memory only. Use fictional data.</p>
 <button id="run-check" type="button">Run foundation check</button>
 <p id="result" role="status" aria-live="polite"></p>
 </section>
@@ -49,6 +49,37 @@
 <textarea id="profile-json" rows="8" maxlength="524288"></textarea>
 <button id="review-profile" type="button">Review saved profile</button>
 <button id="download-profile" type="button" disabled>Download profile</button>
+</section>
+<section id="transform-panel" aria-labelledby="transform-title" hidden>
+<h2 id="transform-title">Transform and validate</h2>
+<p>Operations affect a working copy. Reset restores the confirmed mapping. Choose a field to inspect key quality or apply an operation.</p>
+<label for="transform-column">Working field / left join key</label><select id="transform-column"></select>
+<label><input type="checkbox" id="required-key"> Treat selected field as required</label>
+<div id="quality-report" class="preview"></div>
+<h3>Filter and sort</h3>
+<label for="filter-op">Filter operator</label>
+<select id="filter-op"><option value="eq">Equals</option><option value="ne">Not equal</option><option value="contains">Contains (case-sensitive)</option><option value="gt">Greater than</option><option value="gte">At least</option><option value="lt">Less than</option><option value="lte">At most</option><option value="missing">Missing</option><option value="invalid">Invalid</option><option value="unavailable">Unavailable</option></select>
+<label for="filter-value">Filter value (normalized format)</label><input id="filter-value" maxlength="512">
+<button type="button" id="apply-filter">Apply filter</button>
+<label for="sort-direction">Sort direction</label><select id="sort-direction"><option value="asc">Ascending</option><option value="desc">Descending</option></select>
+<button type="button" id="apply-sort">Sort rows</button>
+<button type="button" id="dedup-first">Remove duplicate keys (keep first)</button>
+<h3>Choose output fields</h3><div id="selected-columns"></div>
+<button type="button" id="apply-select">Keep selected fields</button>
+<h3>Join a reference dataset</h3>
+<p>Pin the current mapped dataset as the right side, then import and confirm another file as the left side. Right keys must be unique. Blank keys never match.</p>
+<p id="pinned-label">No reference dataset pinned.</p>
+<button type="button" id="pin-right">Pin as reference</button><button type="button" id="clear-right">Clear reference</button>
+<label for="right-key">Right join key</label><select id="right-key"></select>
+<label for="join-mode">Join type</label><select id="join-mode"><option value="left">Left join (keep all left rows)</option><option value="inner">Inner join (matched rows only)</option></select>
+<label for="join-cardinality">Cardinality</label><select id="join-cardinality"><option value="many-to-one">Many-to-one</option><option value="one-to-one">One-to-one</option></select>
+<button type="button" id="apply-join">Join datasets</button>
+<h3>Working result</h3>
+<p id="transform-status" role="status" aria-live="polite"></p>
+<div id="transform-preview" class="preview"></div>
+<button type="button" id="reset-transform">Reset transformations</button>
+<button type="button" id="export-csv" disabled>Export normalized CSV</button>
+<p>CSV includes source row and cell status. Spreadsheet software may infer types, including leading-zero identifiers. Review before sharing.</p>
 </section>
 </main>
 <script>{{SCRIPT}}</script>

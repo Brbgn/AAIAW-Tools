@@ -9,6 +9,10 @@
     "src/import.ts",
     "src/xlsx.ts",
     "src/mapping.ts",
+    "src/transform.ts",
+    "src/validation.ts",
+    "src/export.ts",
+    "demo/transform.ts",
     "demo/mapping.ts",
     "demo/boot.ts"
   ]
