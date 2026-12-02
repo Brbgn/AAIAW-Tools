@@ -9,6 +9,8 @@
 
 ## Repository maintenance (unreleased)
 
+- Keep keyboard focus in hosted Meeting Tracker navigation when changing sections.
+
 - Make wide workflow reports and charts keyboard-scrollable in the hosted Studio preview.
 
 - Name each tool in the accessible labels of catalog links and point visitors to the correct workflow for benchmark reports.

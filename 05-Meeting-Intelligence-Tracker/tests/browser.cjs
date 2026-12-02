@@ -71,3 +71,20 @@ test('Meeting: cancel workspace switch and keep an unsaved draft', async () => w
   assert.equal(await page.locator('#workspace').inputValue(),first);
   assert.equal(await page.locator('#notes').inputValue(),'');
 }));
+
+test('Meeting: keyboard keeps its place when changing sections', async () => withPage(async page => {
+  await page.goto(getBase()+'/'+meeting+'/');
+  await page.locator('#demo').click();
+  const nav=page.locator('#nav');
+  const current=nav.getByRole('button',{name:'New meeting',exact:true});
+  await nav.getByRole('button',{name:'Dashboard',exact:true}).focus();
+  await page.keyboard.press('Tab');
+  assert.equal(await current.evaluate(el=>document.activeElement===el),true);
+  await page.keyboard.press('Enter');
+  assert.equal(await current.getAttribute('aria-pressed'),'true');
+  assert.equal(await current.evaluate(el=>document.activeElement===el),true);
+  assert.equal(await page.locator('#notes').isVisible(),true);
+  await page.keyboard.press('Tab');
+  const next=nav.getByRole('button',{name:'Review',exact:true});
+  assert.equal(await next.evaluate(el=>document.activeElement===el),true);
+}));
