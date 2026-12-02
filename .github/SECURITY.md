@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes target the latest published versions of AAIAW tools. Older downloaded HTML files are not updated automatically. Check the [release notes](../CHANGELOG.md) for newer copies.
+Security fixes target the latest published versions of AAIAW tools. Older downloaded HTML files are not updated automatically. Check the [release notes](../docs/project/CHANGELOG.md) for newer copies.
 
 ## Reporting vulnerabilities
 

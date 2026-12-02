@@ -4,7 +4,7 @@ import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 const root=fileURLToPath(new URL("../../",import.meta.url));
 const build=join(root,"aaiaw-core",".build"),audit=join(build,"audit");
-for(const [source,name] of [["LICENSE","LICENSE"],["THIRD_PARTY_NOTICES.md","THIRD_PARTY_NOTICES.md"],["aaiaw-core/REVIEW_GUIDE.md","REVIEW_GUIDE.md"]])copyFileSync(join(root,source),join(audit,name));
+for(const [source,name] of [["LICENSE","LICENSE"],["docs/policies/THIRD_PARTY_NOTICES.md","THIRD_PARTY_NOTICES.md"],["aaiaw-core/REVIEW_GUIDE.md","REVIEW_GUIDE.md"]])copyFileSync(join(root,source),join(audit,name));
 const expected=["benchmark.json","studio-chart.png","studio-trace.png","fictional-metrics.xlsx","LICENSE","THIRD_PARTY_NOTICES.md","REVIEW_GUIDE.md"];
 for(const name of ["index.html","performance-studio.html"])copyFileSync(join(build,name),join(audit,name)),expected.push(name);
 const actual=readdirSync(audit).filter(n=>n!=="SHA256SUMS.txt").sort();

@@ -62,6 +62,11 @@ def main():
             assert "index.html" in z.namelist()
             if path.name == "AAIAW-Complete-Collection.zip":
                 assert {"apps.json", "docs/REPOSITORY_MAP.md", "tests/browser.test.cjs"}.issubset(z.namelist())
+                for name in ("LICENSE", "docs/policies/THIRD_PARTY_NOTICES.md",
+                             "docs/policies/ACCESSIBILITY.md", "docs/project/CHANGELOG.md",
+                             "docs/README.md"):
+                    assert name in z.namelist(), f"Missing collection document: {name}"
+                    assert z.read(name) == (ROOT / name).read_bytes(), f"Collection document differs: {name}"
                 for app in apps:
                     assert app["slug"] + "/index.html" in z.namelist()
                 assert not any(name.startswith("01-Excel-Difference-Detective/") for name in z.namelist()), "Retired Excel path in release"

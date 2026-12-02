@@ -49,4 +49,4 @@ The application reads the files inside your browser and does not change the orig
 
 ## License
 
-The original application code is available under the repository's [MIT License](../LICENSE). The HTML includes JSZip v3.10.1 and its bundled pako dependency. Their MIT notices are included in the standalone file. See the [third-party notices](../THIRD_PARTY_NOTICES.md).
+The original application code is available under the repository's [MIT License](../LICENSE). The HTML includes JSZip v3.10.1 and its bundled pako dependency. Their MIT notices are included in the standalone file. See the [third-party notices](../docs/policies/THIRD_PARTY_NOTICES.md).

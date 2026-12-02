@@ -66,7 +66,7 @@ Versions are assigned per episode. Educational demonstrations use fictional data
 - Warn before discarding unsaved meeting drafts and review decisions.
 - Add a single record editing dialog and live tracker search.
 - Label manual amendments separately from source evidence, retaining previous records in history.
-- Align navigation and branding. See the [episode changelog](05-Meeting-Intelligence-Tracker/CHANGELOG.md).
+- Align navigation and branding. See the [episode changelog](../../05-Meeting-Intelligence-Tracker/CHANGELOG.md).
 
 ### Repository
 
