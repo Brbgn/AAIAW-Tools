@@ -11,10 +11,23 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "release-assets"
 
 
-def add_tree(archive, directory):
-    for path in sorted((ROOT / directory).rglob("*")):
-        if path.is_file() and not any(part.startswith(".") or part == "__pycache__" for part in path.relative_to(ROOT).parts):
-            archive.write(path, path.relative_to(ROOT).as_posix())
+def tracked_files(root=ROOT):
+    output = subprocess.check_output(["git", "ls-files", "-z"], cwd=root)
+    return sorted({Path(name) for name in output.decode("utf-8").split("\0") if name})
+
+
+def kit_files(tracked, directory):
+    base = Path(directory)
+    return [path for path in tracked if path.is_relative_to(base)
+            and not any(part.startswith(".") or part == "__pycache__" for part in path.parts)]
+
+
+def add_files(archive, paths, root=ROOT):
+    for relative in paths:
+        path = root / relative
+        if not path.is_file() or path.resolve() != path:
+            raise ValueError(f"Release input must be a regular file in the checkout: {relative}")
+        archive.write(path, relative.as_posix())
 
 
 def main():
@@ -34,6 +47,7 @@ def main():
     }
     (OUT / "runtime-sbom.cdx.json").write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
     apps = json.loads((ROOT / "development/config/apps.json").read_text(encoding="utf-8"))
+    tracked = tracked_files()
     for app in apps:
         slug = app["slug"]
         asset = app["asset"]
@@ -41,17 +55,14 @@ def main():
             shutil.copyfile(ROOT / slug / "index.html", OUT / asset)
         elif app["package"] == "zip":
             with zipfile.ZipFile(OUT / asset, "w", zipfile.ZIP_DEFLATED) as z:
-                add_tree(z, slug)
-                z.write(ROOT / "LICENSE", "LICENSE")
+                add_files(z, [*kit_files(tracked, slug), Path("LICENSE")])
                 z.writestr("index.html", '<!doctype html><html lang="en"><meta charset="utf-8"><title>AAIAW learning kit</title><h1>AAIAW learning kit</h1><p><a href="' + slug + '/index.html">Open the kit</a></p><p><a href="https://brbgn.github.io/AAIAW-Tools/">All AAIAW tools online</a></p></html>')
         else:
             raise ValueError(f"Unknown packaging type: {app['package']}")
     with zipfile.ZipFile(OUT / "AAIAW-Complete-Collection.zip", "w", zipfile.ZIP_DEFLATED) as z:
         # Include the complete tracked source tree, including development guides
         # and their linked resources; never include untracked local data.
-        tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode("utf-8").split("\0")
-        for name in sorted(filter(None, tracked)):
-            z.write(ROOT / name, name)
+        add_files(z, tracked)
         z.write(OUT / "runtime-sbom.cdx.json", "runtime-sbom.cdx.json")
     for name in [a["screenshot"] for a in apps] + ["social-preview.png"]:
         path = OUT / name
@@ -60,6 +71,11 @@ def main():
         with zipfile.ZipFile(path) as z:
             assert z.testzip() is None, path
             assert "index.html" in z.namelist()
+            kit = next((app for app in apps if app["package"] == "zip" and app["asset"] == path.name), None)
+            if kit is not None:
+                names = {p.as_posix() for p in kit_files(tracked, kit["slug"])} | {"LICENSE", "index.html"}
+                assert len(z.namelist()) == len(names) and set(z.namelist()) == names, f"Unexpected files in {path.name}"
+                assert kit["slug"] + "/index.html" in names
             if path.name == "AAIAW-Complete-Collection.zip":
                 required_paths = {
                     "development/config/apps.json",

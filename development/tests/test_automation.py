@@ -1,9 +1,38 @@
 """Unit tests for the conservative dependency merge policy."""
+import io
+import subprocess
+import tempfile
 import unittest
+import zipfile
+from pathlib import Path
+
+from development.release.package import add_files, kit_files, tracked_files
 from development.scripts.performance_budgets import budget_results
 from development.scripts.generate_catalog import load, outputs, SITE, RELEASE
 from development.scripts.validation_scope import docs_only, choose_scope, published_release, validated_base
 from development.scripts.dependency_merge import REQUIRED, safe_versions, safe_files, safe_commits, safe_checks
+
+
+class ReleasePackagingTests(unittest.TestCase):
+    def test_kit_uses_only_tracked_episode_inputs(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work).resolve()
+            episode = "04-Sample-Kit"
+            (root / episode).mkdir()
+            (root / episode / "index.html").write_text("fictional kit", encoding="utf-8")
+            (root / episode / "scratch.txt").write_text("test-only notes", encoding="utf-8")
+            (root / episode / ".draft").write_text("hidden draft", encoding="utf-8")
+            (root / "LICENSE").write_text("test license", encoding="utf-8")
+            (root / "README.md").write_text("unrelated tracked guide", encoding="utf-8")
+            subprocess.run(["git", "init", "--quiet"], cwd=root, check=True)
+            subprocess.run(["git", "add", "-f", episode + "/index.html", episode + "/.draft",
+                            "README.md", "LICENSE"], cwd=root, check=True)
+
+            inputs = kit_files(tracked_files(root), episode)
+            self.assertEqual(inputs, [Path(episode) / "index.html"])
+            with zipfile.ZipFile(io.BytesIO(), "w") as archive:
+                add_files(archive, [*inputs, Path("LICENSE")], root)
+                self.assertEqual(archive.namelist(), [episode + "/index.html", "LICENSE"])
 
 
 class DependencyPolicyTests(unittest.TestCase):
