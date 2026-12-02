@@ -28,6 +28,7 @@ test('Mobile layout and selected accessibility rules on public tools', async () 
 test('Registry-generated download catalog and tutorial checklist', async () => withPage(async page => {
   const apps = require('../config/apps.json');
   await page.goto(getBase()+'/downloads.html');
+  assert.equal(await page.getByText('Downloads come from the latest published release. The online tools may have newer fixes, and downloaded files do not update automatically.',{exact:true}).count(),1);
   for(const app of apps){
     assert.equal(await page.getByRole('link',{name:'Download '+app.asset,exact:true}).count(),1);
   }

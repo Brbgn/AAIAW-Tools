@@ -108,7 +108,7 @@ def outputs(apps):
         for a in apps
     )
     screenshots = "\n".join(f'- [{a["name"]}]({RELEASE}{a["screenshot"]})' for a in apps)
-    downloads = '<h1>Download AAIAW tools</h1><p>Free educational tools, no account or installation needed for standalone HTML. Extract ZIP files before opening their index.html.</p>'
+    downloads = '<h1>Download AAIAW tools</h1><p>Free educational tools, no account or installation needed for standalone HTML. Extract ZIP files before opening their index.html.</p><p>Downloads come from the latest published release. The online tools may have newer fixes, and downloaded files do not update automatically.</p>'
     tutorials = '<h1>Try the fictional examples</h1><p>Follow these short walkthroughs. Check off each step as you go; progress is not stored.</p>'
     status = '<h1>Project status</h1><p>Versions below come from the maintained application registry. Build and release links point to live GitHub results; this page is not an uptime monitor.</p>'
     for a in apps:
