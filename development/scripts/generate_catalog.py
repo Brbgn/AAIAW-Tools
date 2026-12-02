@@ -58,13 +58,21 @@ def replace_region(text, name, content):
     return before + start + "\n" + content + "\n" + end + after
 
 
+def app_link(label, href, app, primary=False):
+    style = ' class="primary"' if primary else ""
+    return f'<a{style} href="{esc(href)}" aria-label="{esc(label + ": " + app["name"])}">{esc(label)}</a>'
+
+
 def card(a):
+    links = (
+        app_link("Open tool", a["slug"] + "/", a, primary=True),
+        app_link("Guide and examples", GITHUB + "blob/main/" + a["guide"], a),
+        app_link("Download", RELEASE + a["asset"], a),
+    )
     return (
         f'<section class="card"><div class="tag">EPISODE {a["episode"]:02} / {esc(a["category"].upper())} · v{esc(a["version"])}</div>'
         f'<h2>{esc(a["name"])}</h2><p>{esc(a["description"])}</p><div class="links">'
-        f'<a class="primary" href="{esc(a["slug"])}/">Open tool</a>'
-        f'<a href="{GITHUB}blob/main/{esc(a["guide"])}">Guide and examples</a>'
-        f'<a href="{RELEASE}{esc(a["asset"])}">Download</a></div></section>'
+        + "".join(links) + '</div></section>'
     )
 
 
@@ -104,14 +112,17 @@ def outputs(apps):
     tutorials = '<h1>Try the fictional examples</h1><p>Follow these short walkthroughs. Check off each step as you go; progress is not stored.</p>'
     status = '<h1>Project status</h1><p>Versions below come from the maintained application registry. Build and release links point to live GitHub results; this page is not an uptime monitor.</p>'
     for a in apps:
+        tool = a["slug"] + "/"
+        guide = GITHUB + "blob/main/" + a["guide"]
         downloads += (f'<section class="card"><p class="tag">{esc(a["kind"])} · tool v{esc(a["version"])}</p><h2>{esc(a["name"])}</h2><p>{esc(a["description"])}</p>'
-                      f'<div class="links"><a href="{RELEASE}{esc(a["asset"])}">Download {esc(a["asset"])}</a><a href="{esc(a["slug"])}/">Open online</a><a href="{GITHUB}blob/main/{esc(a["guide"])}">Instructions</a></div></section>')
-        tutorials += f'<section class="card"><h2>{esc(a["name"])}</h2><p><a href="{esc(a["slug"])}/">Open the tool</a> · <a href="{GITHUB}blob/main/{esc(a["guide"])}">Full guide</a></p>'
+                      f'<div class="links"><a href="{RELEASE}{esc(a["asset"])}">Download {esc(a["asset"])}</a>'
+                      + app_link("Open online", tool, a) + app_link("Instructions", guide, a) + '</div></section>')
+        tutorials += f'<section class="card"><h2>{esc(a["name"])}</h2><p>' + app_link("Open the tool", tool, a) + " · " + app_link("Full guide", guide, a) + '</p>'
         tutorials += "".join(f'<label><input type="checkbox"> {esc(step)}</label>' for step in a["tutorial"]) + "</section>"
-        status += f'<section class="card"><h2>{esc(a["name"])}</h2><p>Published tool version {esc(a["version"])} · <a href="{esc(a["slug"])}/">Open tool</a></p></section>'
+        status += f'<section class="card"><h2>{esc(a["name"])}</h2><p>Published tool version {esc(a["version"])} · ' + app_link("Open tool", tool, a) + '</p></section>'
     downloads += f'<section class="card"><h2>Complete collection</h2><p><a href="{RELEASE}AAIAW-Complete-Collection.zip">Download all tools</a> · <a href="{RELEASE}SHA256SUMS.txt">SHA-256 checksums</a> · <a href="{GITHUB}releases/latest">Release notes and screenshots</a></p></section><p class="hint">Only use work data with your organization’s approval. Review important results independently.</p>'
     status += f'<section class="card"><h2>Live project information</h2><p><a href="{GITHUB}actions/workflows/validate.yml">Validation runs</a> · <a href="{GITHUB}actions/workflows/codeql.yml">Code scanning runs</a> · <a href="{GITHUB}releases/latest">Latest release</a> · <a href="{GITHUB}issues">Known issues and reports</a></p><p><img src="{GITHUB}actions/workflows/validate.yml/badge.svg?branch=main" alt="GitHub validation status"> <img src="{GITHUB}actions/workflows/codeql.yml/badge.svg?branch=main" alt="CodeQL status"></p><p><img src="{GITHUB}actions/workflows/quality.yml/badge.svg?branch=main" alt="Quality reports status"> <img src="{GITHUB}actions/workflows/live-smoke.yml/badge.svg?branch=main" alt="Live website smoke check status"></p><p class="hint">Badges reflect the latest GitHub workflow results, not continuous uptime or a guarantee of security. Open the corresponding run for details. Functional checks use fictional data.</p></section>'
-    status += f'<section class="card"><h2>Benchmark reports</h2><p>Repeatable fictional Excel performance measurements are attached to validation runs as quality-report artifacts. Results depend on browser, machine and workload; they are not performance guarantees.</p><a href="{GITHUB}actions/workflows/quality.yml">Quality and benchmark runs</a></section>'
+    status += f'<section class="card"><h2>Benchmark reports</h2><p>Excel benchmark measurements with fictional data are available in the quality-report artifacts of the AAIAW quality reports workflow, not the validation workflow. Results depend on browser, machine and workload; they are not performance guarantees.</p><a href="{GITHUB}actions/workflows/quality.yml">Quality and benchmark runs</a></section>'
     urls = [SITE, SITE+"downloads.html", SITE+"tutorials.html", SITE+"status.html"] + [SITE+a["slug"]+"/" for a in apps]
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{xml_escape(url)}</loc></url>\n" for url in urls) + "</urlset>\n"
     return {

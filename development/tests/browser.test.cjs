@@ -38,6 +38,28 @@ test('Registry-generated download catalog and tutorial checklist', async () => w
   assert.equal(await first.isChecked(),true);
 }, {viewport:{width:390,height:844},deviceScaleFactor:1}));
 
+test('Catalog action links name the destination tool and retain their URLs', async () => withPage(async page => {
+  const links = [
+    ['/', [['Open tool', 'tool'], ['Guide and examples', 'guide'], ['Download', 'asset']]],
+    ['/downloads.html', [['Open online', 'tool'], ['Instructions', 'guide']]],
+    ['/tutorials.html', [['Open the tool', 'tool'], ['Full guide', 'guide']]],
+  ];
+  const repo = 'https://github.com/Brbgn/AAIAW-Tools/';
+  for (const [route, actions] of links) {
+    await page.goto(getBase() + route);
+    for (const app of registry) {
+      const expected = {tool: app.slug + '/', guide: repo + 'blob/main/' + app.guide,
+                        asset: repo + 'releases/latest/download/' + app.asset};
+      for (const [label, target] of actions) {
+        const link = page.getByRole('link', {name: label + ': ' + app.name, exact: true});
+        assert.equal(await link.count(), 1);
+        assert.equal((await link.textContent()).trim(), label);
+        assert.equal(await link.getAttribute('href'), expected[target]);
+      }
+    }
+  }
+}));
+
 // Positive control: prove the privacy guard actually rejects outbound traffic.
 test('Privacy guard blocks and detects external requests', async () => {
   await assert.rejects(withPage(async page => {
