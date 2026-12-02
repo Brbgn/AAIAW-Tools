@@ -1,9 +1,9 @@
 """Unit tests for the conservative dependency merge policy."""
 import unittest
-from scripts.performance_budgets import budget_results
-from scripts.generate_catalog import load, outputs, SITE, RELEASE
-from scripts.validation_scope import docs_only, choose_scope, published_release, validated_base
-from scripts.dependency_merge import REQUIRED, safe_versions, safe_files, safe_commits, safe_checks
+from development.scripts.performance_budgets import budget_results
+from development.scripts.generate_catalog import load, outputs, SITE, RELEASE
+from development.scripts.validation_scope import docs_only, choose_scope, published_release, validated_base
+from development.scripts.dependency_merge import REQUIRED, safe_versions, safe_files, safe_commits, safe_checks
 
 
 class DependencyPolicyTests(unittest.TestCase):
@@ -74,7 +74,7 @@ class ValidationScopeTests(unittest.TestCase):
         self.assertTrue(docs_only(self.raw() + self.raw("README.md")))
         for raw in (None, b"", b"bad", self.raw("new.md"),
                     self.raw("SECURITY.md"), self.raw("docs/PRIVACY.md"),
-                    self.raw("release/NOTES.md"), self.raw("aaiaw-core/README.md"),
+                    self.raw("development/release/NOTES.md"), self.raw("aaiaw-core/README.md"),
                     self.raw("04-SOP-Knowledge-Kit/Source_Pack/README.md"),
                     self.raw("package-lock.json"), self.raw(".github/workflows/validate.yml"),
                     self.raw("index.html"), self.raw("docs/../README.md"),
@@ -110,6 +110,22 @@ class ValidationScopeTests(unittest.TestCase):
                                               True, True, True), "full")
                 self.assertFalse(docs_only(self.raw(name, status="A")))
 
+    def test_relocated_development_paths_require_full_validation(self):
+        for name in ("development/config/apps.json",
+                     "development/config/performance-budgets.json",
+                     "development/release/manifest.json",
+                     "development/release/NOTES.md",
+                     "development/scripts/generate_catalog.py",
+                     "development/scripts/dependency_merge.py",
+                     "development/tests/browser.test.cjs",
+                     "development/templates/application-starter/README.md"):
+            with self.subTest(path=name):
+                self.assertFalse(docs_only(self.raw(name)))
+                self.assertEqual(choose_scope("pull_request", self.raw(name),
+                                              True, True, True), "full")
+        self.assertEqual(choose_scope("push", self.raw("README.md"),
+                                      True, True, True), "docs-only")
+
     def test_full_is_default(self):
         raw = self.raw()
         for event in ("pull_request", "push"):
@@ -119,7 +135,7 @@ class ValidationScopeTests(unittest.TestCase):
                           (1, True, True)):
                 self.assertEqual(choose_scope(event, raw, *flags), "full")
         self.assertEqual(choose_scope("workflow_dispatch", raw, True, True, True), "full")
-        self.assertEqual(choose_scope("push", self.raw("release/manifest.json"),
+        self.assertEqual(choose_scope("push", self.raw("development/release/manifest.json"),
                                       True, True, True), "full")
 
     def test_release_confirmation_requires_complete_published_assets(self):
@@ -127,14 +143,14 @@ class ValidationScopeTests(unittest.TestCase):
         release = {"tag_name": "v1.3.0", "draft": False, "prerelease": False,
                    "published_at": "2026-12-02T00:00:00Z",
                    "assets": [{"name": "a", "state": "uploaded", "size": 1}]}
-        with patch("scripts.validation_scope.api", return_value=release):
+        with patch("development.scripts.validation_scope.api", return_value=release):
             self.assertTrue(published_release("owner/repo", "1.3.0", {"a"}))
             self.assertFalse(published_release("owner/repo", "1.3.0", {"a", "b"}))
             self.assertFalse(published_release("owner/repo", "1.3.1", {"a"}))
             self.assertFalse(published_release("owner/repo", "bad", {"a"}))
         for changes in ({"draft": True}, {"prerelease": True}, {"published_at": None},
                         {"assets": [{"name": "a", "state": "uploaded", "size": 0}]}):
-            with patch("scripts.validation_scope.api", return_value={**release, **changes}):
+            with patch("development.scripts.validation_scope.api", return_value={**release, **changes}):
                 self.assertFalse(published_release("owner/repo", "1.3.0", {"a"}))
 
     def test_baseline_requires_exact_successful_main_push(self):
@@ -142,12 +158,12 @@ class ValidationScopeTests(unittest.TestCase):
         base = "a" * 40
         run = {"head_sha": base, "head_branch": "main", "event": "push",
                "status": "completed", "conclusion": "success"}
-        with patch("scripts.validation_scope.api", return_value={"workflow_runs": [run]}):
+        with patch("development.scripts.validation_scope.api", return_value={"workflow_runs": [run]}):
             self.assertTrue(validated_base("owner/repo", base))
         for changes in ({"head_sha": "b" * 40}, {"event": "pull_request"},
                         {"head_branch": "other"}, {"conclusion": "failure"},
                         {"status": "in_progress"}):
-            with patch("scripts.validation_scope.api", return_value={"workflow_runs": [{**run, **changes}]}):
+            with patch("development.scripts.validation_scope.api", return_value={"workflow_runs": [{**run, **changes}]}):
                 self.assertFalse(validated_base("owner/repo", base))
 
 

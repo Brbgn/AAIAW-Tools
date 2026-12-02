@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {test}=require('node:test');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
-const {root,withPage,getBase}=require('../../tests/browser-harness.cjs');
+const {root,withPage,getBase}=require('../../development/tests/browser-harness.cjs');
 const slug='06-Performance-Management-Studio';
 test('Episode 06: public entry screen, both theme directions, offline workflow and export',()=>withPage(async(page,context)=>{
   await context.setOffline(true);

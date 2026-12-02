@@ -41,17 +41,17 @@ jobs:
           PY
       - name: Validate links and sample files
         run: |
-          python3 tests/check_repository.py
-          python3 scripts/generate_catalog.py --check
-          python3 -m unittest discover -s tests -p test_automation.py
-          python3 scripts/performance_budgets.py
+          python3 development/tests/check_repository.py
+          python3 development/scripts/generate_catalog.py --check
+          python3 -m unittest discover -s development/tests -p test_automation.py
+          python3 development/scripts/performance_budgets.py
       - name: Determine validation scope
         id: scope
         env:
           GH_TOKEN: ${{ github.token }}
           AAIAW_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           AAIAW_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: python3 scripts/validation_scope.py
+        run: python3 development/scripts/validation_scope.py
       - uses: actions/setup-node@v7
         if: steps.scope.outputs.scope != 'docs-only'
         with:
@@ -143,9 +143,9 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
-      - run: bash scripts/install-browser.sh chromium
-      - run: node release/screenshots.cjs
-      - run: python3 release/package.py
+      - run: bash development/scripts/install-browser.sh chromium
+      - run: node development/release/screenshots.cjs
+      - run: python3 development/release/package.py
       - name: Verify release checksums
         working-directory: release-assets
         run: sha256sum --check SHA256SUMS.txt
@@ -192,7 +192,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(python3 -c 'import json; print(json.load(open("release/manifest.json"))["version"])')
+          version=$(python3 -c 'import json; print(json.load(open("development/release/manifest.json"))["version"])')
           if gh release view "v$version" >/dev/null 2>&1; then
             echo 'new=false' >> "$GITHUB_OUTPUT"
           else
@@ -207,7 +207,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(python3 -c 'import json,re; v=json.load(open("release/manifest.json"))["version"]; assert re.fullmatch(r"\d+\.\d+\.\d+", v); print(v)')
+          version=$(python3 -c 'import json,re; v=json.load(open("development/release/manifest.json"))["version"]; assert re.fullmatch(r"\d+\.\d+\.\d+", v); print(v)')
           tag="v$version"
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Release $tag already exists; preserving it."
@@ -217,7 +217,7 @@ jobs:
           gh api --method POST "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
             -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" --jq .body > "$RUNNER_TEMP/generated-notes.md"
           {
-            cat release/NOTES.md
+            cat development/release/NOTES.md
             printf '\n\n## Automatically generated pull request history\n\n'
             cat "$RUNNER_TEMP/generated-notes.md"
           } > "$RUNNER_TEMP/release-notes.md"

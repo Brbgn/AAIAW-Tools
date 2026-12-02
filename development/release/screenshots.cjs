@@ -4,9 +4,9 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const http = require('node:http');
 const { chromium } = require('playwright');
-const registry = require('../apps.json');
+const registry = require('../config/apps.json');
 const {demo} = require('../scripts/demo.cjs');
-const root = path.resolve(__dirname, '..');
+const root = path.resolve(__dirname, '../..');
 const out = path.join(root, 'release-assets');
 
 (async () => {

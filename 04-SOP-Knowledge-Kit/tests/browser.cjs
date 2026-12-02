@@ -1,8 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {test}=require('node:test');
-const {withPage,getBase}=require('../../tests/browser-harness.cjs');
-const registry=require('../../apps.json');
+const {withPage,getBase}=require('../../development/tests/browser-harness.cjs');
+const registry=require('../../development/config/apps.json');
 const sop=registry.find(a=>a.episode===4).slug;
 test('SOP catalog: search and unresolved FIN-001 decision routes', async () => withPage(async page => {
   await page.goto(getBase()+'/'+sop+'/');

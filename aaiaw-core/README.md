@@ -18,9 +18,9 @@ Install the Playwright browser first using the existing root development guide. 
 
 The TypeScript compiler emits a single classic script from an explicit ordered file list. This intentionally uses an internal AAIAWCore namespace for the first standalone target, avoiding a bundler dependency or runtime module loader. Pure Core sources must not depend on app DOM or storage; browser adapters and demos remain separate. Evaluate ES module bundling if later module selection or code size requires it. No arbitrary user code execution is supported.
 
-`npm run core:build` produces ignored files in aaiaw-core/.build/, including index.html. Open that HTML directly in a supported browser or serve it locally. It contains bundled JS/CSS, the existing licensed JSZip script, hash-based CSP and no external calls. CI verifies the preview using the existing three-browser matrix and attaches a Chromium build preview. The engineering foundation is not registered in apps.json; Episode 06 is generated separately.
+`npm run core:build` produces ignored files in aaiaw-core/.build/, including index.html. Open that HTML directly in a supported browser or serve it locally. It contains bundled JS/CSS, the existing licensed JSZip script, hash-based CSP and no external calls. CI verifies the preview using the existing three-browser matrix and attaches a Chromium build preview. The engineering foundation is not registered in development/config/apps.json; Episode 06 is generated separately.
 
-The same standalone builder can package trusted app source in later episodes. See the [Core-specific starter guide](../templates/core-application-starter/README.md). Generated artifacts must not contain confidential data or timestamps that break deterministic builds. Never pass imported records into the build system.
+The same standalone builder can package trusted app source in later episodes. See the [Core-specific starter guide](../development/templates/core-application-starter/README.md). Generated artifacts must not contain confidential data or timestamps that break deterministic builds. Never pass imported records into the build system.
 
 ## Versioning and limits
 

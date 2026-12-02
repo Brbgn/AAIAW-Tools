@@ -6,10 +6,10 @@ const http = require('node:http');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { PNG } = require('pngjs');
-const root = path.resolve(__dirname, '..');
+const root = path.resolve(__dirname, '../..');
 const out = path.join(root, 'quality-reports');
 const baseline = path.join(root, 'visual-baseline');
-const registry = require('../apps.json');
+const registry = require('../config/apps.json');
 const {demo} = require('./demo.cjs');
 
 function comparePixels(a, b) {

@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SITE = "https://brbgn.github.io/AAIAW-Tools/"
 GITHUB = "https://github.com/Brbgn/AAIAW-Tools/"
 RELEASE = GITHUB + "releases/latest/download/"
@@ -17,7 +17,7 @@ def esc(value):
 
 
 def load():
-    apps = json.loads((ROOT / "apps.json").read_text(encoding="utf-8"))
+    apps = json.loads((ROOT / "development/config/apps.json").read_text(encoding="utf-8"))
     for key in ("episode", "slug", "asset", "screenshot"):
         assert len({a[key] for a in apps}) == len(apps), f"Duplicate {key}"
     names = [a["asset"] for a in apps] + [a["screenshot"] for a in apps]

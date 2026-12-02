@@ -2,7 +2,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
-const registry=require('../apps.json');
+const registry=require('../config/apps.json');
 const {demo,steps}=require('./demo.cjs');
 const base='https://brbgn.github.io/AAIAW-Tools/';
 (async()=>{

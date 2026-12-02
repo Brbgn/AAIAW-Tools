@@ -27,10 +27,10 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
-      - run: bash scripts/install-browser.sh chromium
+      - run: bash development/scripts/install-browser.sh chromium
       - name: Verify published applications
         id: verify
-        run: node scripts/smoke.cjs
+        run: node development/scripts/smoke.cjs
       - name: Record confirmed live smoke failure
         if: failure() && steps.verify.outcome == 'failure'
         env:

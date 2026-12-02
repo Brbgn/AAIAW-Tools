@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 PAGES = "brbgn.github.io"
 REPO = "github.com"
 PREFIX = "/AAIAW-Tools/"
@@ -70,7 +70,7 @@ def check_links():
 
 
 def check_office_files():
-    apps = json.loads((ROOT / "apps.json").read_text(encoding="utf-8"))
+    apps = json.loads((ROOT / "development/config/apps.json").read_text(encoding="utf-8"))
     files = sorted({p for a in apps for pattern in ("*.xlsx", "*.docx") for p in (ROOT / a["slug"]).rglob(pattern)})
     for path in files:
         with zipfile.ZipFile(path) as archive:

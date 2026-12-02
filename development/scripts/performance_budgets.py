@@ -4,7 +4,7 @@ import json
 import math
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def positive_number(value):
@@ -27,8 +27,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--benchmarks", action="store_true")
     args = parser.parse_args()
-    budgets = json.loads((ROOT / "performance-budgets.json").read_text())
-    registry = json.loads((ROOT / "apps.json").read_text())
+    budgets = json.loads((ROOT / "development/config/performance-budgets.json").read_text())
+    registry = json.loads((ROOT / "development/config/apps.json").read_text())
     paths = ["index.html"] + [app["slug"] + "/index.html" for app in registry]
     observed = {path: (ROOT / path).stat().st_size for path in paths}
     results = {"htmlBytes": budget_results(observed, budgets["maxHtmlBytes"])}

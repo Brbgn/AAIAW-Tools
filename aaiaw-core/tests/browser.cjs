@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { root, withPage, getBase } = require('../../tests/browser-harness.cjs');
+const { root, withPage, getBase } = require('../../development/tests/browser-harness.cjs');
 const version = require('../package.json').version;
 
 async function verify(page) {

@@ -96,7 +96,7 @@ The [documentation index](docs/README.md) organizes user guides, project history
 
 ## Repository structure
 
-Each numbered episode folder contains the demonstration, sample data and documentation. The [application registry](apps.json) is the source of truth for the catalog; the website homepage is `index.html`. Use the [repository map](docs/REPOSITORY_MAP.md) and [application starter](templates/application-starter/README.md) when developing new episodes.
+Each numbered episode folder contains the demonstration, sample data and documentation. The [application registry](development/config/apps.json) is the source of truth for the catalog; the website homepage is `index.html`. Use the [repository map](docs/REPOSITORY_MAP.md) and [application starter](development/templates/application-starter/README.md) when developing new episodes.
 
 ## Maintenance and validation
 

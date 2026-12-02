@@ -6,7 +6,7 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const {root,withPage,getBase}=require('./browser-harness.cjs');
 const {steps}=require('../scripts/demo.cjs');
-const registry=require('../apps.json');
+const registry=require('../config/apps.json');
 for(const app of registry)require(path.join(root,app.slug,'tests/browser.cjs'));
 
 test('Mobile layout and selected accessibility rules on public tools', async () => withPage(async page => {
@@ -26,7 +26,7 @@ test('Mobile layout and selected accessibility rules on public tools', async () 
 }, {viewport:{width:390,height:844},deviceScaleFactor:1}));
 
 test('Registry-generated download catalog and tutorial checklist', async () => withPage(async page => {
-  const apps = require('../apps.json');
+  const apps = require('../config/apps.json');
   await page.goto(getBase()+'/downloads.html');
   for(const app of apps){
     assert.equal(await page.getByRole('link',{name:'Download '+app.asset,exact:true}).count(),1);

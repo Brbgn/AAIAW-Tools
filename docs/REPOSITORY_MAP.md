@@ -1,6 +1,6 @@
 # Repository map
 
-Start with the root [README](../README.md) for users or [AGENTS](../AGENTS.md) for development. The [application registry](../apps.json) defines the canonical published episodes.
+Start with the root [README](../README.md) for users or [AGENTS](../AGENTS.md) for development. The [application registry](../development/config/apps.json) defines the canonical published episodes.
 
 | Location | Responsibility |
 | --- | --- |
@@ -12,10 +12,12 @@ Start with the root [README](../README.md) for users or [AGENTS](../AGENTS.md) f
 | [Documentation index](README.md) | Architecture, privacy, development, design, roadmap and quality |
 | [Policies](policies/) | Accessibility and third-party notices |
 | [Project history](project/CHANGELOG.md) | Collection changelog |
-| [scripts](../scripts/) | Catalog generation, demo and quality/smoke automation |
-| [release](../release/) | Download packaging, screenshot capture, collection manifest |
-| [tests](../tests/) | Browser and repository validation |
-| [templates](../templates/application-starter/) | New episode starter |
+| [development](../development/) | Shared development tooling, configuration, tests and packaging |
+| [Configuration](../development/config/) | Canonical registry and performance budgets |
+| [Scripts](../development/scripts/) | Catalog generation, demo and quality/smoke automation |
+| [Release tooling](../development/release/) | Download packaging, screenshot capture, collection manifest |
+| [Tests](../development/tests/) | Browser harness and repository validation |
+| [Templates](../development/templates/) | New episode and Core application starters |
 | [assets](../assets/) | Shared branding and screenshot documentation |
 | [.github](../.github/) | CI and security workflows; [contributing](../.github/CONTRIBUTING.md), [code of conduct](../.github/CODE_OF_CONDUCT.md), [security policy](../.github/SECURITY.md) and [support](../.github/SUPPORT.md) |
 
@@ -27,6 +29,6 @@ Keep published resource paths stable unless the maintainer explicitly approves a
 
 ## Source and generated files
 
-Edit apps.json for episode metadata, packaging type, demo/smoke steps and baseline. Run python3 scripts/generate_catalog.py. The homepage, README catalog, downloads, tutorials, status and sitemap are generated or contain marked generated regions. Do not hand-edit those regions. Public release versions and episode versions are separate. Episode 06 index.html is a tracked generated artifact: build Core and copy .build/public-studio.html into the episode folder. The Core unit gate checks exact equality; do not hand-edit the artifact.
+Edit development/config/apps.json for episode metadata, packaging type, demo/smoke steps and baseline. Run python3 development/scripts/generate_catalog.py. The homepage, README catalog, downloads, tutorials, status and sitemap are generated or contain marked generated regions. Do not hand-edit those regions. Public release versions and episode versions are separate. Episode 06 index.html is a tracked generated artifact: build Core and copy .build/public-studio.html into the episode folder. The Core unit gate checks exact equality; do not hand-edit the artifact.
 
 A new episode may initially specify a null visual baseline. After reviewing its first release screenshots, set the exact published tag as baseline. Keep app-specific tests and benchmark logic as explicit code; generic workflows use registry metadata.
