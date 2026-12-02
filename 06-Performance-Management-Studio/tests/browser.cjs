@@ -23,6 +23,45 @@ test('Episode 06: public entry screen, both theme directions, offline workflow a
   const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Export workflow metrics Excel'}).click();
   const file=await pending;assert.equal(file.suggestedFilename(),'aaiaw-workflow-metrics.xlsx');
   const bytes=await require('node:fs/promises').readFile(await file.path());assert.equal(bytes.subarray(0,2).toString(),'PK');
+  const workbook=await page.evaluate(async data=>{
+    const opened=await AAIAWCore.inspectFile(new File([Uint8Array.from(data)],'download.xlsx'));
+    if(opened.status!=='ok')return {status:opened.status,diagnostics:opened.diagnostics};
+    const table=await opened.value.readSelection(opened.value.sheets[0].id);
+    if(table.status!=='ok')return {status:table.status,diagnostics:table.diagnostics};
+    const headers=table.value.rows[0].cells.map(cell=>String(cell.raw));
+    const rows=table.value.rows.slice(1).map(row=>Object.fromEntries(
+      headers.map((header,index)=>[header,row.cells[index]?.raw??null])
+    ));
+    return {status:'ok',headers,rows};
+  },Array.from(bytes));
+  assert.equal(workbook.status,'ok',JSON.stringify(workbook));
+  assert.equal(workbook.rows.length,4);
+  for(const header of ['Group','Metric ID','Value','Numerator','Denominator','Included'])
+    assert.ok(workbook.headers.includes(header),`Missing workbook header: ${header}`);
+  assert.equal(workbook.headers.some(header=>/scorecard|rank|iqr/i.test(header)),false);
+  const actual=new Map(workbook.rows.map(row=>[`${row.Group}|${row['Metric ID']}`,row]));
+  const expected=new Map([
+    ['A|csat',{value:10/12*100,numerator:10,denominator:12}],
+    ['A|cph',{value:38/10,numerator:38,denominator:10}],
+    ['B|csat',{value:50,numerator:10,denominator:20}],
+    ['B|cph',{value:22/6,numerator:22,denominator:6}]
+  ]);
+  assert.equal(actual.size,4);
+  assert.deepEqual([...actual.keys()].sort(),[...expected.keys()].sort());
+  const numeric=(row,header,key)=>{
+    const raw=row[header];
+    assert.notEqual(raw,null,`${key} ${header} is missing`);
+    assert.ok(typeof raw==='number'||(typeof raw==='string'&&raw.trim()!==''),`${key} ${header} is not numeric`);
+    const value=Number(raw);
+    assert.ok(Number.isFinite(value),`${key} ${header} is not finite`);
+    return value;
+  };
+  for(const [key,values] of expected){
+    const row=actual.get(key);
+    assert.ok(row,`Missing ${key}`);
+    for(const [header,value] of Object.entries({Value:values.value,Numerator:values.numerator,Denominator:values.denominator,Included:2}))
+      assert.ok(Math.abs(numeric(row,header,key)-value)<1e-8,`${key} ${header}: expected ${value}, got ${row[header]}`);
+  }
 }));
 test('Episode 06: hosted public Studio opens without external runtime calls',()=>withPage(async page=>{
   await page.goto(getBase()+'/'+slug+'/');
