@@ -12,10 +12,12 @@ body:
     attributes:
       label: Affected tool
       options:
+        # BEGIN REGISTERED TOOLS
         - Excel Difference Detective (03)
         - SOP Knowledge Kit (04)
         - Meeting Intelligence & Action Tracker (05)
         - Performance Management Studio (06)
+        # END REGISTERED TOOLS
         - Repository or website
     validations:
       required: true
