@@ -67,3 +67,27 @@ button:focus-visible { outline:3px solid var(--core-warning); }
   .core-kpi-grid { grid-template-columns:repeat(4,1fr); }
   tr,.core-kpi { break-inside:avoid; }
 }
+
+.studio-note { color:var(--core-muted);font-size:.875rem; }
+.studio-nav { display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px; }
+.studio-nav a { color:var(--core-blue);border:1px solid var(--core-border);border-radius:8px;padding:6px 10px;text-decoration:none; }
+.studio-nav a:focus-visible { outline:3px solid var(--core-warning); }
+.studio-example { background:var(--core-bg);border:1px solid var(--core-border);border-radius:12px;padding:12px; }
+#workflow-panel button { margin:8px 8px 4px 0; }
+#workflow-context,#workflow-status { overflow-wrap:anywhere; }
+#workflow-panel input:not([type=file]) { width:100%; }
+#workflow-panel .preview { margin-top:12px; }
+@media print { .studio-nav { display:none !important; } }
+
+/* Keep narrow layouts usable without hiding document overflow. Long workflow
+   instructions and button captions must wrap; wide reports scroll locally. */
+main, section, .studio-example, .preview { min-width: 0; }
+section, .studio-note, .studio-nav a { overflow-wrap: anywhere; }
+button { max-width: calc(100% - 8px); white-space: normal; overflow-wrap: anywhere; }
+.studio-nav a { min-width: 0; max-width: 100%; }
+#workflow-panel label { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  section { padding: 16px; }
+  .studio-example { padding: 10px; }
+  #workflow-panel input, #workflow-panel select { min-width: 0; max-width: 100%; }
+}

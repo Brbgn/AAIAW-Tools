@@ -1,5 +1,11 @@
 # AAIAW Core changelog
 
+## 0.4.0 (workflow and Studio candidate)
+
+- Add validated allowlisted recipes, bounded deterministic execution, validation gates, step traces and cooperative cancellation.
+- Integrate workflow previews, explicit application, recipe import/export, example KPI configuration and three fictional sector datasets.
+- Generate standalone Performance Management Studio candidate alongside Core preview; extend CI artifact and regression tests. No public release yet.
+
 ## 0.3.0 (visualization and export candidate)
 
 - Add shared report models, accessible chart/table rendering, dashboard cards and session theme selection.

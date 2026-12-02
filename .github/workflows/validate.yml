@@ -58,7 +58,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: aaiaw-core-foundation-preview
-          path: aaiaw-core/.build/index.html
+          path: |
+            aaiaw-core/.build/index.html
+            aaiaw-core/.build/performance-studio.html
           if-no-files-found: error
           retention-days: 7
   package:

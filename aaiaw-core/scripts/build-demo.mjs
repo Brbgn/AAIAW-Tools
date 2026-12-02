@@ -17,4 +17,8 @@ const html = buildStandalone({
   script: vendor[1] + "\n" + read(".build/demo.js")
 });
 writeFileSync(new URL("index.html", out), html, "utf8");
-console.log("Built aaiaw-core/.build/index.html");
+const studio = html.replace("<title>AAIAW Core | Foundation preview</title>", "<title>AAIAW Performance Management Studio | Candidate</title>")
+  .replace("<h1>AAIAW Core</h1>", "<h1>Performance Management Studio</h1>")
+  .replace("Data pipeline preview | Version", "Studio candidate | Core version");
+writeFileSync(new URL("performance-studio.html", out), studio, "utf8");
+console.log("Built aaiaw-core/.build/index.html and performance-studio.html");

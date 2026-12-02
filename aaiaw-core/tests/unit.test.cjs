@@ -363,3 +363,56 @@ test('OOXML writer encodes text, IDs, numeric/boolean values and blanks without 
   assert.equal(core.worksheetXml({...table,rows:[['x'.repeat(32768),'x',1,true,null]]}).status,'error');
   assert.equal(core.worksheetXml({...table,rows:[['x']]}).status,'error');
 });
+
+const recipeText=(steps,outputId,analysis)=>JSON.stringify({schemaVersion:1,steps,outputId,...(analysis?{analysis}:{})});
+test('Workflow executes deterministically, traces each operation and never mutates source',async()=>{
+  const d=analyticsFixture(),steps=[
+    {operation:'validate',inputIds:['input'],outputId:'checked',parameters:{required:['id','team'],uniqueKeys:['id'],strict:true}},
+    {operation:'filter',inputIds:['checked'],outputId:'filtered',parameters:{columnId:'team',operator:'eq',value:'A'}},
+    {operation:'sort',inputIds:['filtered'],outputId:'sorted',parameters:{columnId:'positive',direction:'desc'}}
+  ];
+  const text=recipeText(steps,'sorted',{definitions:[{...ratioMetric,weight:100}],options:analysisOptions,cap:100});
+  const first=await core.runWorkflow(text,d),second=await core.runWorkflow(text,d);
+  assert.equal(first.status,'ok',JSON.stringify(first));assert.equal(JSON.stringify(first),JSON.stringify(second));
+  assert.equal(first.value.dataset.rows.length,2);assert.equal(d.rows.length,4);assert.equal(first.value.trace.length,3);
+  assert.equal(first.value.trace[1].inputRows,4);assert.equal(first.value.trace[1].outputRows,2);
+  assert.ok(Math.abs(first.value.analysis.groups[0].metrics[0].value-83.33333333333334)<1e-10);
+  assert.equal(first.value.scores[0].score,100);
+});
+test('Workflow rejects unknown operations, forward references, extra parameters and failed gates',async()=>{
+  const d=analyticsFixture();
+  const invalid=[
+    {operation:'eval',inputIds:['input'],outputId:'x',parameters:{}},
+    {operation:'sort',inputIds:['later'],outputId:'x',parameters:{columnId:'team',direction:'asc'}},
+    {operation:'sort',inputIds:['input'],outputId:'input',parameters:{columnId:'team',direction:'asc'}},
+    {operation:'filter',inputIds:['input'],outputId:'x',parameters:{columnId:'team',operator:'eq',value:'A',script:'x'}}
+  ];
+  for(const s of invalid)assert.equal(core.decodeWorkflowRecipe(recipeText([s],s.outputId)).status,'error');
+  const gate={operation:'validate',inputIds:['input'],outputId:'x',parameters:{required:['id'],uniqueKeys:['team'],strict:true}};
+  const failed=await core.runWorkflow(recipeText([gate],'x'),d);
+  assert.equal(failed.status,'error');assert.equal(failed.diagnostics[0].code,'workflow.step');assert.equal(failed.value,undefined);
+  assert.equal((await core.runWorkflow(recipeText([],'input'),d,undefined,{signal:{aborted:true}})).status,'cancelled');
+  assert.equal(core.decodeWorkflowRecipe('x'.repeat(131073)).status,'error');
+});
+test('Workflow supports controlled reference join and rejects missing reference; cancellation between steps',async()=>{
+  const left=normalized('ID,Score\n001,89\n002,85',[field('id'),field('score')],l=>[mapped(l,1,'id'),mapped(l,2,'score','number',numeric)],',',1,'left');
+  const right=normalized('ID,Team\n001,A',[field('id'),field('team')],l=>[mapped(l,1,'id'),mapped(l,2,'team')],',',1,'right');
+  const steps=[{operation:'join',inputIds:['input','reference'],outputId:'joined',parameters:{leftKey:'id',rightKey:'id',mode:'left',cardinality:'many-to-one'}}];
+  const text=recipeText(steps,'joined');
+  assert.equal((await core.runWorkflow(text,left)).diagnostics[0].code,'workflow.input');
+  const r=await core.runWorkflow(text,left,right);assert.equal(r.status,'ok');assert.equal(r.value.dataset.rows[0].cells.right_team.value,'A');
+  assert.equal(r.value.dataset.rows[1].cells.right_team.status,'missing');
+  const signal={aborted:false};
+  const stopped=await core.runWorkflow(text,left,right,{signal,yieldBetweenSteps:async()=>{signal.aborted=true;}});
+  assert.equal(stopped.status,'cancelled');assert.equal(stopped.value,undefined);
+});
+test('Workflow analysis refuses invalid saved metric configuration',async()=>{
+  const d=analyticsFixture();
+  const r=await core.runWorkflow(recipeText([],'input',{definitions:[{...ratioMetric,numeratorField:'absent'}],options:analysisOptions,cap:100}),d);
+  assert.equal(r.status,'error');assert.equal(r.diagnostics[0].code,'workflow.analysis_config');
+});
+test('Studio standalone build is reproducible and uses the same CSP-protected code',()=>{
+  const html=read('.build/performance-studio.html');assert.match(html,/<h1>Performance Management Studio<\/h1>/);
+  execFileSync(process.execPath,[path.join(root,'scripts/build-demo.mjs')]);assert.equal(read('.build/performance-studio.html'),html);
+  assert.equal(html.split('<script>')[1],read('.build/index.html').split('<script>')[1]);
+});

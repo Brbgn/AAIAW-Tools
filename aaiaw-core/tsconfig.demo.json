@@ -18,6 +18,8 @@
     "src/reports.ts",
     "src/export-xlsx.ts",
     "src/ui.ts",
+    "src/workflow.ts",
+    "demo/workflow.ts",
     "demo/dashboard.ts",
     "demo/analytics.ts",
     "demo/transform.ts",
