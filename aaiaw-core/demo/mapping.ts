@@ -183,5 +183,5 @@ const AAIAWMappingPreview=(()=>{
     const a=document.createElement("a");a.href=url;a.download="aaiaw-import-profile.json";a.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   });
-  return {setTable};
+  return {setTable,getProfile:()=>accepted,showProfile:(profile?:AAIAWCore.ImportProfile)=>{accepted=profile;profileText.value=profile?JSON.stringify(profile,null,2):"";}};
 })();

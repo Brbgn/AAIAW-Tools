@@ -218,3 +218,41 @@ test('KPI preview computes ratio of sums, target comparison and grouped rankings
   await page.locator('#analytics-output').getByText('90.00 %',{exact:true}).waitFor();
   await page.locator('#analytics-output').getByText('50.00 %',{exact:true}).waitFor();
 }));
+
+test('Project storage: explicit session save and backup restore offline',()=>withPage(async(page,context)=>{
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(path.join(root,'aaiaw-core/.build/index.html')).href);
+  await page.locator('#source-file').setInputFiles({name:'fictional.csv',mimeType:'text/csv',buffer:Buffer.from('Agent ID;CSAT;CPH\n001;89;5.2')});
+  await page.locator('#mapping-panel').waitFor();
+  await page.locator('#header-row').fill('1');await page.locator('#header-row').dispatchEvent('change');
+  await page.getByRole('button',{name:'Confirm and normalize'}).click();
+  assert.equal(await page.locator('#save-project').isDisabled(),true);
+  await page.getByRole('button',{name:'Use session-only storage'}).click();
+  await page.getByRole('button',{name:'Save working project'}).click();
+  await page.locator('#storage-status').getByText(/Saved revision 1 in memory/).waitFor();
+  const pending=page.waitForEvent('download');page.once('dialog',d=>d.accept());
+  await page.getByRole('button',{name:'Download working backup'}).click();
+  const downloaded=await pending;const data=await require('node:fs/promises').readFile(await downloaded.path());
+  await page.locator('#backup-file').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:data});
+  await page.locator('#backup-preview').getByText(/Validated backup/).waitFor();
+  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Restore reviewed backup'}).click();
+  await page.locator('#storage-status').getByText(/Backup restored into memory/).waitFor();
+  await page.locator('#transform-preview').getByText('001',{exact:true}).waitFor();
+}));
+test('IndexedDB adapter commits atomically and detects cross-connection revision conflict',()=>withPage(async page=>{
+  await page.goto(getBase()+'/aaiaw-core/.build/index.html');
+  const result=await page.evaluate(async()=>{
+    const ns='storage-test',first=await AAIAWCore.openIndexedProjectStorage(ns),second=await AAIAWCore.openIndexedProjectStorage(ns);
+    if(first.status!=='ok'||second.status!=='ok')return {first:first.status,second:second.status};
+    const a=AAIAWCore.createProjectStore(ns,first.value),b=AAIAWCore.createProjectStore(ns,second.value);
+    const dataset={id:'data',sourceLabel:'fictional.csv',columns:[{id:'id',header:'ID',sourceIndex:1,type:'text'}],rows:[{sourceRow:2,cells:{id:{raw:'001',value:'001',status:'value'}}}],provenance:[]};
+    const p={id:'example',name:'Example',dataset};
+    const saved=await a.save(p,null),loaded=await b.load('example');
+    if(saved.status!=='ok'||loaded.status!=='ok'){a.close();b.close();return {saved:saved.status,loaded:loaded.status};}
+    const changed=await b.save({...p,name:'Changed'},loaded.value.revision);
+    const stale=await a.save(p,saved.value.revision);
+    const final=await a.load('example');a.close();b.close();
+    return {saved:saved.status,changed:changed.status,stale:stale.status,final:final.status==='ok'?final.value.payload.name:null};
+  });
+  assert.deepEqual(result,{saved:'ok',changed:'ok',stale:'error',final:'Changed'});
+}));

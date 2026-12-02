@@ -13,9 +13,12 @@
     "src/validation.ts",
     "src/export.ts",
     "src/analytics.ts",
+    "src/storage.ts",
+    "src/browser-storage.ts",
     "demo/analytics.ts",
     "demo/transform.ts",
     "demo/mapping.ts",
+    "demo/storage.ts",
     "demo/boot.ts"
   ]
 }

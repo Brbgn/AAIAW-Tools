@@ -30,3 +30,6 @@ textarea { display: block; width: 100%; max-width: 100%; font: 14px/1.5 monospac
 
 #analytics-panel button { margin: 8px 8px 4px 0; }
 #analytics-status { overflow-wrap: anywhere; }
+
+#storage-panel button { margin: 8px 8px 4px 0; }
+#storage-status, #backup-preview { overflow-wrap: anywhere; }

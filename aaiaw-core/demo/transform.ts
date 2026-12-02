@@ -102,5 +102,5 @@ const AAIAWTransformPreview=(()=>{
     const a=document.createElement("a");a.href=url;a.download="aaiaw-normalized-data.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     status.textContent="CSV export prepared. "+result.diagnostics.map(d=>d.message).join(" ");
   });
-  return {setDataset};
+  return {setDataset,getDataset:()=>current};
 })();
