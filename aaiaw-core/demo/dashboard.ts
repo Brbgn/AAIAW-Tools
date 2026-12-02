@@ -6,14 +6,16 @@ const AAIAWDashboard=(()=>{
   const panel=el("dashboard-panel","section"),metric=el("dashboard-metric","select"),chart=el("dashboard-chart","div"),
     summary=el("dashboard-summary","div"),status=el("dashboard-status","p"),download=el("dashboard-xlsx","button");
   let analysis:AAIAWCore.AnalysisResult|undefined,definitions:readonly AAIAWCore.MetricDefinition[]=[],report:AAIAWCore.ReportTable|undefined,revision=0;
+  function clearChart(){chart.replaceChildren();AAIAWCore.setPreviewKeyboardRegion(chart);}
   function show(){
-    chart.replaceChildren();if(!analysis)return;const d=definitions.find(x=>x.id===metric.value);if(!d)return;
+    clearChart();if(!analysis)return;const d=definitions.find(x=>x.id===metric.value);if(!d)return;
     const model=AAIAWCore.metricChart(analysis,d);
     if(model.status!=="ok"){status.textContent=model.diagnostics.map(x=>x.message).join(" ");return;}
     AAIAWCore.renderMetricChart(chart,model.value);
+    AAIAWCore.setPreviewKeyboardRegion(chart,"Dashboard chart and values");
   }
   function setAnalysis(value?:AAIAWCore.AnalysisResult,defs:readonly AAIAWCore.MetricDefinition[]=[]){
-    revision++;analysis=value;definitions=defs;report=undefined;panel.hidden=!value;metric.replaceChildren();chart.replaceChildren();summary.replaceChildren();status.textContent="";download.disabled=true;
+    revision++;analysis=value;definitions=defs;report=undefined;panel.hidden=!value;metric.replaceChildren();clearChart();summary.replaceChildren();status.textContent="";download.disabled=true;
     if(!value)return;
     const cards:[string,string][]=[["Input rows",String(value.inputRows)],["Analysis groups",String(value.groups.length)],["Excluded group rows",String(value.excludedGroupRows)],["Defined metrics",String(defs.length)]];
     for(const [label,number] of cards){const item=document.createElement("div");item.className="core-kpi";const labelEl=document.createElement("p");labelEl.textContent=label;const numberEl=document.createElement("strong");numberEl.textContent=number;item.append(labelEl,numberEl);summary.append(item);}

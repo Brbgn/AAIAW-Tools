@@ -9,6 +9,8 @@
 
 ## Repository maintenance (unreleased)
 
+- Make wide raw data, KPI results and dashboard charts keyboard-scrollable in the hosted Studio.
+
 - Show Studio section links only when the corresponding panel is available.
 
 - Keep keyboard focus in hosted Meeting Tracker navigation when changing sections.

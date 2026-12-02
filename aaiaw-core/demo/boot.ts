@@ -30,6 +30,7 @@
   const preview: HTMLElement = previewElement;
   let session: AAIAWCore.ImportSession | undefined, revision = 0;
   let controller: AbortController | undefined;
+  function clearPreview(){preview.replaceChildren();AAIAWCore.setPreviewKeyboardRegion(preview);}
   function show(table: AAIAWCore.RawTable, diagnostics: readonly AAIAWCore.Diagnostic[]) {
     preview.replaceChildren();
     status.textContent = table.rows.length + " raw rows · " + table.columnCount + " columns · " + table.sheet +
@@ -51,13 +52,14 @@
       }
     }
     preview.append(grid);
+    AAIAWCore.setPreviewKeyboardRegion(preview,"Raw data preview");
     AAIAWMappingPreview.setTable(table);
   }
   async function selectSheet() {
     if (!session) return;
     controller?.abort(); controller = new AbortController();
     const current = ++revision;
-    AAIAWMappingPreview.setTable(); preview.replaceChildren(); status.textContent = "Reading selection…";
+    AAIAWMappingPreview.setTable(); clearPreview(); status.textContent = "Reading selection…";
     const result = await session.readSelection(selector.value, controller.signal);
     if (current !== revision) return;
     if (result.status === "ok") show(result.value, result.diagnostics);
@@ -66,7 +68,7 @@
   async function load() {
     controller?.abort(); controller = new AbortController();
     const current = ++revision;
-    AAIAWMappingPreview.setTable(); session = undefined; selector.replaceChildren(); selector.disabled = true; preview.replaceChildren();
+    AAIAWMappingPreview.setTable(); session = undefined; selector.replaceChildren(); selector.disabled = true; clearPreview();
     const file = fileInput.files?.[0];
     if (!file) { status.textContent = "Select a file."; return; }
     status.textContent = "Inspecting file…";
