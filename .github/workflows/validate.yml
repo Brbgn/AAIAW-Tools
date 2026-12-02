@@ -47,6 +47,20 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
         run: npm test
+      - name: Build and verify AAIAW Core
+        run: npm run core:check
+      - name: Test hosted and standalone Core demo
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: npm run core:browser
+      - name: Upload Core foundation preview
+        if: matrix.browser == 'chromium'
+        uses: actions/upload-artifact@v7
+        with:
+          name: aaiaw-core-foundation-preview
+          path: aaiaw-core/.build/index.html
+          if-no-files-found: error
+          retention-days: 7
   package:
     name: Validate release packaging
     runs-on: ubuntu-24.04

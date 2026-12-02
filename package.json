@@ -9,7 +9,10 @@
     "check:registry": "python3 scripts/generate_catalog.py --check",
     "lint": "eslint scripts/*.cjs",
     "format:check": "prettier --check eslint.config.mjs",
-    "audit": "npm audit --audit-level=high"
+    "audit": "npm audit --audit-level=high",
+    "core:build": "npm --prefix aaiaw-core run build",
+    "core:check": "npm --prefix aaiaw-core run check",
+    "core:browser": "node --test aaiaw-core/tests/browser.cjs"
   },
   "engines": {
     "node": ">=22"
@@ -19,6 +22,7 @@
     "playwright": "1.65.1",
     "pngjs": "7.0.0",
     "eslint": "10.16.0",
-    "prettier": "3.10.1"
+    "prettier": "3.10.1",
+    "typescript": "5.8.3"
   }
 }

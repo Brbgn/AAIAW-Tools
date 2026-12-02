@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outFile": ".build/demo.js"
+  },
+  "files": [
+    "src/contracts.ts",
+    "src/foundation.ts",
+    "demo/boot.ts"
+  ]
+}

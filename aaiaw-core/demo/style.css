@@ -1,0 +1,9 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #0a192d; color: #f1f7ff; font: 16px/1.6 system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 16px; }
+.eyebrow { color: #8edfc2; font-weight: 600; }
+h1 { margin: 0; font-size: clamp(2rem, 6vw, 3rem); }
+section { padding: 24px; border: 1px solid #375573; background: #112941; border-radius: 16px; }
+button { font: inherit; font-weight: 600; background: #9acaff; color: #0a192d; border: 0; border-radius: 10px; padding: 12px 16px; cursor: pointer; }
+button:focus-visible { outline: 3px solid #ffd596; outline-offset: 4px; }
+#result { color: #8edfc2; min-height: 1.6em; overflow-wrap: anywhere; }

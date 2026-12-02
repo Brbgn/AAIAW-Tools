@@ -1,0 +1,11 @@
+{
+  "name": "@aaiaw/core",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Local-first reusable AAIAW foundation; built with root development dependencies",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.demo.json --noEmit",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.demo.json && node scripts/build-demo.mjs",
+    "check": "npm run typecheck && npm run build && node --test tests/unit.test.cjs"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "none",
+    "lib": [
+      "ES2020",
+      "DOM"
+    ],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noEmitOnError": true,
+    "newLine": "lf",
+    "outFile": ".build/core.js",
+    "skipLibCheck": false,
+    "types": []
+  },
+  "files": [
+    "src/contracts.ts",
+    "src/foundation.ts"
+  ]
+}

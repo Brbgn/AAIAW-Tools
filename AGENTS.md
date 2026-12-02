@@ -28,3 +28,9 @@ Actual AI at Work is a public collection of practical educational tools for non-
 6. For a new episode use the [starter kit](templates/application-starter/README.md) and update [apps.json](apps.json), regenerate public pages with python3 scripts/generate_catalog.py, then validate registry-driven release packaging and run the [quality checks](docs/QUALITY_REPORTS.md). Avoid manual edits inside generated catalog regions.
 
 7. Follow the [repository layout](docs/REPOSITORY_MAP.md). Use registry demo and packaging fields for new episodes.
+
+## AAIAW Core
+
+- Read [Core architecture](docs/AAIAW_CORE_ARCHITECTURE.md) and [Core development guide](aaiaw-core/README.md) before adding a Core-powered app. Reuse tested modules rather than duplicating generic parsing, mapping, validation or export logic; keep application-specific business rules in the app.
+- Keep Core private to the repository for now. Use the root pinned TypeScript toolchain and lockfile, strict contracts and deterministic standalone builds. Add unit tests for new modules and hosted/offline browser tests for user-facing behavior. Run npm run core:check and npm run core:browser in addition to the existing required checks.
+- Do not silently migrate legacy apps, register the foundation demo as a public episode, or bump the collection release manifest. Version Core separately; preserve public paths and test each adopted version. New runtime libraries require explicit approval, notices and runtime SBOM coverage before distribution.
