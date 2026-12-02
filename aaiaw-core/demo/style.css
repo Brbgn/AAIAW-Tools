@@ -78,3 +78,16 @@ button:focus-visible { outline:3px solid var(--core-warning); }
 #workflow-panel input:not([type=file]) { width:100%; }
 #workflow-panel .preview { margin-top:12px; }
 @media print { .studio-nav { display:none !important; } }
+
+/* Keep narrow layouts usable without hiding document overflow. Long workflow
+   instructions and button captions must wrap; wide reports scroll locally. */
+main, section, .studio-example, .preview { min-width: 0; }
+section, .studio-note, .studio-nav a { overflow-wrap: anywhere; }
+button { max-width: calc(100% - 8px); white-space: normal; overflow-wrap: anywhere; }
+.studio-nav a { min-width: 0; max-width: 100%; }
+#workflow-panel label { overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  section { padding: 16px; }
+  .studio-example { padding: 10px; }
+  #workflow-panel input, #workflow-panel select { min-width: 0; max-width: 100%; }
+}

@@ -341,3 +341,16 @@ test('Workflow builder previews a filter without changing working data until con
   await page.getByRole('button',{name:'Reset transformations'}).click();
   assert.match(await page.locator('#transform-status').textContent(),/4 rows/);
 }));
+
+test('Studio workflow controls and populated reports fit a narrow viewport',()=>withPage(async page=>{
+  await page.goto(getBase()+'/aaiaw-core/.build/performance-studio.html');
+  async function checkWidth(){
+    const dimensions=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,document:document.documentElement.scrollWidth}));
+    assert.ok(dimensions.document<=dimensions.viewport+2,'Studio overflows narrow viewport: '+JSON.stringify(dimensions));
+  }
+  await checkWidth();
+  await page.getByRole('button',{name:'Load fictional example'}).click();
+  await page.getByRole('button',{name:'Preview workflow'}).click();
+  await page.locator('#workflow-status').getByText(/Preview complete/).waitFor();
+  await checkWidth();
+},{viewport:{width:390,height:844}}));
