@@ -1,0 +1,34 @@
+name: Bundled runtime advisories
+on:
+  schedule:
+    - cron: '23 7 * * 2'
+  push:
+    branches: [main]
+    paths:
+      - development/config/vendor-runtime.json
+      - development/scripts/runtime_advisories.py
+      - .github/workflows/runtime-advisories.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lookup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Check published advisories for bundled packages
+        shell: bash
+        run: |
+          status=0
+          python3 development/scripts/runtime_advisories.py > "$RUNNER_TEMP/runtime-advisories.md" || status=$?
+          cat "$RUNNER_TEMP/runtime-advisories.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          case "$status" in
+            0) ;;
+            1) echo "::warning::Published advisory matches need manual review. See the run summary." ;;
+            *) echo "::error::Runtime advisory lookup did not complete; no conclusion can be drawn."
+               echo "Runtime advisory lookup did not complete; no conclusion can be drawn." >> "$GITHUB_STEP_SUMMARY"
+               exit "$status" ;;
+          esac

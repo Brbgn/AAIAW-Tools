@@ -311,5 +311,34 @@ class WorkflowSecurityTests(unittest.TestCase):
         self.assertNotIn("uses:", report)
 
 
+class RuntimeAdvisoryTests(unittest.TestCase):
+    def lookup(self, result):
+        import json
+        from development.scripts.runtime_advisories import ENDPOINT, query_inventory
+
+        def request(req, timeout):
+            self.assertEqual(req.full_url, ENDPOINT)
+            self.assertEqual(req.method, "POST")
+            self.assertEqual(timeout, 30)
+            self.assertEqual(json.loads(req.data), {"queries": [
+                {"package": {"name": "jszip", "ecosystem": "npm"}, "version": "3.10.1"},
+                {"package": {"name": "pako", "ecosystem": "npm"}, "version": "1.0.5"},
+            ]})
+            return io.BytesIO(json.dumps(result).encode())
+
+        return query_inventory({"pako": {"version": "1.0.5"}, "jszip": {"version": "3.10.1"}},
+                               open_url=request)
+
+    def test_exact_pins_and_advisory_matching(self):
+        self.assertEqual(self.lookup({"results": [{"vulns": [{"id": "CVE-fixture"}]}, {}]}),
+                         {("jszip", "3.10.1"): ["CVE-fixture"], ("pako", "1.0.5"): []})
+
+    def test_lookup_rejects_incomplete_response(self):
+        for result in ({"results": [{}]}, {"results": [{"next_page_token": "fixture"}, {}]},
+                       {"results": [{"vulns": [{"id": "bad\nID"}]}, {}]}):
+            with self.assertRaises(ValueError):
+                self.lookup(result)
+
+
 if __name__ == "__main__":
     unittest.main()

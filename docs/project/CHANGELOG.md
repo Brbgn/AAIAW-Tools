@@ -5,6 +5,7 @@
 - Make privacy, support and private security reporting easier to find on the tools site.
 - Give the Complete Collection's offline launcher local walkthroughs for every tool and label the online update link.
 - Point tool guides to official downloads, complete the Episode 07 documentation links and explain how to verify downloads.
+- Check published advisories for the exact bundled runtime versions, separately from development dependencies.
 
 ## Collection 1.6.1 (Studio saved KPI settings)
 

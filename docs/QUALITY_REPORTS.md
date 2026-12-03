@@ -12,3 +12,9 @@ The [quality workflow](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/qu
 The [live smoke workflow](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/live-smoke.yml) starts on a push to main, then waits for GitHub to record a successful Pages deployment of that exact commit to the public site before running the live checks. A superseded commit is skipped. A wait or setup failure is visible in Actions but does not open a site alert. Weekly and manual runs check the current published site without waiting for a new deployment. These are point-in-time checks, not continuous uptime monitoring.
 
 Visual comparisons and release screenshots use a fixed dark color scheme so they are comparable to the existing baselines. Browser regression also exercises the light theme and system preference changes.
+
+## Bundled runtime advisories
+
+The [Bundled runtime advisories workflow](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/runtime-advisories.yml) queries [OSV](https://osv.dev/) for the exact npm versions in the [runtime inventory](../development/config/vendor-runtime.json). It runs weekly, on inventory/checker changes on main, and on demand. Only public package names and versions are sent. The existing npm audit covers the development lockfile, while the separate release checks verify bundled bytes and publish their SBOM.
+
+Matches produce a warning and advisory links for manual review; the workflow does not modify dependencies or open issues. If the lookup is unavailable or incomplete, the job fails without reporting a clean result. A successful lookup with no matches is not a security guarantee.
