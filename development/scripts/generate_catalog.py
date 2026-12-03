@@ -20,6 +20,8 @@ def load():
     apps = json.loads((ROOT / "development/config/apps.json").read_text(encoding="utf-8"))
     for key in ("episode", "slug", "asset", "screenshot"):
         assert len({a[key] for a in apps}) == len(apps), f"Duplicate {key}"
+    assert all(type(a.get("homepage_featured", False)) is bool for a in apps)
+    assert sum(a.get("homepage_featured", False) for a in apps) <= 1, "Only one homepage feature is allowed"
     names = [a["asset"] for a in apps] + [a["screenshot"] for a in apps]
     reserved = {"AAIAW-Complete-Collection.zip", "social-preview.png", "runtime-sbom.cdx.json", "SHA256SUMS.txt"}
     assert len(set(names)) == len(names) and not (set(names) & reserved)
@@ -93,6 +95,7 @@ def page(title, description, path, body):
 
 
 def outputs(apps):
+    homepage_apps = sorted(apps, key=lambda a: not a.get("homepage_featured", False))
     homepage = (ROOT / "index.html").read_text(encoding="utf-8")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     table = " · ".join(
@@ -126,7 +129,7 @@ def outputs(apps):
     urls = [SITE, SITE+"downloads.html", SITE+"tutorials.html", SITE+"status.html"] + [SITE+a["slug"]+"/" for a in apps]
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{xml_escape(url)}</loc></url>\n" for url in urls) + "</urlset>\n"
     return {
-        "index.html": replace_region(homepage, "APP_CATALOG", "\n".join(map(card, apps))),
+        "index.html": replace_region(homepage, "APP_CATALOG", "\n".join(map(card, homepage_apps))),
         "README.md": replace_region(replace_region(replace_region(readme, "APP_CATALOG", table), "APP_DETAILS", details), "APP_SCREENSHOTS", screenshots),
         "downloads.html": page("Downloads", "Download AAIAW standalone HTML tools and learning kits.", "downloads.html", downloads),
         "tutorials.html": page("Tutorials", "Try step-by-step fictional business workflow examples.", "tutorials.html", tutorials),

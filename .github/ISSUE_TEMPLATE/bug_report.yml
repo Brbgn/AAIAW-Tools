@@ -13,6 +13,7 @@ body:
       label: Affected tool
       options:
         # BEGIN REGISTERED TOOLS
+        - Can We Cover It? (07)
         - Excel Difference Detective (03)
         - SOP Knowledge Kit (04)
         - Meeting Intelligence & Action Tracker (05)

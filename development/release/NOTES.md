@@ -1,12 +1,9 @@
-## AAIAW Tools v1.3.1
+## AAIAW Tools v1.4.0
 
-This patch brings the recent hosted improvements to the downloadable tools.
+**Episode 07: Can We Cover It?** Check whether a new request fits by the deadline. See which periods are short, test moving or deferring eligible work or adding help, and copy a decision brief that spells out what needs approval.
 
-- **Complete Collection:** Extract the ZIP and open its root `index.html`. The four **Open tool** links now launch the apps directly while offline.
-- **Meeting Tracker:** Keep your place when navigating by keyboard, export only the rows shown, and avoid applying an older upload or backup after selecting a newer one. Restore shows the backup filename before confirmation.
-- **SOP Knowledge Kit:** Worked examples open their bundled fictional source files offline.
-- **Performance Management Studio:** Keyboard access is improved for wide results, and navigation shows only available steps.
+- Start with a fictional Thursday–Friday example or enter your own aggregate hours. Spare hours on a later day don't automatically cover an earlier gap.
+- Download `Can-We-Cover-It.html` and open it directly in a modern browser, or extract the Complete Collection ZIP and open its root `index.html`. No account, installation, or runtime network access is required.
+- The planner does not save entries automatically, schedule staff, or rank employees. Use fictional or approved aggregate data. Test downloads and local HTML with fictional data on a managed work device.
 
-**Before upgrading:** Export a JSON backup from Meeting Tracker and a working-project JSON backup from Studio, especially before changing folder, browser profile, or device. Review before restoring. Meeting Tracker replaces all workspaces in the destination copy and discards an unsaved draft; Studio replaces the working session, not a saved project. Keep original input files and Studio workflow recipes separately.
-
-No account, API key, or runtime installation is needed for the offline tools. Use fictional or approved data only.
+Episode 06, Performance Management Studio, remains available at its existing address and from the collection.

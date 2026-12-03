@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare team workload, available hours and what-if choices before making a commitment.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T8kaqST7K3QDOId5912Sg3iIcyfHeV74siprWYHHtS8=' 'sha256-w0HJku0rUjjCsgFrVa25z4lkOz4QIFffKYF6Jl7qbm4='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Can We Cover It? | AAIAW #07</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;--bg:#0a192d;--surface:#112941;--line:#375573;--text:#f1f7ff;--muted:#bbd0e5;--blue:#9acaff;--mint:#8edfc2;--warning:#ffd596;--danger:#ffb8ae;background:var(--bg);color:var(--text)}
+*{box-sizing:border-box}body{margin:0}main{max-width:1180px;margin:auto;padding:24px clamp(14px,4vw,36px) 48px}a{color:var(--blue)}:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:.88rem}.brand{font-weight:750;color:var(--text);text-decoration:none}.tag{color:var(--mint);font-size:.77rem;letter-spacing:.1em;font-weight:800;text-transform:uppercase}.brandmark{display:inline-grid;place-items:center;width:32px;height:32px;margin-right:8px;border-radius:9px;background:var(--mint);color:var(--bg)}
+.hero{padding:clamp(23px,5vw,47px) 0 24px}.hero h1{font-size:clamp(2.4rem,6.7vw,5.25rem);line-height:1;letter-spacing:-.055em;margin:8px 0 12px}.hero p{max-width:650px;font-size:1.04rem;margin:0;color:var(--muted)}
+.herofoot,.actions,.section-top,.summary-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.herofoot{margin-top:19px}.section-top,.summary-top{justify-content:space-between}
+button,input,select,textarea{font:inherit}button{cursor:pointer;min-height:42px;border:1px solid var(--line);border-radius:10px;background:#1a3b57;color:var(--text);font-weight:700;padding:7px 12px}button:hover:not(:disabled){background:#265577}button:disabled{opacity:.62;cursor:not-allowed}.primary{background:var(--mint);color:#08241f;border-color:var(--mint)}.primary:hover:not(:disabled){background:#acf0d8}.secondary{background:transparent}
+.panel{padding:clamp(13px,3vw,23px);border:1px solid var(--line);border-radius:17px;background:var(--surface);margin-bottom:15px;min-width:0}.panel h2{font-size:1.24rem;margin:0}.step{color:var(--mint);font-size:.8rem;margin-right:7px}.muted{color:var(--muted)}p.muted{margin:5px 0 14px}.small{font-size:.84rem}.pill{display:inline-block;background:#163952;border:1px solid #39617d;border-radius:20px;padding:3px 10px;color:var(--text);font-size:.82rem}.warning{color:var(--warning)}.bad{color:var(--danger)}.good{color:var(--mint)}[hidden]{display:none!important}
+#summary{background:linear-gradient(116deg,#113e4a,#132c49);border-color:#467587;margin-bottom:17px}#headline{font-size:clamp(1.25rem,3vw,1.8rem);margin:0 0 3px}#summary p{margin:3px 0 0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.stat{padding:10px;background:#0b2539;border:1px solid #365a73;border-radius:11px}.stat strong{display:block;font-size:1.25rem;overflow-wrap:anywhere}.stat span{font-size:.81rem;color:var(--muted)}
+#board{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:15px;align-items:start}.rowlist,.plan-list{display:grid;gap:8px}.bucket{display:grid;grid-template-columns:minmax(95px,1.1fr) repeat(4,minmax(57px,.9fr));gap:7px;align-items:end;border-bottom:1px solid #2e4a63;padding:0 0 8px}.bucket:last-child{border-bottom:0}.field{display:grid;gap:3px;min-width:0}.field span{font-size:.76rem;color:var(--muted);font-weight:700}.field input,.field select,textarea{min-width:0;width:100%;border:1px solid #5b7a99;background:#091d32;color:var(--text);border-radius:8px;padding:8px;min-height:41px}.field select{padding-inline:6px}.field input[name=label]{font-weight:700}.field input[aria-invalid=true],.field select[aria-invalid=true]{border:2px solid var(--danger)}.help{margin:8px 0 0;font-size:.83rem;color:var(--muted)}.problem{color:var(--danger);margin:8px 0;overflow-wrap:anywhere}
+.plan-row{border:1px solid var(--line);border-radius:10px;padding:9px;background:#0e2238}.plan-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.plan-remove{font-size:.82rem;min-height:34px;margin-top:8px}.suggestions{margin-top:13px;border-top:1px solid var(--line);padding-top:10px}.suggestions h3{margin:0 0 4px;font-size:1rem}.suggestions p{margin:0 0 8px}.suggestions button{font-size:.86rem;text-align:left}.suggestions .actions button{flex:1 1 175px}
+.results-wrap{overflow:auto}.results{border-collapse:collapse;width:100%;min-width:460px;margin:6px 0}.results th,.results td{border-bottom:1px solid var(--line);padding:8px;text-align:right}.results th:first-child,.results td:first-child{text-align:left;overflow-wrap:anywhere}.results thead th{color:var(--muted);font-size:.81rem}.results td{font-variant-numeric:tabular-nums}.results .name{max-width:180px}.results .delta{font-weight:730}.track{height:5px;border-radius:12px;background:#28445d;margin-top:4px;overflow:hidden}.track span{display:block;height:100%;background:var(--danger)}.track .covered{background:var(--mint)}
+#brief{width:100%;resize:vertical;min-height:138px;margin:9px 0;color:var(--text);font-size:.92rem}details{margin-top:12px}summary{cursor:pointer;font-weight:700}footer{color:var(--muted);font-size:.82rem;padding:5px 0}.copy{min-height:42px}
+@media(max-width:900px){#board{grid-template-columns:1fr}}
+@media(max-width:520px){.bucket{grid-template-columns:repeat(2,minmax(0,1fr));padding:9px;background:#0e2238;border:1px solid var(--line);border-radius:10px}.bucket .period{grid-column:1/-1}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats .stat{padding:6px}.stats strong{font-size:1rem}.stats span{font-size:.72rem}.herofoot button{flex:1 1 auto}.herofoot .pill{flex:1 1 100%;text-align:center}.results-wrap{border:1px solid var(--line);border-radius:8px}.results th,.results td{padding:6px}}
+@media print{body,main,.panel,#summary{background:white!important;color:black!important}a,.muted,.small,.tag,.step,footer{color:#333!important}button,#board,.herofoot,.copy,.suggestions,details{display:none!important}textarea{background:white;color:black;border:1px solid #555}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><a class="brand" href="https://brbgn.github.io/AAIAW-Tools/"><span class="brandmark" aria-hidden="true">A</span>Actual AI at Work</a><span class="tag">Episode 07 · v0.1.0</span></header>
+<section class="hero"><span class="tag">Manager decision tool</span><h1>Can We Cover It?</h1><p>Check whether your team can take on a new request by the deadline. See which periods are short, test what can move, and take a clear decision to your boss.</p>
+<div class="herofoot"><button type="button" class="primary" id="load-example">Load fictional example</button><button type="button" class="secondary" id="start-blank">Start blank</button><span class="pill" id="mode-label">Fictional example · Thu–Fri</span></div></section>
+<section class="panel" id="summary" aria-labelledby="headline"><div class="summary-top"><div><p class="tag">Coverage verdict</p><h2 id="headline" role="status">Enter your team hours</h2><p id="verdict-detail" aria-live="polite" class="muted small"></p></div></div>
+<div class="stats" id="stats"><div class="stat"><strong id="baseline-gap">0 h</strong><span>Baseline shortfall</span></div><div class="stat"><strong id="scenario-gap">0 h</strong><span>What-if shortfall</span></div><div class="stat"><strong id="scenario-spare">0 h</strong><span>What-if spare hours</span></div><div class="stat"><strong id="deferred-hours">0 h</strong><span>Deferred past deadline</span></div></div></section>
+<div id="board">
+<section class="panel" aria-labelledby="inputs-title"><div class="section-top"><h2 id="inputs-title"><span class="step">01</span>Enter team hours</h2><span class="pill">Through the deadline</span></div>
+<p class="muted small">Use team totals, not names or shifts. Enter productive hours after breaks, meetings and absences. <strong>Flexible work</strong> is a subset of the work already committed, not extra demand.</p>
+<div id="buckets" class="rowlist"></div><p id="input-error" class="problem small" aria-live="polite"></p>
+<div class="actions"><button type="button" id="add-period">+ Add period</button><button type="button" class="secondary" id="remove-period">Remove last period</button></div><p class="help">List periods in time order and stop at your deadline. Don't count commitments or request hours twice. Give them distinct labels. Hours allow up to two decimals. A blank number counts as 0.</p></section>
+<section class="panel" aria-labelledby="plan-title"><div class="section-top"><h2 id="plan-title"><span class="step">02</span>Build your what-if</h2><button type="button" class="secondary" id="clear-plan">Clear changes</button></div>
+<p class="muted small">Try moving flexible work to a later period, deferring it past the deadline, or adding proposed help. Changes are applied in order and still need approval.</p>
+<div id="plan" class="plan-list"></div><p id="plan-error" class="problem small" aria-live="polite"></p>
+<div class="actions"><button type="button" id="add-change">+ Add change</button></div>
+<div class="suggestions" id="suggestions"><h3>Try a next step</h3><p class="muted small" id="option-help"></p><div class="actions" id="options"></div></div>
+</section>
+</div>
+<section class="panel" aria-labelledby="comparison-title"><h2 id="comparison-title"><span class="step">03</span>Compare by period</h2>
+<p class="muted small">The total shortfall is the sum of each period’s gap. Spare hours on another day don’t erase it. A move changes workload in both periods; deferring removes work from this deadline only.</p>
+<div class="results-wrap" role="region" aria-label="Period comparison, scroll sideways if needed" tabindex="0">
+<table class="results"><thead><tr><th scope="col">Period</th><th scope="col">Baseline work / available</th><th scope="col">Baseline result</th><th scope="col">What-if work / available</th><th scope="col">What-if result</th></tr></thead><tbody id="results"></tbody></table>
+</div></section>
+<section class="panel" aria-labelledby="brief-title"><div class="section-top"><h2 id="brief-title">Decision brief</h2><div class="actions"><button type="button" id="copy-brief">Copy brief</button><button type="button" class="secondary" id="download-brief">Download .txt</button></div></div>
+<p class="muted small">Review the wording, then paste it into your own message. Nothing is sent from this page.</p>
+<textarea id="brief" rows="6" readonly aria-label="Decision brief text"></textarea><p id="copy-state" role="status" class="help"></p>
+<details><summary>What the result does and doesn’t mean</summary><p class="muted">This is an hours estimate, not a staffing schedule. Check any required skills, handoffs, queues and sign-offs separately. The tool assumes work you mark flexible can move or be deferred. Extra hours count only where you enter them. Any move, deferral or help still needs confirmation. No employee ranking, forecasting or automatic decisions.</p></details></section>
+<footer>No login, network requests or automatic saving. Entries disappear when the page is reloaded or closed. A downloaded brief stays wherever you save it. Use fictional or approved aggregate data.</footer>
+</main>
+<script id="coverage-model">
+'use strict';
+const Coverage = (() => {
+  const limits = Object.freeze({periods: 7, changes: 12, amount: 999900});
+  const fields = ['capacity', 'committed', 'ask', 'flex'];
+  const types = ['move', 'defer', 'help'];
+  const sum = (items, project) => items.reduce((all, item) => all + project(item), 0);
+  const delta = (row) => row.capacity - row.work;
+  const h = (n) => (n / 100).toFixed(2).replace(/\.?0+$/, '') + ' h';
+  const dateLabel = (label, i) => label.trim() || 'Period ' + (i + 1);
+  function amount(raw) {
+    const s = String(raw ?? '').trim().replace(',', '.');
+    if (!s) return 0;
+    if (!/^(?:\d{1,4}(?:\.\d{1,2})?|\.\d{1,2})$/.test(s)) return null;
+    const [whole, fraction=''] = s.split('.');
+    const result = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+    return result <= limits.amount ? result : null;
+  }
+  function evaluate(buckets, plan) {
+    const entryErrors = [];
+    const baseline = buckets.map((row, i) => {
+      const values = fields.map((field) => {
+        const val = amount(row[field]);
+        if (val === null) entryErrors.push({i, field, reason: 'Enter 0 to 9,999 hours with at most two decimals.'});
+        return val || 0;
+      });
+      const [capacity, committed, ask, flex] = values;
+      if (flex > committed) entryErrors.push({i, field:'flex', reason:'Flexible work cannot exceed committed work.'});
+      return {id: i, label: dateLabel(row.label, i), capacity, work: committed + ask, flex, ask, deferred:0};
+    });
+    const occurrences = new Map();
+    baseline.forEach((row) => {
+      const key = row.label.toLowerCase();
+      if (occurrences.has(key)) entryErrors.push({i:row.id,field:'label',reason:'Use a different period label.'});
+      else occurrences.set(key, row.id);
+    });
+    if (entryErrors.length) return {entryErrors};
+    const scenario = baseline.map((row) => ({...row}));
+    const planErrors = [];
+    const ledger = [];
+    plan.forEach((action, i) => {
+      if (!types.includes(action.type)) return;
+      const n = amount(action.hours);
+      const from = scenario[action.from];
+      const to = scenario[action.to];
+      let reason = '', field = 'hours';
+      if (!from) {reason = 'Choose a period.'; field = 'from';}
+      else if (n === null || n < 1) reason = 'Enter more than 0 and no more than 9,999 hours.';
+      else if (action.type === 'move' && (!to || action.to <= action.from)) {reason = 'Choose a later period. A move can’t happen within the same period.'; field = 'to';}
+      else if (action.type !== 'help' && n > from.flex) reason = 'Only ' + h(from.flex) + ' of flexible work remains in ' + from.label + '.';
+      if (reason) {planErrors.push({i, field, reason}); return;}
+      if (action.type === 'help') from.capacity += n;
+      else {
+        from.flex -= n;
+        from.work -= n;
+        if (action.type === 'move') to.work += n;
+        else from.deferred += n;
+      }
+      ledger.push({type:action.type, from:from.label, to:to?.label, n});
+    });
+    const shortfall = (rows) => sum(rows, (row) => Math.max(0, -delta(row)));
+    const spare = (rows) => sum(rows, (row) => Math.max(0, delta(row)));
+    const scope = sum(baseline, (row) => row.ask);
+    return {entryErrors, baseline, scenario, planErrors, ledger, scope,
+      baselineGap:shortfall(baseline), scenarioGap:shortfall(scenario), scenarioSpare:spare(scenario),
+      deferredTotal:sum(scenario, (row) => row.deferred)};
+  }
+  function nextActions(rows) {
+    const first = rows.find((row) => delta(row) < 0);
+    if (!first) return [];
+    const gap = -delta(first), options = [];
+    const later = rows.find((row) => row.id > first.id && delta(row) > 0);
+    if (later && first.flex) options.push({type:'move', from:first.id, to:later.id, n:Math.min(gap, first.flex, delta(later))});
+    if (first.flex) options.push({type:'defer', from:first.id, n:Math.min(gap, first.flex)});
+    options.push({type:'help', from:first.id, n:Math.min(gap, limits.amount)});
+    return options;
+  }
+  function decision(result) {
+    if (!result.scope) return 'No hours for the new request yet.';
+    if (result.scenarioGap) return h(result.scenarioGap) + ' still short';
+    if (result.deferredTotal) return 'Fits only if ' + h(result.deferredTotal) + ' of existing work moves past the deadline';
+    return result.ledger.length ? 'Covers the request if changes are approved' : 'Covers the request on these estimates';
+  }
+  function summary(result) {
+    if (!result.scope) return 'Enter hours for the new request to evaluate it.';
+    if (result.scenarioGap) {
+      const gaps = result.scenario.filter((row) => delta(row) < 0).map((row) => row.label + ': ' + h(-delta(row)));
+      return 'Short by period: ' + gaps.join(', ') + '.' + (result.deferredTotal ? ' Deferred: ' + h(result.deferredTotal) + ' still owed after the deadline.' : '');
+    }
+    if (result.deferredTotal) return 'Deferred work is still owed. Confirm the new deadline and any other changes before committing.';
+    return result.ledger.length ? 'All periods fit in this scenario. Confirm the changes before committing.' : 'All periods fit without moving work or adding help.';
+  }
+  function brief(result) {
+    const info = ['Decision: ' + decision(result) + '.', 'New request: ' + h(result.scope) + ' by the end of ' + result.baseline.at(-1).label + '. Baseline: ' + h(result.baselineGap) + ' short.',
+      summary(result)];
+    if (result.ledger.length) {
+      info.push('Changes to approve: ' + result.ledger.map((a) => a.type === 'move' ? 'move ' + h(a.n) + ' from ' + a.from + ' to ' + a.to
+        : a.type === 'defer' ? 'defer ' + h(a.n) + ' of ' + a.from + ' work past the deadline'
+          : 'add ' + h(a.n) + ' of help in ' + a.from).join('; ') + '.');
+    }
+    if (result.scenarioGap) {
+      info.push('Ask: approve more capacity in the periods above, reduce the scope, or move the deadline.');
+      if (result.deferredTotal) info.push('Also confirm a new due date for the work already deferred in this scenario.');
+    }
+    else if (result.deferredTotal) info.push('Ask: confirm the trade-offs above and agree a new due date for the deferred work before we commit.');
+    else if (result.ledger.length) info.push('Ask: confirm the trade-offs above before we commit.');
+    else info.push('Ask: confirm the scope and deadline before we commit.');
+    info.push('Estimate only. Confirm skills and handoffs separately.');
+    return info.join('\n');
+  }
+  return Object.freeze({limits, fields, amount, evaluate, nextActions, decision, summary, brief, delta, h});
+})();
+</script>
+<script>
+'use strict';
+(() => {
+  const C = Coverage, $ = (id) => document.getElementById(id);
+  const samples = () => [
+    {label:'Thursday',capacity:'12',committed:'10',ask:'8',flex:'6'},
+    {label:'Friday',capacity:'24',committed:'16',ask:'6',flex:'4'},
+  ];
+  const empty = (label) => ({label,capacity:'',committed:'',ask:'',flex:''});
+  let buckets = samples(), plan = [], demo = true, dirty = false;
+  const names = {label:'Period',capacity:'Available h',committed:'Committed h',ask:'New request h',flex:'Flexible h'};
+  const typeNames = {move:'Move flexible work later',defer:'Defer past the deadline',help:'Add help'};
+  function el(tag, text, cls) {
+    const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (cls) node.className = cls; return node;
+  }
+  function field(text, child, cls) {
+    const label = el('label', undefined, 'field' + (cls ? ' ' + cls : ''));
+    const heading = el('span', text);
+    label.append(heading, child); return label;
+  }
+  function input(k, value, accessible) {
+    const node = el('input'); node.type = 'text'; node.name = k; node.value = value;
+    node.maxLength = k === 'label' ? 32 : 8;
+    if (k !== 'label') {node.inputMode = 'decimal'; node.placeholder = '0';}
+    node.setAttribute('aria-label', accessible);
+    node.autocomplete = 'off';
+    return node;
+  }
+  function select(items, value, label) {
+    const node = el('select'); node.setAttribute('aria-label', label);
+    items.forEach(([key, text]) => {const option = el('option', text); option.value = key; node.append(option);});
+    node.value = String(value); return node;
+  }
+  function markUpdated() {dirty = true; if (demo) $('mode-label').textContent = 'Based on fictional example · edited';}
+  function renderBuckets() {
+    $('buckets').replaceChildren(...buckets.map((row, i) => {
+      const group = el('div', undefined, 'bucket');
+      ['label', ...C.fields].forEach((k) => {
+        const control = input(k, row[k], names[k] + ', period ' + (i+1));
+        control.id = 'b-' + i + '-' + k;
+        control.addEventListener('input', () => {
+          row[k] = control.value; markUpdated();
+          if (k === 'label') updatePeriodOptions();
+          update();
+        });
+        group.append(field(names[k], control, k === 'label' ? 'period' : ''));
+      });
+      return group;
+    }));
+    $('add-period').disabled = buckets.length >= C.limits.periods;
+    $('remove-period').disabled = buckets.length <= 1;
+  }
+  function labels() {return buckets.map((b, i) => [i, b.label.trim() || 'Period ' + (i+1)]);}
+  function updatePeriodOptions() {
+    document.querySelectorAll('#plan select[data-period]').forEach((s) => {
+      const opts = labels();
+      Array.from(s.options).forEach((option, i) => {if (opts[i]) option.textContent = opts[i][1];});
+    });
+  }
+  function renderPlan() {
+    $('plan').replaceChildren(...plan.map((a, i) => {
+      const row = el('div', undefined, 'plan-row'), grid = el('div', undefined, 'plan-fields');
+      const kind = select([['','Choose change'], ...Object.entries(typeNames)], a.type, 'Change type ' + (i+1));
+      const from = select(labels(), a.from, 'Source period, change ' + (i+1)); from.dataset.period = '1'; from.id = 'plan-from-' + i;
+      const to = select(labels(), a.to, 'Later period, change ' + (i+1)); to.dataset.period = '1'; to.id = 'plan-to-' + i;
+      const hrs = input('hours', a.hours, 'Hours, change ' + (i+1)); hrs.id = 'plan-hours-' + i;
+      const fromLabel = field('From period', from), toLabel = field('To period', to), hoursLabel = field('Hours', hrs);
+      function visibility() {
+        fromLabel.hidden = !a.type; hoursLabel.hidden = !a.type; toLabel.hidden = a.type !== 'move';
+        fromLabel.firstElementChild.textContent = a.type === 'help' ? 'Help in period' : 'From period';
+      }
+      visibility();
+      kind.addEventListener('change', () => {a.type = kind.value; visibility(); markUpdated(); update();});
+      from.addEventListener('change', () => {a.from = Number(from.value); markUpdated(); update();});
+      to.addEventListener('change', () => {a.to = Number(to.value); markUpdated(); update();});
+      hrs.addEventListener('input', () => {a.hours = hrs.value; markUpdated(); update();});
+      grid.append(field('Change ' + (i+1), kind), fromLabel, toLabel, hoursLabel);
+      const error = el('p', '', 'problem small'); error.id = 'a-' + i + '-error'; error.hidden = true;
+      const btn = el('button', 'Remove change ' + (i+1), 'secondary plan-remove'); btn.type = 'button';
+      btn.addEventListener('click', () => {plan.splice(i,1); markUpdated(); renderPlan(); update(); $('add-change').focus();});
+      row.append(grid, error, btn);
+      return row;
+    }));
+    $('add-change').disabled = plan.length >= C.limits.changes;
+    $('clear-plan').disabled = !plan.length;
+  }
+  function addAction(a) {
+    if (plan.length >= C.limits.changes) return;
+    plan.push(a); markUpdated(); renderPlan(); update();
+    const last = $('plan').lastElementChild;
+    last?.querySelector(a.type ? 'input' : 'select')?.focus();
+  }
+  function suggestionText(a, rows) {
+    const from = rows[a.from].label, to = rows[a.to]?.label;
+    if (a.type === 'move') return 'Move ' + C.h(a.n) + ' from ' + from + ' to ' + to;
+    if (a.type === 'defer') return 'Defer ' + C.h(a.n) + ' from ' + from;
+    return 'Add ' + C.h(a.n) + ' of help in ' + from;
+  }
+  function renderSuggestions(r) {
+    $('suggestions').hidden = !r.scope || !r.scenarioGap;
+    $('options').replaceChildren();
+    if ($('suggestions').hidden) return;
+    $('option-help').textContent = 'These options apply to the first short period in your current plan. Each button adds one change. Remove that change to try a different option from the same starting point.';
+    C.nextActions(r.scenario).forEach((a) => {
+      const button = el('button', suggestionText(a, r.scenario), 'secondary'); button.type = 'button';
+      button.disabled = plan.length >= C.limits.changes;
+      button.addEventListener('click', () => addAction({type:a.type,from:a.from,to:a.to ?? Math.min(a.from+1,buckets.length-1),hours:String(a.n/100)}));
+      $('options').append(button);
+    });
+  }
+  function addDelta(tr, amount, max) {
+    const td = el('td', undefined, 'delta ' + (amount < 0 ? 'bad' : 'good'));
+    td.append(el('span', amount < 0 ? C.h(-amount) + ' short' : amount > 0 ? C.h(amount) + ' spare' : 'Fits'));
+    const track = el('div', undefined, 'track'); track.setAttribute('aria-hidden','true');
+    const bar = el('span', undefined, amount >= 0 ? 'covered' : '');
+    bar.style.width = Math.min(100, Math.abs(amount)/max*100) + '%'; track.append(bar); td.append(track); tr.append(td);
+  }
+  function renderResults(r) {
+    const max = Math.max(100, ...r.baseline.map((x) => Math.abs(C.delta(x))), ...r.scenario.map((x) => Math.abs(C.delta(x))));
+    $('results').replaceChildren(...r.baseline.map((base, i) => {
+      const row = r.scenario[i], tr = el('tr'), th = el('th', base.label, 'name'); th.scope='row';
+      tr.append(th,el('td', C.h(base.work) + ' / ' + C.h(base.capacity)));
+      addDelta(tr,C.delta(base),max);
+      tr.append(el('td', C.h(row.work) + ' / ' + C.h(row.capacity)));
+      addDelta(tr,C.delta(row),max);
+      if (row.deferred) tr.lastElementChild.append(el('div', C.h(row.deferred) + ' deferred', 'warning small'));
+      return tr;
+    }));
+  }
+  function update() {
+    const r = C.evaluate(buckets,plan);
+    $('buckets').querySelectorAll('[aria-invalid]').forEach((x)=>{x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby');});
+    $('input-error').textContent = r.entryErrors.map((e) => 'Period ' + (e.i+1) + ', ' + names[e.field] + ': ' + e.reason).join(' ');
+    r.entryErrors.forEach((e)=>{const x=$('b-'+e.i+'-'+e.field); x?.setAttribute('aria-invalid','true'); x?.setAttribute('aria-describedby','input-error');});
+    const planErrs = r.planErrors || [];
+    $('plan').querySelectorAll('[aria-invalid]').forEach((x)=>{x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby');});
+    $('plan').querySelectorAll('.problem').forEach((p,i)=>{
+      const err=planErrs.find((e)=>e.i===i);
+      p.hidden = !err; p.textContent = err?.reason || '';
+      if (err) {
+        const issue = $('plan-'+err.field+'-'+i);
+        issue?.setAttribute('aria-invalid','true'); issue?.setAttribute('aria-describedby',p.id);
+      }
+    });
+    $('plan-error').textContent = planErrs.length ? 'Check the highlighted changes before using the what-if.' : '';
+    const invalid = r.entryErrors.length || planErrs.length;
+    $('stats').hidden=Boolean(invalid);
+    $('copy-state').textContent='';
+    if (invalid) {
+      $('headline').textContent='Fix the highlighted inputs';
+      $('verdict-detail').textContent='No verdict or decision brief until all values are valid.';
+      $('brief').value=''; $('results').replaceChildren(); $('suggestions').hidden=true;
+    } else {
+      $('headline').textContent=C.decision(r); $('verdict-detail').textContent=C.summary(r);
+      $('baseline-gap').textContent=C.h(r.baselineGap); $('scenario-gap').textContent=C.h(r.scenarioGap);
+      $('scenario-spare').textContent=C.h(r.scenarioSpare); $('deferred-hours').textContent=C.h(r.deferredTotal);
+      renderResults(r); renderSuggestions(r);
+      $('brief').value=r.scope ? C.brief(r) : '';
+    }
+    $('copy-brief').disabled=$('download-brief').disabled=Boolean(invalid || !r.scope);
+  }
+  function reset(example) {
+    if (dirty && !window.confirm('Replace the current hours and what-if changes?')) return;
+    buckets=example?samples():[empty('Monday'),empty('Tuesday'),empty('Wednesday'),empty('Thursday'),empty('Friday')];
+    plan=[]; demo=example; dirty=false;
+    $('mode-label').textContent=example?'Fictional example · Thu–Fri':'Your scenario · not saved';
+    renderBuckets(); renderPlan(); update();
+  }
+  $('load-example').addEventListener('click',()=>reset(true));
+  $('start-blank').addEventListener('click',()=>reset(false));
+  $('add-period').addEventListener('click',()=>{
+    if (buckets.length >= C.limits.periods) return;
+    buckets.push(empty('')); markUpdated(); renderBuckets(); renderPlan(); update();
+    $('b-'+(buckets.length-1)+'-label').focus();
+  });
+  $('remove-period').addEventListener('click',()=>{
+    if (buckets.length<=1) return;
+    const i=buckets.length-1;
+    const inUse=C.fields.some((k)=>String(buckets[i][k]).trim()) || plan.some((a)=>a.type && (a.from===i || (a.type==='move' && a.to===i)));
+    if (inUse && !window.confirm('Remove the last period and any changes that use it?')) return;
+    buckets.pop();
+    plan=plan.filter((a)=>!(a.type && (a.from===i || (a.type==='move' && a.to===i))));
+    plan.forEach((a)=>{if(a.from===i)a.from=i-1;if(a.to===i)a.to=i-1;});
+    markUpdated(); renderBuckets(); renderPlan(); update();
+    $('b-'+(buckets.length-1)+'-label').focus();
+  });
+  $('add-change').addEventListener('click',()=>addAction({type:'',from:0,to:Math.min(1,buckets.length-1),hours:''}));
+  $('clear-plan').addEventListener('click',()=>{
+    if (!window.confirm('Remove all what-if changes? Your team hours will stay.')) return;
+    plan=[]; markUpdated(); renderPlan(); update(); $('add-change').focus();
+  });
+  $('copy-brief').addEventListener('click', async()=>{
+    const s=$('brief'); if (!s.value) return;
+    try {
+      if (!navigator.clipboard?.writeText) throw Error('Clipboard unavailable');
+      const copy=s.value; await navigator.clipboard.writeText(copy);
+      if(s.value===copy)$('copy-state').textContent='Brief copied.';
+    } catch {
+      s.focus(); s.select(); $('copy-state').textContent='Copy didn’t go through automatically. Press Ctrl+C (Windows) or Command+C (Mac) to copy the selected text.';
+    }
+  });
+  $('download-brief').addEventListener('click',()=>{
+    if (!$('brief').value) return;
+    const url=URL.createObjectURL(new Blob([$('brief').value],{type:'text/plain;charset=utf-8'}));
+    const a=el('a'); a.href=url; a.download='AAIAW-07-decision-brief.txt'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),2000);
+    $('copy-state').textContent='Brief download requested.';
+  });
+  renderBuckets(); renderPlan(); update();
+})();
+</script>
+</body>
+</html>

@@ -5,6 +5,7 @@ AAIAW is designed as a set of educational examples. All bundled business scenari
 - **Excel Detective:** input files are read in the browser. Results are held in memory until the page closes or files are replaced; exported CSVs are saved by the user.
 - **SOP Kit:** example content is public. Downloaded files are stored wherever the user chooses.
 - **Meeting Tracker:** workspaces and meeting history are retained in browser localStorage, which is not encrypted by the app. Drafts are not persisted. Export backups to an approved location and delete workspaces when no longer needed. Browser profiles, private browsing and IT policies affect persistence.
+- **Can We Cover It?:** works with team-hour totals in memory only, without employee records or automatic saves. Reloading clears entries. Explicitly copied or downloaded briefs remain where you paste or save them.
 - **Performance Management Studio:** imports, analytics and workflows are local; no automatic persistence. Explicit IndexedDB saves and JSON backups may retain raw and normalized data and are not encrypted by AAIAW. Profiles and recipes may contain sensitive headings and filter constants. Browser policies can block or clear storage; deletion is not secure erasure. Exported files remain where the user saves them.
 - **AI exchange:** copying the generated prompt into another AI service shares its content, including relevant meeting notes and records, with that service. Review its terms, permissions and workplace policy independently.
 

@@ -70,6 +70,7 @@ test('Complete collection homepage opens each tool from a local file', async () 
     await page.goto(catalog);
     await page.getByRole('link', {name: 'Open tool: ' + app.name, exact: true}).click();
     assert.equal(page.url(), new URL(app.slug + '/index.html', catalog).href);
+    await page.waitForFunction(() => document.readyState === 'complete' && document.title.trim().length > 0);
     assert.ok(await page.title(), 'Expected an app document, not a local directory listing');
   }
 }));
@@ -83,3 +84,12 @@ test('Privacy guard blocks and detects external requests', async () => {
     });
   }), /Unexpected external network requests/);
 });
+
+test('Homepage shows the featured tool first without omitting newer episodes', async () => withPage(async page => {
+  const featured = registry.find(a => a.homepage_featured);
+  if (!featured) return;
+  await page.goto(getBase()+'/');
+  const links = page.getByRole('link',{name:/^Open tool:/});
+  assert.equal(await links.count(),registry.length);
+  assert.equal(await links.first().getAttribute('aria-label'),'Open tool: '+featured.name);
+}));
