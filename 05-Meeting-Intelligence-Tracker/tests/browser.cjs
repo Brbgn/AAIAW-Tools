@@ -88,3 +88,48 @@ test('Meeting: keyboard keeps its place when changing sections', async () => wit
   const next=nav.getByRole('button',{name:'Review',exact:true});
   assert.equal(await next.evaluate(el=>document.activeElement===el),true);
 }));
+
+test('Meeting: the latest file selection wins when reads complete out of order', async () => withPage(async page => {
+  await page.addInitScript(() => {
+    const nativeText=File.prototype.text;
+    const pending=new Map();
+    File.prototype.text=function() {
+      if (!this.name.startsWith('queued-')) return nativeText.call(this);
+      return new Promise((resolve,reject) => pending.set(this.name,{resolve,reject}));
+    };
+    window.settleUpload=(name,value,error=false) => {
+      const read=pending.get(name);
+      pending.delete(name);
+      if (error) read.reject(new Error(value));
+      else read.resolve(value);
+    };
+  });
+  await page.goto(getBase()+'/'+meeting+'/');
+  await createWorkspace(page,'Fictional upload test');
+  await section(page,'New meeting');
+  const select=(id,name) => page.locator(id).setInputFiles({name,mimeType:'text/plain',buffer:Buffer.from('Fictional example')});
+  await select('#textfile','queued-old.txt');
+  await select('#textfile','queued-new.txt');
+  await select('#jsonfile','queued-response.json');
+  await page.evaluate(() => {
+    window.settleUpload('queued-old.txt','Older notes');
+    window.settleUpload('queued-response.json','Independent response');
+    window.settleUpload('queued-new.txt','Latest notes');
+  });
+  assert.equal(await page.locator('#notes').inputValue(),'Latest notes');
+  assert.equal(await page.locator('#response').inputValue(),'Independent response');
+
+  await select('#textfile','queued-obsolete.txt');
+  await select('#textfile','queued-current.txt');
+  await page.evaluate(() => {
+    window.settleUpload('queued-current.txt','Current notes');
+    window.settleUpload('queued-obsolete.txt','Superseded read failed',true);
+  });
+  assert.equal(await page.locator('#notes').inputValue(),'Current notes');
+  assert.doesNotMatch(await page.locator('#notice').textContent(),/Superseded read failed/);
+
+  await select('#textfile','queued-manual.txt');
+  await page.locator('#notes').fill('Manual edit after selection');
+  await page.evaluate(() => window.settleUpload('queued-manual.txt','Delayed notes'));
+  assert.equal(await page.locator('#notes').inputValue(),'Manual edit after selection');
+}));

@@ -9,6 +9,8 @@
 
 ## Repository maintenance (unreleased)
 
+- Keep the latest Meeting Tracker notes or AI-response upload when files are selected in quick succession.
+
 - Clarify that the hosted tools may have newer fixes than versioned downloads.
 
 - Make wide raw data, KPI results and dashboard charts keyboard-scrollable in the hosted Studio.
