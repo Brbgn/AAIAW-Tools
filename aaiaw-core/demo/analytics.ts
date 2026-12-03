@@ -20,7 +20,8 @@ const AAIAWAnalyticsPreview=(()=>{
     const label=document.createElement("label");label.append(document.createTextNode(labelText+" "));
     const item=document.createElement(tag);label.append(item);parent.append(label);return item;
   }
-  function invalidate(){AAIAWDashboard.setAnalysis();configuration=undefined;out.replaceChildren();AAIAWCore.setPreviewKeyboardRegion(out);status.textContent=dataset?"Configure and calculate metrics. Confirm the row grain and metric meaning first.":"";}
+  function clearResults(){AAIAWDashboard.setAnalysis();out.replaceChildren();AAIAWCore.setPreviewKeyboardRegion(out);}
+  function invalidate(){clearResults();configuration=undefined;status.textContent=dataset?"Configure and calculate metrics. Confirm the row grain and metric meaning first.":"";}
   function addMetric(){
     if(!dataset||controls.length>=AAIAWCore.ANALYTICS_LIMITS.metrics)return;
     const id="metric_"+(++serial),box=document.createElement("fieldset");box.className="mapping-field";
@@ -46,7 +47,14 @@ const AAIAWAnalyticsPreview=(()=>{
     remove.addEventListener("click",()=>{controls=controls.filter(c=>c.id!==id);box.remove();invalidate();});
     fields.append(box);controls.push({id,box,name,unit,aggregation,field,denominator,scale,direction,target,weight,missing,zero});invalidate();
   }
-  function setDataset(value?:AAIAWCore.Dataset){
+  function setDataset(value?:AAIAWCore.Dataset,keepSettings=false){
+    // A sort or row subset can reuse the same field choices, but not the old results.
+    if(keepSettings&&dataset&&value&&dataset.columns.length===value.columns.length&&
+      dataset.columns.every((column,i)=>column.id===value.columns[i]?.id&&column.type===value.columns[i]?.type)){
+      dataset=value;clearResults();
+      status.textContent="Working rows changed. KPI settings are kept; calculate again for current results.";
+      return;
+    }
     dataset=value;panel.hidden=!value;controls=[];serial=0;fields.replaceChildren();confirmed.checked=false;
     options(group,[["","All rows"],...(value?.columns??[]).map(c=>[c.id,c.id] as const)]);
     options(grain,[["","No declared key (confirm independent rows)"],...(value?.columns??[]).map(c=>[c.id,c.id] as const)]);

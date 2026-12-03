@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Compare team workload, available hours and what-if choices before making a commitment.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs=' 'sha256-T8kaqST7K3QDOId5912Sg3iIcyfHeV74siprWYHHtS8=' 'sha256-w0HJku0rUjjCsgFrVa25z4lkOz4QIFffKYF6Jl7qbm4='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs=' 'sha256-T8kaqST7K3QDOId5912Sg3iIcyfHeV74siprWYHHtS8=' 'sha256-kYn5SIRMmCl1nJoHKoSSO+LESI3GaqH4k31d1La5AVk='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Can We Cover It? | AAIAW #07</title>
 <!-- BEGIN AAIAW APPEARANCE -->
 <style id="aaiaw-appearance-style">:root {
@@ -171,7 +171,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;min-height:42px;
 <p class="muted small">Review the wording, then paste it into your own message. Nothing is sent from this page.</p>
 <textarea id="brief" rows="6" readonly aria-label="Decision brief text"></textarea><p id="copy-state" role="status" class="help"></p>
 <details><summary>What the result does and doesn’t mean</summary><p class="muted">This is an hours estimate, not a staffing schedule. Check any required skills, handoffs, queues and sign-offs separately. The tool assumes work you mark flexible can move or be deferred. Extra hours count only where you enter them. Any move, deferral or help still needs confirmation. No employee ranking, forecasting or automatic decisions.</p></details></section>
-<footer>No login or automatic saving of your entries. The theme preference is saved locally when available. Entries disappear when the page is reloaded or closed. A downloaded brief stays wherever you save it. Use fictional or approved aggregate data.</footer>
+<footer>No login or automatic saving of your entries. The theme preference is saved locally when available. Entries disappear when the page is reloaded or closed. Your browser may warn before you leave an edited plan. A downloaded brief stays wherever you save it. Use fictional or approved aggregate data.</footer>
 </main>
 <script id="coverage-model">
 'use strict';
@@ -320,6 +320,9 @@ const Coverage = (() => {
     node.value = String(value); return node;
   }
   function markUpdated() {dirty = true; if (demo) $('mode-label').textContent = 'Based on fictional example · edited';}
+  window.addEventListener('beforeunload',e=>{
+    if(dirty){e.preventDefault();e.returnValue='';}
+  });
   function renderBuckets() {
     $('buckets').replaceChildren(...buckets.map((row, i) => {
       const group = el('div', undefined, 'bucket');

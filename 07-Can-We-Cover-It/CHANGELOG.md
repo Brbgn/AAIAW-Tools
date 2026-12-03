@@ -1,5 +1,9 @@
 # Can We Cover It? changelog
 
+## Unreleased
+
+- Warn before reloading or leaving an edited plan when the browser supports it, without saving inputs.
+
 ## 0.1.0 (2026-12-03)
 
 - Add a standalone capacity what-if planner with team-hour estimates, unnetted per-period deficits, flexible work moves and deferrals, and explicit extra help.

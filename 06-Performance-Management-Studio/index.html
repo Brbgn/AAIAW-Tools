@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TT/8/C/QBsGolKHQNvcFE9j//KLDNEndrMccPwMFtSc=' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs='; style-src 'sha256-adwGmxBSgSOO1nDTJ0GSuV1dpL5aiDxRjyXyNO2XgvQ=' 'sha256-UAggeqE8fESYAMmQOVePW+5PbYQXNWzyFV4bqVt2Sek='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4BOc64as2XTp1Pp6ejzz7++NtFnFOFh3shX3U+ksOYM=' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs='; style-src 'sha256-adwGmxBSgSOO1nDTJ0GSuV1dpL5aiDxRjyXyNO2XgvQ=' 'sha256-UAggeqE8fESYAMmQOVePW+5PbYQXNWzyFV4bqVt2Sek='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Performance Management Studio | AAIAW #06</title>
 <!-- BEGIN AAIAW APPEARANCE -->
 <style id="aaiaw-appearance-style">:root {
@@ -3251,7 +3251,8 @@ const AAIAWAnalyticsPreview = (() => {
         parent.append(label);
         return item;
     }
-    function invalidate() { AAIAWDashboard.setAnalysis(); configuration = undefined; out.replaceChildren(); AAIAWCore.setPreviewKeyboardRegion(out); status.textContent = dataset ? "Configure and calculate metrics. Confirm the row grain and metric meaning first." : ""; }
+    function clearResults() { AAIAWDashboard.setAnalysis(); out.replaceChildren(); AAIAWCore.setPreviewKeyboardRegion(out); }
+    function invalidate() { clearResults(); configuration = undefined; status.textContent = dataset ? "Configure and calculate metrics. Confirm the row grain and metric meaning first." : ""; }
     function addMetric() {
         if (!dataset || controls.length >= AAIAWCore.ANALYTICS_LIMITS.metrics)
             return;
@@ -3302,7 +3303,15 @@ const AAIAWAnalyticsPreview = (() => {
         controls.push({ id, box, name, unit, aggregation, field, denominator, scale, direction, target, weight, missing, zero });
         invalidate();
     }
-    function setDataset(value) {
+    function setDataset(value, keepSettings = false) {
+        // A sort or row subset can reuse the same field choices, but not the old results.
+        if (keepSettings && dataset && value && dataset.columns.length === value.columns.length &&
+            dataset.columns.every((column, i) => column.id === value.columns[i]?.id && column.type === value.columns[i]?.type)) {
+            dataset = value;
+            clearResults();
+            status.textContent = "Working rows changed. KPI settings are kept; calculate again for current results.";
+            return;
+        }
         dataset = value;
         panel.hidden = !value;
         controls = [];
@@ -3479,8 +3488,8 @@ const AAIAWTransformPreview = (() => {
         text.textContent = "Key " + id + ": " + r.duplicateGroups + " duplicate groups, " + r.duplicateExcess + " excess rows, " + r.unusableKeys + " unusable keys. Required cell issues: " + r.requiredIssues + ".";
         summary.prepend(text);
     }
-    function render() {
-        AAIAWAnalyticsPreview.setDataset(current);
+    function render(keepKpiSettings = false) {
+        AAIAWAnalyticsPreview.setDataset(current, keepKpiSettings);
         AAIAWWorkflowPreview.setDataset(current);
         panel.hidden = !current;
         exportButton.disabled = !current;
@@ -3508,13 +3517,13 @@ const AAIAWTransformPreview = (() => {
             })]), "First 20 transformed rows (up to 10 fields)");
         quality();
     }
-    function commit(result) {
+    function commit(result, keepKpiSettings = false) {
         if (result.status !== "ok") {
             showError(result);
             return;
         }
         current = result.value;
-        render();
+        render(keepKpiSettings);
         status.textContent = current.rows.length + " rows · " + current.columns.length + " fields. " + result.diagnostics.map(d => d.message).join(" ");
     }
     function setDataset(dataset) {
@@ -3531,7 +3540,7 @@ const AAIAWTransformPreview = (() => {
         if (!field)
             return;
         if (["missing", "invalid", "unavailable"].includes(op)) {
-            commit(AAIAWCore.filterRows(current, { columnId: field.id, operator: op }));
+            commit(AAIAWCore.filterRows(current, { columnId: field.id, operator: op }), true);
             return;
         }
         let typed = value.value;
@@ -3549,10 +3558,10 @@ const AAIAWTransformPreview = (() => {
             }
             typed = value.value === "true";
         }
-        commit(AAIAWCore.filterRows(current, { columnId: field.id, operator: op, value: typed }));
+        commit(AAIAWCore.filterRows(current, { columnId: field.id, operator: op, value: typed }), true);
     });
     el("apply-sort", "button").addEventListener("click", () => { if (current)
-        commit(AAIAWCore.sortRows(current, [{ columnId: column.value, direction: sort.value === "desc" ? "desc" : "asc" }])); });
+        commit(AAIAWCore.sortRows(current, [{ columnId: column.value, direction: sort.value === "desc" ? "desc" : "asc" }]), true); });
     el("apply-select", "button").addEventListener("click", () => { if (current)
         commit(AAIAWCore.selectColumns(current, Array.from(selected.querySelectorAll("input:checked")).map(i => i.value))); });
     el("dedup-first", "button").addEventListener("click", () => {
@@ -3565,7 +3574,7 @@ const AAIAWTransformPreview = (() => {
         }
         if (!window.confirm("Remove " + result.value.removed + " duplicate rows by " + column.value + "? Unusable keys are retained. Reset can restore the original mapped dataset."))
             return;
-        commit(AAIAWCore.success(result.value.dataset, result.diagnostics));
+        commit(AAIAWCore.success(result.value.dataset, result.diagnostics), true);
         status.textContent += " Removed " + result.value.removed + " duplicate rows.";
     });
     el("reset-transform", "button").addEventListener("click", () => { if (initial)
@@ -3923,6 +3932,7 @@ const AAIAWStoragePreview = (() => {
             throw new Error("Missing storage control: " + id);
         return found;
     }
+    const notRestored = "Original source file, pinned reference and workflow recipe are not included. Save a recipe separately.";
     const namespace = "core-preview", mode = el("storage-mode", "p"), status = el("storage-status", "p"), id = el("project-id", "input"), name = el("project-name", "input"), list = el("saved-projects", "select"), backup = el("backup-file", "input"), preview = el("backup-preview", "p"), save = el("save-project", "button"), load = el("load-project", "button"), remove = el("delete-project", "button"), restore = el("restore-backup", "button");
     let store, selected, pending, busy = false;
     function message(r) { status.textContent = r.diagnostics.map(d => d.message).join(" "); }
@@ -4091,7 +4101,7 @@ const AAIAWStoragePreview = (() => {
             message(p);
             return;
         }
-        if (!window.confirm("Download a JSON backup containing full normalized and raw cell values, configuration and source metadata? Save only in an approved location."))
+        if (!window.confirm("Download a JSON backup containing full normalized and raw cell values, configuration and source metadata? Original source file, pinned reference and workflow recipe are not included. Save only in an approved location."))
             return;
         const r = AAIAWCore.encodeProjectBackup({ namespace, schemaVersion: 1, coreVersion: AAIAWCore.VERSION, revision: 1, payload: p.value });
         if (r.status !== "ok") {
@@ -4121,13 +4131,13 @@ const AAIAWStoragePreview = (() => {
             return;
         }
         pending = r.value;
-        preview.textContent = "Validated backup: " + r.value.payload.name + " · " + r.value.payload.dataset.rows.length + " rows · " + r.value.payload.dataset.columns.length + " fields · schema " + r.value.schemaVersion + ". No data has been replaced.";
+        preview.textContent = "Validated backup: " + r.value.payload.name + " · " + r.value.payload.dataset.rows.length + " rows · " + r.value.payload.dataset.columns.length + " fields · schema " + r.value.schemaVersion + ". Restores normalized working data" + (r.value.payload.analysis ? ", KPI settings" : "") + (r.value.payload.profile ? ", mapping profile" : "") + ". " + notRestored + " No data has been replaced.";
         status.textContent = "Review backup before restoring.";
     }));
     restore.addEventListener("click", () => void run(async () => {
         if (!pending)
             return;
-        if (!window.confirm("Restore the reviewed backup into the working session? This replaces the current working dataset but does not overwrite any saved project."))
+        if (!window.confirm("Restore the reviewed backup? This replaces the working dataset and clears the current source, reference and recipe. Saved projects are not overwritten."))
             return;
         apply(pending);
         selected = undefined;

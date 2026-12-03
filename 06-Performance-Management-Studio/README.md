@@ -22,9 +22,9 @@ The hosted Studio shows section links as their panels become available. Open a f
 - Set the actual header row and map fields, explicit types, units, decimal/date conventions and percentage representation. Save a reusable mapping profile after confirmation.
 - Review missing, invalid and unavailable cells. Filter, sort, select columns or explicitly deduplicate. To join, pin a reference dataset, then import and map the left dataset. Right keys must be unique.
 - Define KPI numerator/denominator, aggregation, grouping, unique row grain, targets, weights and missing/zero-denominator rules. Ratio metrics use summed numerator divided by summed denominator, not an unweighted mean of individual percentages.
-- Calculate and review metrics. Use the dashboard and export CSV, typed XLSX or browser print/PDF.
+- Calculate and review metrics. Use the dashboard and export CSV, typed XLSX or browser print/PDF. After sorting, filtering or deduplicating rows, the Studio keeps your KPI settings and clears the old results. Select Calculate metrics again to update the report.
 - Build a reusable recipe, attach reviewed KPI configuration, preview and confirm output. Load a saved profile and recipe separately when a new export arrives. Recipes do not auto-run.
-- Optional project storage is session-only or explicit browser persistence. Persistent browser saves and JSON backups are not encrypted by AAIAW and can contain source data. Keep backups in an approved location and review their metadata before restoring.
+- Optional project storage is session-only or explicit browser persistence. Persistent browser saves and JSON backups are not encrypted by AAIAW and can contain source data. Keep backups in an approved location and review what will be restored: the normalized data and any saved KPI settings or mapping profile, not the original file, pinned reference or workflow recipe. Save the recipe separately.
 
 ## Important boundaries
 

@@ -3,6 +3,7 @@ const AAIAWStoragePreview=(()=>{
   function el<K extends keyof HTMLElementTagNameMap>(id:string,tag:K):HTMLElementTagNameMap[K]{
     const found=document.getElementById(id);if(!found||found.tagName.toLowerCase()!==tag)throw new Error("Missing storage control: "+id);return found as HTMLElementTagNameMap[K];
   }
+  const notRestored="Original source file, pinned reference and workflow recipe are not included. Save a recipe separately.";
   const namespace="core-preview",mode=el("storage-mode","p"),status=el("storage-status","p"),id=el("project-id","input"),name=el("project-name","input"),
     list=el("saved-projects","select"),backup=el("backup-file","input"),preview=el("backup-preview","p"),
     save=el("save-project","button"),load=el("load-project","button"),remove=el("delete-project","button"),restore=el("restore-backup","button");
@@ -84,7 +85,7 @@ const AAIAWStoragePreview=(()=>{
   }));
   el("download-backup","button").addEventListener("click",()=>{
     if(busy)return;const p=snapshot();if(p.status!=="ok"){message(p);return;}
-    if(!window.confirm("Download a JSON backup containing full normalized and raw cell values, configuration and source metadata? Save only in an approved location."))return;
+    if(!window.confirm("Download a JSON backup containing full normalized and raw cell values, configuration and source metadata? Original source file, pinned reference and workflow recipe are not included. Save only in an approved location."))return;
     const r=AAIAWCore.encodeProjectBackup({namespace,schemaVersion:1,coreVersion:AAIAWCore.VERSION,revision:1,payload:p.value});
     if(r.status!=="ok"){message(r);return;}download(r.value);status.textContent="Backup prepared. No persistent save was performed.";
   });
@@ -96,12 +97,12 @@ const AAIAWStoragePreview=(()=>{
     const r=AAIAWCore.decodeProjectBackup(await file.text(),namespace);
     if(revision!==backupRevision)return;
     if(r.status!=="ok"){message(r);return;}
-    pending=r.value;preview.textContent="Validated backup: "+r.value.payload.name+" · "+r.value.payload.dataset.rows.length+" rows · "+r.value.payload.dataset.columns.length+" fields · schema "+r.value.schemaVersion+". No data has been replaced.";
+    pending=r.value;preview.textContent="Validated backup: "+r.value.payload.name+" · "+r.value.payload.dataset.rows.length+" rows · "+r.value.payload.dataset.columns.length+" fields · schema "+r.value.schemaVersion+". Restores normalized working data"+(r.value.payload.analysis?", KPI settings":"")+(r.value.payload.profile?", mapping profile":"")+". "+notRestored+" No data has been replaced.";
     status.textContent="Review backup before restoring.";
   }));
   restore.addEventListener("click",()=>void run(async()=>{
     if(!pending)return;
-    if(!window.confirm("Restore the reviewed backup into the working session? This replaces the current working dataset but does not overwrite any saved project."))return;
+    if(!window.confirm("Restore the reviewed backup? This replaces the working dataset and clears the current source, reference and recipe. Saved projects are not overwritten."))return;
     apply(pending);selected=undefined;list.value="";pending=undefined;backup.value="";preview.textContent="";
     status.textContent="Backup restored into memory. Save explicitly under a new ID, or load a saved project before replacing it.";
   }));

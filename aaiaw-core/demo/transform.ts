@@ -32,8 +32,8 @@ const AAIAWTransformPreview=(()=>{
     const text=document.createElement("p");text.textContent="Key "+id+": "+r.duplicateGroups+" duplicate groups, "+r.duplicateExcess+" excess rows, "+r.unusableKeys+" unusable keys. Required cell issues: "+r.requiredIssues+".";
     summary.prepend(text);
   }
-  function render(){
-    AAIAWAnalyticsPreview.setDataset(current);
+  function render(keepKpiSettings=false){
+    AAIAWAnalyticsPreview.setDataset(current,keepKpiSettings);
     AAIAWWorkflowPreview.setDataset(current);
     panel.hidden=!current;exportButton.disabled=!current;excelButton.disabled=!current;
     if(!current){preview.replaceChildren();summary.replaceChildren();selected.replaceChildren();return;}
@@ -46,9 +46,9 @@ const AAIAWTransformPreview=(()=>{
     })]),"First 20 transformed rows (up to 10 fields)");
     quality();
   }
-  function commit(result:AAIAWCore.Result<AAIAWCore.Dataset>){
+  function commit(result:AAIAWCore.Result<AAIAWCore.Dataset>,keepKpiSettings=false){
     if(result.status!=="ok"){showError(result);return;}
-    current=result.value;render();status.textContent=current.rows.length+" rows · "+current.columns.length+" fields. "+result.diagnostics.map(d=>d.message).join(" ");
+    current=result.value;render(keepKpiSettings);status.textContent=current.rows.length+" rows · "+current.columns.length+" fields. "+result.diagnostics.map(d=>d.message).join(" ");
   }
   function setDataset(dataset?:AAIAWCore.Dataset){
     initial=dataset?{...dataset,id:"preview-"+(++serial)}:undefined;current=initial;render();
@@ -58,23 +58,23 @@ const AAIAWTransformPreview=(()=>{
     if(!current)return;const field=current.columns.find(c=>c.id===column.value);
     const op=operator.value as AAIAWCore.FilterOperator;
     if(!field)return;
-    if(["missing","invalid","unavailable"].includes(op)){commit(AAIAWCore.filterRows(current,{columnId:field.id,operator:op}));return;}
+    if(["missing","invalid","unavailable"].includes(op)){commit(AAIAWCore.filterRows(current,{columnId:field.id,operator:op}),true);return;}
     let typed:AAIAWCore.CellScalar=value.value;
     if(field.type==="number"||field.type==="duration"){
       if(!value.value.trim()||!Number.isFinite(Number(value.value))){status.textContent="Enter a normalized decimal-dot number.";return;}typed=Number(value.value);
     }else if(field.type==="boolean"){
       if(!["true","false"].includes(value.value)){status.textContent="Enter true or false.";return;}typed=value.value==="true";
     }
-    commit(AAIAWCore.filterRows(current,{columnId:field.id,operator:op,value:typed}));
+    commit(AAIAWCore.filterRows(current,{columnId:field.id,operator:op,value:typed}),true);
   });
-  el("apply-sort","button").addEventListener("click",()=>{if(current)commit(AAIAWCore.sortRows(current,[{columnId:column.value,direction:sort.value==="desc"?"desc":"asc"}]));});
+  el("apply-sort","button").addEventListener("click",()=>{if(current)commit(AAIAWCore.sortRows(current,[{columnId:column.value,direction:sort.value==="desc"?"desc":"asc"}]),true);});
   el("apply-select","button").addEventListener("click",()=>{if(current)commit(AAIAWCore.selectColumns(current,Array.from(selected.querySelectorAll<HTMLInputElement>("input:checked")).map(i=>i.value)));});
   el("dedup-first","button").addEventListener("click",()=>{
     if(!current)return;
     const result=AAIAWCore.deduplicateRows(current,[column.value],"first");
     if(result.status!=="ok"){showError(result);return;}
     if(!window.confirm("Remove "+result.value.removed+" duplicate rows by "+column.value+"? Unusable keys are retained. Reset can restore the original mapped dataset."))return;
-    commit(AAIAWCore.success(result.value.dataset,result.diagnostics));
+    commit(AAIAWCore.success(result.value.dataset,result.diagnostics),true);
     status.textContent+=" Removed "+result.value.removed+" duplicate rows.";
   });
   el("reset-transform","button").addEventListener("click",()=>{if(initial)commit(AAIAWCore.success(initial));});
