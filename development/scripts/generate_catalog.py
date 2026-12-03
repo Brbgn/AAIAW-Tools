@@ -65,7 +65,7 @@ def app_link(label, href, app, primary=False):
 
 def card(a):
     links = (
-        app_link("Open tool", a["slug"] + "/", a, primary=True),
+        app_link("Open tool", a["slug"] + "/index.html", a, primary=True),
         app_link("Guide and examples", GITHUB + "blob/main/" + a["guide"], a),
         app_link("Download", RELEASE + a["asset"], a),
     )

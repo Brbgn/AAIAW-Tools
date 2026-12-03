@@ -49,7 +49,7 @@ test('Catalog action links name the destination tool and retain their URLs', asy
   for (const [route, actions] of links) {
     await page.goto(getBase() + route);
     for (const app of registry) {
-      const expected = {tool: app.slug + '/', guide: repo + 'blob/main/' + app.guide,
+      const expected = {tool: app.slug + (route === '/' ? '/index.html' : '/'), guide: repo + 'blob/main/' + app.guide,
                         asset: repo + 'releases/latest/download/' + app.asset};
       for (const [label, target] of actions) {
         const link = page.getByRole('link', {name: label + ': ' + app.name, exact: true});
@@ -58,6 +58,19 @@ test('Catalog action links name the destination tool and retain their URLs', asy
         assert.equal(await link.getAttribute('href'), expected[target]);
       }
     }
+  }
+}));
+
+test('Complete collection homepage opens each tool from a local file', async () => withPage(async (page, context) => {
+  const {pathToFileURL} = require('node:url');
+  const path = require('node:path');
+  const catalog = pathToFileURL(path.join(root, 'index.html')).href;
+  await context.route(/^https?:\/\//, route => route.abort());
+  for (const app of registry) {
+    await page.goto(catalog);
+    await page.getByRole('link', {name: 'Open tool: ' + app.name, exact: true}).click();
+    assert.equal(page.url(), new URL(app.slug + '/index.html', catalog).href);
+    assert.ok(await page.title(), 'Expected an app document, not a local directory listing');
   }
 }));
 

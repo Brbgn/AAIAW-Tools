@@ -1,13 +1,11 @@
 # AAIAW changelog
 
-## Collection 1.3.0 (Episode 06 launch)
+## Collection 1.3.1 (offline maintenance)
 
-- Add Performance Management Studio v0.1.0, powered by AAIAW Core v0.4.2, as an early public educational preview.
-- Provide local import, mapping, transformations, data quality, KPI analytics, reusable workflows, dashboards and CSV/XLSX reports.
-- Register the new tool, actual screenshot and standalone download; expand runtime SBOM, tutorials and public regression coverage.
-- Preserve Episodes 03, 04 and 05 unchanged. Core remains pre-1.0.
+- Open all four apps directly from the extracted Complete Collection homepage without a web server.
+- Bring the hosted keyboard, Meeting Tracker export and backup, and offline SOP fixes to the downloadable collection.
 
-## Repository maintenance (unreleased)
+### Repository maintenance
 
 - Confirm the selected Meeting Tracker backup by name and ignore pending restores when superseded or when leaving the Data screen.
 
@@ -36,7 +34,7 @@
 - Add Performance Management Studio to the public bug form and put private security reporting and fictional-data guidance in both issue forms.
 - Clarify offline setup and safe backup handling, and repair the privacy and download links in GitHub’s rendered security policy.
 
-## Repository automation improvements (unreleased)
+### Repository automation
 
 - Enforce conservative HTML size and Excel benchmark limits using the existing quality workflow; publish the observed measurements.
 - Add a credential-safe, verification-only option for the Dependabot merge token.
@@ -48,6 +46,13 @@
 - Block and detect outbound HTTP(S) and WebSocket traffic during existing fictional-data browser tests; add a positive-control privacy test.
 - Open or update a dedicated issue for failed live-site functional verification, with a link to the run.
 - Show quality and live smoke workflow badges on the generated project status page.
+
+## Collection 1.3.0 (Episode 06 launch)
+
+- Add Performance Management Studio v0.1.0, powered by AAIAW Core v0.4.2, as an early public educational preview.
+- Provide local import, mapping, transformations, data quality, KPI analytics, reusable workflows, dashboards and CSV/XLSX reports.
+- Register the new tool, actual screenshot and standalone download; expand runtime SBOM, tutorials and public regression coverage.
+- Preserve Episodes 03, 04 and 05 unchanged. Core remains pre-1.0.
 
 ## Collection 1.2.2 (2026-11-30)
 
