@@ -168,3 +168,34 @@ test('Episode 06: keyboard can scroll raw, KPI and dashboard results',()=>withPa
   await page.locator('#source-file').setInputFiles([]);
   assert.equal(await raw.count(),0);
 },{viewport:{width:320,height:844}}));
+
+test('Episode 06: sorting and filtering keep KPI settings but clear old results',()=>withPage(async(page,context)=>{
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(path.join(root,slug,'index.html')).href);
+  await page.getByRole('button',{name:'Load fictional example'}).click();
+  await page.locator('#preview-workflow').click();
+  await page.locator('#workflow-status').getByText(/Preview complete/).waitFor();
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('#apply-workflow').click();
+  const names=()=>page.getByLabel('Metric name').evaluateAll(inputs=>inputs.map(input=>input.value));
+  const original=await names();
+  assert.equal(original[0],'Customer satisfaction');
+  assert.equal(original.length,2);
+  await page.locator('#calculate-metrics').click();
+  await page.locator('#dashboard-panel').waitFor();
+  await page.locator('#sort-direction').selectOption('desc');
+  await page.locator('#apply-sort').click();
+  assert.deepEqual(await names(),original);
+  assert.equal(await page.locator('#dashboard-panel').isVisible(),false);
+  assert.equal(await page.locator('#analytics-output table').count(),0);
+  await page.locator('#transform-column').selectOption('team');
+  await page.locator('#filter-value').fill('B');
+  await page.locator('#apply-filter').click();
+  assert.deepEqual(await names(),original);
+  await page.locator('#calculate-metrics').click();
+  await page.locator('#analytics-output').getByText('50.00 %',{exact:true}).waitFor();
+  assert.match(await page.locator('#analytics-status').textContent(),/1 groups · 2 input rows/);
+  page.once('dialog',dialog=>dialog.accept());
+  await page.getByRole('button',{name:'Load fictional example'}).click();
+  assert.equal((await names())[0],'Metric 1');
+}));

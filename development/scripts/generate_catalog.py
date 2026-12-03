@@ -137,12 +137,12 @@ def outputs(apps):
     tutorials = ('<header class="intro"><p class="kicker">Walkthroughs</p><h1>Try the fictional examples</h1>'
                  '<p>Open a tool and follow its checklist. Your checkmarks are not saved.</p></header>')
     status = ('<header class="intro"><p class="kicker">Builds and versions</p><h1>Project status</h1>'
-              '<p>Check published tool versions and the latest GitHub runs. This page does not monitor uptime.</p></header>'
-              '<table class="status-table" aria-label="Published tool versions"><thead><tr><th scope="col">Tool</th><th scope="col">Version</th></tr></thead><tbody>')
+              '<p>Check online tool versions and the latest GitHub runs. Offline downloads are separate release files. This page does not monitor uptime.</p></header>'
+              '<table class="status-table" aria-label="Online tool versions"><thead><tr><th scope="col">Tool</th><th scope="col">Online version</th></tr></thead><tbody>')
     for a in apps:
         tool = a["slug"] + "/"
         guide = GITHUB + "blob/main/" + a["guide"]
-        downloads += (f'<section class="tool"><div><p class="tag">{esc(a["kind"])} · v{esc(a["version"])}</p><h2>{esc(a["name"])}</h2><p>{esc(a["description"])}</p></div>'
+        downloads += (f'<section class="tool"><div><p class="tag">{esc(a["kind"])} · Online v{esc(a["version"])}</p><h2>{esc(a["name"])}</h2><p>{esc(a["description"])}</p></div>'
                       f'<div class="links"><a href="{RELEASE}{esc(a["asset"])}">Download {esc(a["asset"])}</a>'
                       + app_link("Open online", tool, a) + app_link("Instructions", guide, a) + '</div></section>')
         tutorials += f'<section class="tutorial"><h2>{esc(a["name"])}</h2><div class="links">' + app_link("Open the tool", tool, a) + app_link("Full guide", guide, a) + '</div>'

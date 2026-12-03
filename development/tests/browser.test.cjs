@@ -30,8 +30,13 @@ test('Registry-generated download catalog and tutorial checklist', async () => w
   await page.goto(getBase()+'/downloads.html');
   assert.equal(await page.getByText('Downloads come from the latest published release. The online tools may have newer fixes, and downloaded files do not update automatically.',{exact:true}).count(),1);
   for(const app of apps){
-    assert.equal(await page.getByRole('link',{name:'Download '+app.asset,exact:true}).count(),1);
+    const card=page.locator('section.tool').filter({has:page.getByRole('heading',{name:app.name,exact:true})});
+    assert.equal(await card.getByRole('link',{name:'Download '+app.asset,exact:true}).count(),1);
+    assert.ok((await card.locator('.tag').textContent()).includes('Online v'+app.version));
   }
+  // The status page displays network-served GitHub badges; verify the generated label without loading them.
+  const statusHtml=await fs.readFile(path.join(root,'status.html'),'utf8');
+  assert.match(statusHtml,/<th scope="col">Online version<\/th>/);
   await page.goto(getBase()+'/tutorials.html');
   assert.equal(await page.getByRole('checkbox').count(),apps.reduce((n,a)=>n+a.tutorial.length,0));
   const first=page.getByRole('checkbox').first();

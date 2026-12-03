@@ -17,7 +17,7 @@
 
 ## Available tools and learning kits
 
-Choose a tool to open it in your browser, or use its guide and download links below. The standalone HTML downloads do not require installation; extract ZIP learning kits before opening them. Some workflows use a separate AI assistant.
+Choose a tool to open it in your browser, or use its guide and download links below. The standalone HTML downloads do not require installation; extract ZIP learning kits before opening them. Some workflows use a separate AI assistant. The tool versions below describe the online builds. Offline files come from the latest published release and may not include newer online fixes.
 
 <!-- BEGIN APP_CATALOG -->
 [**#07 Can We Cover It?**](https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/) · [**#06 Performance Management Studio**](https://brbgn.github.io/AAIAW-Tools/06-Performance-Management-Studio/) · [**#05 Meeting Intelligence & Action Tracker**](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/) · [**#04 SOP Knowledge Kit**](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/) · [**#03 Excel Difference Detective**](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/)
