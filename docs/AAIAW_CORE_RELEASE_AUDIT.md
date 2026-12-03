@@ -32,3 +32,7 @@ CI results and benchmark observations are review evidence, not assumed outcomes.
 ## Episode 06 publication follow-up
 
 Maintainer approved preparing the public Episode 06 launch and confirmed the candidate HTML opens on their laptop. The release PR registers an early public preview (Studio 0.1.0, Core 0.4.2), adds the generated-artifact equality gate and updates the collection SBOM and documentation. No claim of stable Core 1.0, native Excel verification or corporate security approval. Review the actual release screenshot, test the fictional workbook in native Excel and require all CI checks before merge. The exact embedded pako version remains unverified; existing bundled attribution and SBOM disclosure are retained. The public launch remains conditional on approval and successful Pages/release publication.
+
+## Later dependency provenance follow-up
+
+The pako version was unverified during the historical review above. It was subsequently verified as **1.0.5** by comparing all 16 embedded Browserify module bodies with the official npm package, cross-checking the upstream JSZip release lockfile and reproducing the minified script. See the [third-party notices and verification record](policies/THIRD_PARTY_NOTICES.md). This does not revise the historical release decision or imply approval for corporate use.

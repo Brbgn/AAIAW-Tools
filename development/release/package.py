@@ -36,20 +36,62 @@ def add_files(archive, paths, root=ROOT):
         archive.write(path, relative.as_posix())
 
 
+def verify_runtime_vendor(root=ROOT):
+    """Check the exact reviewed script in both distributable applications."""
+    vendor = json.loads((root / "development/config/vendor-runtime.json").read_text(encoding="utf-8"))
+    version = vendor["jszip"]["version"]
+    expected = vendor["jszip"]["bundleSha256"]
+    script = re.compile(rb"<script(?:\s[^>]*)?>([\s\S]*?)</script>")
+    marker = f"JSZip v{version} -".encode("ascii")
+    source = (root / "03-Excel-Difference-Detective/index.html").read_bytes()
+    matches = [
+        body for body in map(bytes.strip, script.findall(source))
+        if body.startswith(b"/*!") and marker in body
+    ]
+    if len(matches) != 1 or hashlib.sha256(matches[0]).hexdigest() != expected:
+        raise ValueError("Excel Difference Detective's JSZip does not match the reviewed npm bundle.")
+    studio = (root / "06-Performance-Management-Studio/index.html").read_bytes()
+    matches_in_studio = [
+        body for body in map(bytes.strip, script.findall(studio))
+        if body.startswith(b"/*!") and marker in body
+    ]
+    # Studio combines the complete vendor script and the compiled Core script.
+    if len(matches_in_studio) != 1 or not matches_in_studio[0].startswith(matches[0] + b"\n"):
+        raise ValueError("Performance Management Studio does not contain the reviewed JSZip bundle.")
+    return vendor
+
+
 def main():
     manifest = json.loads((ROOT / "development/release/manifest.json").read_text(encoding="utf-8"))
     assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"]), "Invalid release version"
     assert (ROOT / manifest["notes"]).is_file()
+    vendor = verify_runtime_vendor()
     OUT.mkdir(exist_ok=True)
+    jszip = vendor["jszip"]
+    pako = vendor["pako"]
+    jszip_purl = f"pkg:npm/jszip@{jszip['version']}"
+    pako_purl = f"pkg:npm/pako@{pako['version']}"
     sbom = {
         "bomFormat": "CycloneDX",
         "specVersion": "1.5",
         "version": 1,
         "metadata": {"component": {"type": "application", "name": "AAIAW Tools", "version": manifest["version"]}},
         "components": [
-            {"type": "library", "name": "JSZip", "version": "3.10.1", "purl": "pkg:npm/jszip@3.10.1", "licenses": [{"license": {"id": "MIT"}}], "description": "Bundled in Excel Difference Detective and Performance Management Studio (the same JSZip bundle)."},
-            {"type": "library", "name": "pako", "licenses": [{"license": {"id": "MIT"}}], "description": "Bundled by JSZip in Excel Difference Detective and Performance Management Studio; exact embedded version not independently verified."}
-        ]
+            {
+                "type": "library", "name": "JSZip", "version": jszip["version"],
+                "bom-ref": jszip_purl, "purl": jszip_purl, "licenses": [{"license": {"id": "MIT"}}],
+                "hashes": [{"alg": "SHA-256", "content": jszip["bundleSha256"]}],
+                "externalReferences": [{"type": "distribution", "url": jszip["packageUrl"]}],
+                "description": "SHA-256 identifies the standalone minified JSZip script (surrounding whitespace excluded)."
+            },
+            {
+                "type": "library", "name": "pako", "version": pako["version"],
+                "bom-ref": pako_purl, "purl": pako_purl, "licenses": [{"license": {"id": "MIT"}}],
+                "externalReferences": [{"type": "distribution", "url": pako["packageUrl"]}],
+                "description": "Bundled by JSZip in Excel Difference Detective and Performance Management Studio."
+            }
+        ],
+        "dependencies": [{"ref": jszip_purl, "dependsOn": [pako_purl]}]
     }
     (OUT / "runtime-sbom.cdx.json").write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
     apps = json.loads((ROOT / "development/config/apps.json").read_text(encoding="utf-8"))
@@ -94,6 +136,7 @@ def main():
                 required_paths = {
                     "development/config/apps.json",
                     "development/config/performance-budgets.json",
+                    "development/config/vendor-runtime.json",
                     "development/release/manifest.json",
                     "development/release/NOTES.md",
                     "development/release/package.py",

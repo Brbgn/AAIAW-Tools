@@ -20,7 +20,7 @@ jobs:
       scope: ${{ steps.scope.outputs.scope }}
       release_published: ${{ steps.scope.outputs.release_published }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
           fetch-depth: 2
@@ -53,7 +53,7 @@ jobs:
           AAIAW_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           AAIAW_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python3 development/scripts/validation_scope.py
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         if: steps.scope.outputs.scope != 'docs-only'
         with:
           node-version: '22'
@@ -69,7 +69,7 @@ jobs:
         run: sha256sum core.js demo.js index.html performance-studio.html public-studio.html > SHA256SUMS.txt
       - name: Share verified Core build within this run
         if: steps.scope.outputs.scope != 'docs-only'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: aaiaw-core-verified-build
           path: |
@@ -94,7 +94,7 @@ jobs:
     env:
       BROWSER: chromium
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/browser-regression
@@ -110,7 +110,7 @@ jobs:
     env:
       BROWSER: firefox
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/browser-regression
@@ -126,7 +126,7 @@ jobs:
     env:
       BROWSER: webkit
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - uses: ./.github/actions/browser-regression
@@ -137,10 +137,10 @@ jobs:
     needs: repository
     if: needs.repository.outputs.scope != 'docs-only'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
@@ -150,7 +150,7 @@ jobs:
       - name: Verify release checksums
         working-directory: release-assets
         run: sha256sum --check SHA256SUMS.txt
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         id: preview
         # Keep PR/manual previews and assets for a new release. Existing
         # releases are immutable; do not retain another identical-purpose ZIP.
@@ -181,10 +181,10 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: aaiaw-release-assets
           path: release-assets
@@ -201,7 +201,7 @@ jobs:
           fi
       - name: Attest release asset provenance
         if: steps.release.outputs.new == 'true'
-        uses: actions/attest-build-provenance@v4
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
         with:
           subject-path: release-assets/*
       - name: Publish only a new manifest version

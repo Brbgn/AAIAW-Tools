@@ -1,5 +1,6 @@
-"""Unit tests for the conservative dependency merge policy."""
+"""Tests for repository automation, safe dependency updates and workflow policy."""
 import io
+import re
 import subprocess
 import tempfile
 import unittest
@@ -232,6 +233,41 @@ class CatalogPresentationTests(unittest.TestCase):
                     self.assertIn("**Early public preview**", details.split(heading)[1].split("## AAIAW #")[0])
         self.assertEqual(positions, sorted(positions))
         self.assertEqual([app["episode"] for app in apps], sorted((app["episode"] for app in apps), reverse=True))
+
+
+class WorkflowSecurityTests(unittest.TestCase):
+    root = Path(__file__).resolve().parents[2]
+
+    def test_external_actions_are_pinned_to_full_commit_shas(self):
+        files = sorted((self.root / ".github/workflows").glob("*.y*ml"))
+        files += sorted((self.root / ".github/actions").glob("**/action.y*ml"))
+        external = []
+        for path in files:
+            text = path.read_text(encoding="utf-8")
+            for ref in re.findall(r"^\s*(?:-\s*)?uses:\s*[\x27\x22]?([^\s#\x27\x22]+)", text, re.MULTILINE):
+                if not ref.startswith("./"):
+                    external.append(ref)
+                    with self.subTest(path=path, ref=ref):
+                        self.assertRegex(ref, r"^[^@]+@[0-9a-f]{40}$")
+        self.assertTrue(external, "No external action references were inspected")
+
+    def test_live_smoke_issue_write_is_isolated_and_requires_verification_failure(self):
+        text = (self.root / ".github/workflows/live-smoke.yml").read_text(encoding="utf-8")
+        workflow, jobs = text.split("\njobs:\n", 1)
+        smoke, report = jobs.split("\n  report:\n", 1)
+        self.assertIn("permissions:\n  contents: read\n", workflow)
+        self.assertNotIn("issues: write", workflow + smoke)
+        self.assertNotIn("GH_TOKEN:", workflow + smoke)
+        self.assertIn("verification_outcome: ${{ steps.verify.outcome }}", smoke)
+        self.assertIn("id: verify", smoke)
+        self.assertIn("needs: smoke", report)
+        self.assertIn(
+            "if: ${{ always() && !cancelled() && needs.smoke.result == 'failure' "
+            "&& needs.smoke.outputs.verification_outcome == 'failure' }}",
+            report,
+        )
+        self.assertIn("permissions:\n      issues: write\n", report)
+        self.assertNotIn("uses:", report)
 
 
 if __name__ == "__main__":
