@@ -243,6 +243,7 @@ const $=id=>document.getElementById(id);
 const state={old:null,new:null,changes:[],totals:null,filter:'all',show:150,warnings:[]};
 const fileRequests={old:0,new:0};
 const MAX_ROWS=125000,MAX_COLUMNS=201,MAX_FILE_BYTES=25*1024*1024,MAX_XML_BYTES=32*1024*1024;
+const MAX_ZIP_ENTRIES=2000,MAX_SHEETS=100,MAX_CELLS=500000,MAX_TEXT_CHARS=10*1024*1024,MAX_FIELD_CHARS=262144;
 let sheetRequest=0;
 const UNAVAILABLE_FORMULA=Object.freeze({unavailableFormula:true});
 const excelExt=/\.xlsx$/i;const csvExt=/\.csv$/i;
@@ -251,70 +252,130 @@ function clean(v){return v===UNAVAILABLE_FORMULA?'Formula result unavailable':St
 function norm(s){return clean(s).trim().toLowerCase().replace(/\s+/g,' ')}
 function escaped(s){return clean(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function sheetByName(obj,name){return obj?.sheets?.find(s=>s.name===name)}
-function parseXML(s){let doc=(new DOMParser).parseFromString(s,'application/xml');if(doc.getElementsByTagName('parsererror').length)throw Error('The workbook contains invalid XML.');return doc}
+function parseXML(text,root){
+ if(/<!DOCTYPE|<!ENTITY/i.test(text))throw Error('Workbook XML declarations for DTDs or entities are not supported.');
+ const doc=new DOMParser().parseFromString(text,'application/xml');
+ if(doc.documentElement.localName!==root||doc.getElementsByTagName('parsererror').length)throw Error('The workbook contains invalid XML.');
+ return doc.documentElement;
+}
 function localElements(node,name){return Array.from(node.getElementsByTagName('*')).filter(n=>n.localName===name)}
 function direct(node,name){return Array.from(node?.children||[]).find(n=>n.localName===name)}
 function columnNum(label){let v=0;for(const ch of label.toUpperCase()){let n=ch.charCodeAt(0)-64;if(n<1||n>26)return -1;v=v*26+n;}return v-1}
-function resolvedPath(target){let t=target.replace(/^\/+/, '');if(t.startsWith('xl/'))return t;let parts=['xl'];for(let k of t.split('/')){if(k==='..')parts.pop();else if(k!=='.'&&k)parts.push(k)}return parts.join('/')}
-function readBoundedXml(entry){
+function resolvedPath(target){
+ const name=target.startsWith('/')?target.slice(1):target.startsWith('xl/')?target:'xl/'+target;
+ if(!/^xl\/worksheets\/[A-Za-z0-9_.-]+\.xml$/i.test(name)||name.includes('..'))throw Error('Unsupported worksheet path.');
+ return name;
+}
+function readBoundedXml(entry,budget){
  return new Promise((resolve,reject)=>{
   const chunks=[];let total=0,stopped=false;const stream=entry.internalStream('uint8array');
-  stream.on('data',chunk=>{if(stopped)return;total+=chunk.length;if(total>MAX_XML_BYTES){stopped=true;stream.pause();reject(Error('Workbook XML exceeds the 32 MiB safety limit. Reduce the selected worksheet or shared strings.'));return}chunks.push(chunk)});
+  stream.on('data',chunk=>{if(stopped)return;total+=chunk.length;budget.used+=chunk.length;if(budget.used>MAX_XML_BYTES){stopped=true;stream.pause();reject(Error('Combined workbook XML exceeds the 32 MiB safety limit. Reduce the selected worksheet or shared strings.'));return}chunks.push(chunk)});
   stream.on('error',reject);stream.on('end',()=>{if(stopped)return;try{const bytes=new Uint8Array(total);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length}resolve(new TextDecoder('utf-8',{fatal:true}).decode(bytes))}catch(e){reject(e)}});stream.resume();
  });
 }
 async function loadXlsx(file){
  let z;
  try{z=await JSZip.loadAsync(await file.arrayBuffer())}catch(e){throw Error('Could not open the .xlsx workbook. Check that it is a valid, unprotected Excel file.')}
+ const entries=Object.entries(z.files);
+ if(entries.length>MAX_ZIP_ENTRIES)throw Error('Workbook has too many ZIP entries (limit: 2,000).');
+ for(const [name,entry] of entries){
+  if(name.startsWith('/')||name.includes('\\')||name.split('/').includes('..')||
+     (entry.unsafeOriginalName!==undefined&&entry.unsafeOriginalName!==name))throw Error('Workbook contains an unsupported ZIP entry path.');
+ }
+ const metadata={used:0};
  const workbookEntry=z.file('xl/workbook.xml');if(!workbookEntry)throw Error('This .xlsx file does not contain a standard workbook.');
- const workbook=parseXML(await readBoundedXml(workbookEntry));
+ const workbook=parseXML(await readBoundedXml(workbookEntry,metadata),'workbook');
  const relEntry=z.file('xl/_rels/workbook.xml.rels');if(!relEntry)throw Error('Workbook sheet relationships were not found.');
- const relDoc=parseXML(await readBoundedXml(relEntry));
- const rels=new Map(localElements(relDoc,'Relationship').map(r=>[r.getAttribute('Id'),{target:r.getAttribute('Target'),type:r.getAttribute('Type'),external:r.getAttribute('TargetMode')==='External'}]));
- let sharedPromise;
+ const relDoc=parseXML(await readBoundedXml(relEntry,metadata),'Relationships');
+ const rels=new Map();
+ for(const r of relDoc.children){
+  if(r.localName!=='Relationship')continue;
+  const id=r.getAttribute('Id');
+  if(!id||rels.has(id))throw Error('Invalid workbook relationship.');
+  rels.set(id,{target:r.getAttribute('Target'),type:r.getAttribute('Type'),external:r.getAttribute('TargetMode')?.toLowerCase()==='external'});
+ }
+ let sharedPromise,sheetTail=Promise.resolve();
  function getShared(){
-  if(!sharedPromise)sharedPromise=(async()=>{const shared=[];const entry=z.file('xl/sharedStrings.xml');if(entry){const doc=parseXML(await readBoundedXml(entry));for(const si of localElements(doc,'si'))shared.push(localElements(si,'t').map(t=>t.textContent).join(''))}return shared})().catch(e=>{sharedPromise=null;throw e});
+  if(!sharedPromise)sharedPromise=(async()=>{
+   const values=[],budget={...metadata},entry=z.file('xl/sharedStrings.xml');
+   if(entry){
+    const doc=parseXML(await readBoundedXml(entry,budget),'sst');
+    for(const si of doc.children){
+     if(si.localName!=='si')continue;
+     if(values.length>=MAX_CELLS)throw Error('Workbook has too many shared strings.');
+     const value=localElements(si,'t').map(t=>t.textContent).join('');
+     if(value.length>MAX_FIELD_CHARS)throw Error('Workbook contains a shared string that exceeds the supported field length.');
+     values.push(value);
+    }
+   }
+   return {values,budget};
+  })().catch(e=>{sharedPromise=null;throw e});
   return sharedPromise;
  }
- const warnings=[],sheets=[];
- for(const definition of localElements(workbook,'sheet')){
-  const name=definition.getAttribute('name')||'Sheet';
+ const warnings=[],sheets=[],names=new Set();
+ const sheetDefinitions=Array.from(direct(workbook,'sheets')?.children||[]).filter(x=>x.localName==='sheet');
+ if(sheetDefinitions.length>MAX_SHEETS)throw Error('Workbook has too many sheets (limit: 100).');
+ for(const definition of sheetDefinitions){
+  const name=definition.getAttribute('name');
+  if(!name||name.length>31||names.has(name.toLowerCase()))throw Error('Workbook has a missing, invalid or duplicate sheet name.');
+  names.add(name.toLowerCase());
   const id=Array.from(definition.attributes).find(a=>a.localName==='id')?.value;
   const relation=rels.get(id);
   if(relation?.type&&!relation.type.endsWith('/worksheet')){warnings.push(name+' is not a standard worksheet and was excluded.');continue}
-  const sheet={name,rows:null,warnings:[],load:async()=>{
-  if(!relation||!relation.target||relation.external)throw Error('Could not resolve worksheet '+name);
-  const location=resolvedPath(relation.target);const entry=z.file(location);if(!entry)throw Error('Missing worksheet '+location);
-  const xml=parseXML(await readBoundedXml(entry)),output=[],sheetWarnings=[];
-  const shared=await getShared();
-  let formulaCount=0;
-  for(const r of localElements(xml,'sheetData').flatMap(e=>Array.from(e.children).filter(x=>x.localName==='row'))){
-   const ref=r.getAttribute('r');const rowidx=ref===null?output.length:Number(ref)-1;
-   if(!Number.isInteger(rowidx)||rowidx<0||rowidx>=MAX_ROWS)throw Error(name+': supported limit is '+MAX_ROWS.toLocaleString('en-US')+' worksheet rows.');
-   const row=[];let nextColumn=0;
-   for(const cell of Array.from(r.children).filter(x=>x.localName==='c')){
-    const ref=cell.getAttribute('r');const rawRef=ref?.match(/^[A-Z]+/i);const cidx=rawRef?columnNum(rawRef[0]):nextColumn;
-    nextColumn=cidx+1;
-    const kind=cell.getAttribute('t')||'n',v=direct(cell,'v')?.textContent??null,f=direct(cell,'f');
-    const inlineValue=kind==='inlineStr'?localElements(cell,'t').map(x=>x.textContent).join(''):'';
-    if(cidx<0||cidx>=MAX_COLUMNS){if(f||v!==null&&v!==''||inlineValue)throw Error(name+': populated data exceeds the supported '+MAX_COLUMNS+' columns.');continue}
-    let value='';
-    if(f&&(v===null||v===''&&kind!=='str')){
-     value=UNAVAILABLE_FORMULA;formulaCount++;
-     if(sheetWarnings.length<5)sheetWarnings.push(name+'!'+(ref||'row '+(rowidx+1))+' contains a formula without a cached result.');
-    }else if(kind==='inlineStr')value=inlineValue;
-    else if(kind==='s'&&v!==null&&v!==''){
-     const index=Number(v);if(!Number.isInteger(index)||index<0||index>=shared.length)throw Error(name+': invalid shared string reference.');value=shared[index];
-    }else if(kind==='b'&&v!==null&&v!=='')value=v==='1';
-    else if(kind==='n'&&v!==null&&v!==''){
-     const number=Number(v);value=Number.isFinite(number)&&numericCanon(v)===numericCanon(String(number))?number:v;
-    }else if(v!==null)value=v;
-    row[cidx]=value;
-   }
-   output[rowidx]=row;
-  }
-  if(formulaCount>sheetWarnings.length)sheetWarnings.push((formulaCount-sheetWarnings.length)+' further cells in '+name+' have unavailable formula results.');
-  sheet.rows=output;sheet.warnings=sheetWarnings;
+  const sheet={name,rows:null,warnings:[],load(){
+   const pending=sheetTail.then(async()=>{
+    if(!sheet.selected)return;
+    if(!relation?.type||!relation.target||relation.external)throw Error('Could not resolve internal worksheet '+name);
+    const location=resolvedPath(relation.target);const entry=z.file(location);if(!entry)throw Error('Missing worksheet '+location);
+    const shared=await getShared();
+    if(!sheet.selected)return;
+    const text=await readBoundedXml(entry,{...shared.budget});
+    if(!sheet.selected)return;
+    const xml=parseXML(text,'worksheet'),output=[],sheetWarnings=[];
+    let formulaCount=0,lastRow=-1,cellCount=0,textChars=0;
+    for(const r of direct(xml,'sheetData')?.children||[]){
+     if(r.localName!=='row')continue;
+     const ref=r.getAttribute('r');const rowidx=ref===null?lastRow+1:Number(ref)-1;
+     if(!Number.isInteger(rowidx)||rowidx<0||rowidx>=MAX_ROWS)throw Error(name+': supported limit is '+MAX_ROWS.toLocaleString('en-US')+' worksheet rows.');
+     if(rowidx<=lastRow)throw Error(name+': duplicate or out-of-order worksheet row.');
+     lastRow=rowidx;
+     const row=[];let nextColumn=0;
+     for(const cell of r.children){
+      if(cell.localName!=='c')continue;
+      if(++cellCount>MAX_CELLS)throw Error(name+': selected sheet exceeds the 500,000 cell limit.');
+      const ref=cell.getAttribute('r');const parsedRef=ref?.match(/^([A-Z]+)([1-9]\d*)$/i);
+      if(ref!==null&&(!parsedRef||Number(parsedRef[2])!==rowidx+1))throw Error(name+': invalid worksheet cell reference.');
+      const cidx=parsedRef?columnNum(parsedRef[1]):nextColumn;
+      if(!Number.isSafeInteger(cidx)||cidx<nextColumn)throw Error(name+': duplicate or out-of-order worksheet cell.');
+      nextColumn=cidx+1;
+      const kind=cell.getAttribute('t')||'n',v=direct(cell,'v')?.textContent??null,f=direct(cell,'f');
+      const inlineValue=kind==='inlineStr'?localElements(cell,'t').map(x=>x.textContent).join(''):'';
+      if(cidx>=MAX_COLUMNS){if(f||v!==null&&v!==''||inlineValue)throw Error(name+': populated data exceeds the supported '+MAX_COLUMNS+' columns.');continue}
+      if((v?.length??0)>MAX_FIELD_CHARS)throw Error(name+': worksheet data exceeds the supported field length.');
+      let value='';
+      if(f&&(v===null||v===''&&kind!=='str')){
+       value=UNAVAILABLE_FORMULA;formulaCount++;
+       if(sheetWarnings.length<5)sheetWarnings.push(name+'!'+(ref||'row '+(rowidx+1))+' contains a formula without a cached result.');
+      }else if(kind==='inlineStr')value=inlineValue;
+      else if(kind==='s'&&v!==null&&v!==''){
+       const index=Number(v);if(!Number.isInteger(index)||index<0||index>=shared.values.length)throw Error(name+': invalid shared string reference.');value=shared.values[index];
+      }else if(kind==='b'&&v!==null&&v!=='')value=v==='1';
+      else if(kind==='n'&&v!==null&&v!==''){
+       const number=Number(v);value=Number.isFinite(number)&&numericCanon(v)===numericCanon(String(number))?number:v;
+      }else if(v!==null)value=v;
+      if(typeof value==='string'){
+       textChars+=value.length;
+       if(value.length>MAX_FIELD_CHARS||textChars>MAX_TEXT_CHARS)throw Error(name+': expanded cell text exceeds the supported size.');
+      }
+      row[cidx]=value;
+     }
+     output[rowidx]=row;
+    }
+    if(formulaCount>sheetWarnings.length)sheetWarnings.push((formulaCount-sheetWarnings.length)+' further cells in '+name+' have unavailable formula results.');
+    sheet.rows=output;sheet.warnings=sheetWarnings;
+   });
+   sheetTail=pending.catch(()=>{});
+   return pending;
   }};sheets.push(sheet);
  }
  if(!sheets.length)throw Error('No standard worksheets were found.');
@@ -332,20 +393,33 @@ function guessDelimiter(text){
 }
 function parseCSV(text){
  text=text.replace(/^\uFEFF/,'');const delim=guessDelimiter(text);
- const rows=[];let row=[],field='',mode='start';
- const pushField=()=>{row.push(field);field='';mode='start';};
- const pushRow=()=>{pushField();rows.push(row);row=[];};
+ const rows=[];let row=[],field='',mode='start',cellCount=0,textChars=0;
+ const pushField=()=>{
+  if(++cellCount>MAX_CELLS)throw Error('CSV exceeds the 500,000 cell limit.');
+  if(row.length>=MAX_COLUMNS)throw Error('CSV exceeds the 201 column limit.');
+  textChars+=field.length;
+  if(textChars>MAX_TEXT_CHARS)throw Error('CSV cell text exceeds the supported size.');
+  row.push(field);field='';mode='start';
+ };
+ const pushRow=()=>{
+  if(rows.length>=MAX_ROWS)throw Error('CSV exceeds the 125,000 row limit.');
+  pushField();rows.push(row);row=[];
+ };
+ const append=c=>{
+  if(field.length>=MAX_FIELD_CHARS)throw Error('CSV data exceeds the supported field length.');
+  field+=c;
+ };
  for(let i=0;i<text.length;i++){
   const c=text[i];
   if(mode==='quoted'){
-   if(c==='"'){if(text[i+1]==='"'){field+='"';i++}else mode='closed'}else field+=c;
+   if(c==='"'){if(text[i+1]==='"'){append('"');i++}else mode='closed'}else append(c);
    continue;
   }
   if(c===delim){pushField();continue}
   if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;pushRow();continue}
   if(mode==='closed')throw Error('CSV contains unexpected characters after a closing quote.');
   if(c==='"'){if(mode!=='start')throw Error('CSV contains an unexpected quote in an unquoted field.');mode='quoted'}
-  else{field+=c;mode='bare'}
+  else{append(c);mode='bare'}
  }
  if(mode==='quoted')throw Error('CSV contains an unclosed quote.');
  if(row.length||field||mode==='closed')pushRow();
@@ -390,7 +464,10 @@ function invalidateResults(){
 async function ensureSheet(sheet){if(!sheet||sheet.rows)return;if(!sheet.loading)sheet.loading=sheet.load().finally(()=>{sheet.loading=null});await sheet.loading}
 async function prepareSelected(){
  const request=++sheetRequest,a=sheetByName(state.old,$('oldSheet').value),b=sheetByName(state.new,$('newSheet').value);
- for(const [file,selected] of [[state.old,a],[state.new,b]])for(const sheet of file?.sheets||[])if(sheet.load&&sheet!==selected&&!sheet.loading){sheet.rows=null;sheet.warnings=[]}
+ for(const [file,selected] of [[state.old,a],[state.new,b]])for(const sheet of file?.sheets||[])if(sheet.load){
+  sheet.selected=sheet===selected;
+  if(!sheet.selected){sheet.rows=null;sheet.warnings=[]}
+ }
  $('compareBtn').disabled=true;$('keyField').disabled=true;setStatus('Reading selected worksheets…');
  try{await Promise.all([ensureSheet(a),ensureSheet(b)]);if(request!==sheetRequest)return;updateKeys();setStatus(a&&b?($('compareBtn').disabled?'No matching headers found. Check both header rows.':'Choose your ID column and compare.'):'Select the other file to continue.',a&&b&&$('compareBtn').disabled?'error':'success')}
  catch(e){if(request!==sheetRequest)return;$('compareBtn').disabled=true;$('keyField').disabled=true;setStatus(e.message||'Could not read the selected sheet.','error')}
@@ -398,6 +475,7 @@ async function prepareSelected(){
 function selectionChanged(){invalidateResults();prepareSelected()}
 async function setFile(side,file){
  if(!file)return;const request=++fileRequests[side];sheetRequest++;
+ for(const sheet of state[side]?.sheets||[])if(sheet.load){sheet.selected=false;sheet.rows=null;sheet.warnings=[]}
  state[side]=null;invalidateResults();showFile(side);alignSelectors();setStatus('Reading '+file.name+'…');
  try{
   const loaded=await loadFile(file);if(request!==fileRequests[side])return;
@@ -405,7 +483,7 @@ async function setFile(side,file){
  }catch(e){if(request!==fileRequests[side])return;setStatus(e.message||'Could not read the file.','error');}
 }
 
-function loadDemo(){fileRequests.old++;fileRequests.new++;sheetRequest++;invalidateResults();$('oldFile').value='';$('newFile').value='';const data=window.AAIAW_DEMO;state.old={name:'Project_Tracker_Original.xlsx (demo)',sheets:[{name:'Projects',rows:[data.headers,...data.original]}],warnings:[]};state.new={name:'Project_Tracker_Updated.xlsx (demo)',sheets:[{name:'Projects',rows:[data.headers,...data.updated]}],warnings:[]};showFile('old');showFile('new');$('oldSheet').value='Projects';$('newSheet').value='Projects';alignSelectors();$('keyField').value='Record ID';compare()}
+function loadDemo(){fileRequests.old++;fileRequests.new++;sheetRequest++;for(const file of [state.old,state.new])for(const sheet of file?.sheets||[])if(sheet.load){sheet.selected=false;sheet.rows=null;sheet.warnings=[]}invalidateResults();$('oldFile').value='';$('newFile').value='';const data=window.AAIAW_DEMO;state.old={name:'Project_Tracker_Original.xlsx (demo)',sheets:[{name:'Projects',rows:[data.headers,...data.original]}],warnings:[]};state.new={name:'Project_Tracker_Updated.xlsx (demo)',sheets:[{name:'Projects',rows:[data.headers,...data.updated]}],warnings:[]};showFile('old');showFile('new');$('oldSheet').value='Projects';$('newSheet').value='Projects';alignSelectors();$('keyField').value='Record ID';compare()}
 function readDataset(sheet,keyName,filename){
  if(!sheet?.rows)throw Error('Please select and load both sheets.');
  const headers=sheet.rows[0]||[],byNorm=new Map(),originalNames=new Map(),namedIndices=new Set();
@@ -416,7 +494,7 @@ function readDataset(sheet,keyName,filename){
   byNorm.set(normalized,i);originalNames.set(normalized,header);namedIndices.add(i);
  }
  const keyCol=byNorm.get(norm(keyName));if(keyCol===undefined)throw Error(`${filename}: missing ID column "${keyName}".`);
- const rows=new Map(),blanks=[],dupes=[];
+ const rows=new Map(),blanks=[],dupes=[];let comparisonCells=0;
  sheet.rows.slice(1).forEach((row,i)=>{
   if(!row||!row.some(x=>clean(x).trim()!==''))return;
   const physicalRow=i+2;
@@ -424,6 +502,8 @@ function readDataset(sheet,keyName,filename){
   const idValue=row[keyCol],id=clean(idValue).trim();
   if(!id||idValue===UNAVAILABLE_FORMULA){blanks.push(physicalRow);return}
   if(rows.has(id)){dupes.push(id);return}
+  comparisonCells+=byNorm.size;
+  if(comparisonCells>MAX_CELLS)throw Error(filename+': selected data exceeds the 500,000 comparison cell limit. Split it or remove unnecessary columns.');
   const values=Object.create(null);for(const [name,index] of byNorm)values[name]=row[index]??'';
   rows.set(id,values);
  });

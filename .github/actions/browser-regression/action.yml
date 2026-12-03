@@ -3,7 +3,7 @@ description: Verify the selected preinstalled engine and exercise the full appli
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v7
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
         node-version: '22'
     - name: Install pinned test dependencies
@@ -26,7 +26,7 @@ runs:
       shell: bash
       run: npm test
     - name: Retrieve verified Core build from this run
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
       with:
         name: aaiaw-core-verified-build
         path: aaiaw-core/.build
@@ -56,7 +56,7 @@ runs:
         (cd aaiaw-core/.build/audit && sha256sum --check SHA256SUMS.txt)
     - name: Upload Core foundation preview
       if: env.BROWSER == 'chromium' && github.event_name != 'push'
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       with:
         name: aaiaw-core-foundation-preview
         path: aaiaw-core/.build/audit/

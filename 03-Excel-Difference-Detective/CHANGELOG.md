@@ -1,5 +1,10 @@
 # Excel Difference Detective changelog
 
+## Unreleased
+
+- Bound total workbook XML, parsed cells and expanded text while preserving on-demand loading of the selected sheet.
+- Validate internal worksheet references and limit CSV dimensions before comparison.
+
 ## 1.1.0 (2026-11-30)
 
 - Load selected worksheets on demand; bound input and decompression.

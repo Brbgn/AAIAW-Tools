@@ -4,7 +4,8 @@ The existing validation, quality, CodeQL, release and live smoke workflows remai
 
 - Browser installation retries only recognized transient errors, at most three attempts. Test failures remain failures.
 - The browser suite intercepts external HTTP(S) and WebSocket traffic while exercising fictional Excel uploads, meeting imports, and SOP catalog paths. This is regression coverage, not a comprehensive privacy or security audit. It does not cover every possible browser networking API.
-- Live smoke verification opens or updates an issue with a fixed title and links to the Actions run. Installation failures do not create a false live-site incident. Review and close the issue after investigation.
+- Live smoke verification runs with read-only repository access. A separate job can open or update the alert issue only when the verification step reports failure. It links to the Actions run without using browser output or artifacts. Installation failures do not create a false live-site incident. Review and close the issue after investigation.
+- External actions are pinned to full upstream commit SHAs. The nearby version comments show the release line for maintainers. Review the upstream commit and version before updating a pin; local composite actions continue to use repository-relative paths.
 - Project status shows GitHub's real workflow badges. A passing scheduled smoke check is not a continuous uptime metric. The page does not claim zero security vulnerabilities.
 
 ## Dependabot safe merging

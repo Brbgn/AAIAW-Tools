@@ -90,6 +90,37 @@ test('Excel: only selected sheets are parsed; oversized selected sheet is reject
   } finally {await fs.rm(tmp,{recursive:true,force:true})}
 });
 
+test('Excel: workbook XML budget includes metadata and prior entries', async () => withPage(async page => {
+  await page.goto(getBase()+'/'+excel+'/');
+  const result = await page.evaluate(async () => {
+    // Use ordinary tiny entries so the budget accounting doesn't need a large workbook.
+    const zip = new JSZip();
+    zip.file('metadata.xml', '<m/>');
+    zip.file('shared.xml', '<s/>');
+    zip.file('sheet.xml', '<r/>');
+    const budget = {used:MAX_XML_BYTES-8};
+    await readBoundedXml(zip.file('metadata.xml'),budget);
+    await readBoundedXml(zip.file('shared.xml'),budget);
+    try {
+      await readBoundedXml(zip.file('sheet.xml'),budget);
+      return false;
+    } catch (error) {
+      return error.message.includes('Combined workbook XML');
+    }
+  });
+  assert.equal(result,true);
+}));
+
+test('Excel: CSV column limit reports a clear import error', async () => withPage(async page => {
+  await page.goto(getBase()+'/'+excel+'/');
+  const headers = width => ['ID', ...Array.from({length:width-1}, (_,i) => 'Field '+(i+1))].join(',');
+  await page.locator('#oldFile').setInputFiles(csvFile('supported.csv', headers(201)));
+  await page.waitForFunction(() => document.getElementById('status').textContent.includes('Select the other file'));
+  await page.locator('#oldFile').setInputFiles(csvFile('too-wide.csv', headers(202)));
+  await page.waitForFunction(() => document.getElementById('status').textContent.includes('201 column limit'));
+  assert.equal(await page.locator('#compareBtn').isDisabled(),true);
+}));
+
 test('Excel: standalone HTML works offline', async () => withPage(async (page,context) => {
   // Block every HTTP(S) request before loading the local HTML. WebKit's
   // offline emulation also rejects file:// navigation when enabled first.
@@ -98,6 +129,9 @@ test('Excel: standalone HTML works offline', async () => withPage(async (page,co
   await context.setOffline(true);
   await page.locator('#demoBtn').click();
   await page.locator('#resultsArea').waitFor({state:'visible'});
+  await counts(page,[6,4,8,11]);
+  await setPair(page,path.join(root,excel,'Sample_Original.xlsx'),path.join(root,excel,'Sample_Updated.xlsx'));
+  await compare(page);
   await counts(page,[6,4,8,11]);
 }));
 

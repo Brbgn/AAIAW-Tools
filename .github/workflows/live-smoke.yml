@@ -9,7 +9,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  issues: write
 concurrency:
   group: live-smoke
   cancel-in-progress: false
@@ -18,12 +17,14 @@ jobs:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      verification_outcome: ${{ steps.verify.outcome }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: main
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
@@ -31,8 +32,16 @@ jobs:
       - name: Verify published applications
         id: verify
         run: node development/scripts/smoke.cjs
+  report:
+    name: Report confirmed live smoke failure
+    needs: smoke
+    if: ${{ always() && !cancelled() && needs.smoke.result == 'failure' && needs.smoke.outputs.verification_outcome == 'failure' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
       - name: Record confirmed live smoke failure
-        if: failure() && steps.verify.outcome == 'failure'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
