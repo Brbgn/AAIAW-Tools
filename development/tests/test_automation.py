@@ -5,12 +5,14 @@ import subprocess
 import tempfile
 import unittest
 from html import escape
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
 import zipfile
 from pathlib import Path
 
 from development.release.package import add_files, kit_files, tracked_files
 from development.scripts.performance_budgets import budget_results
-from development.scripts.generate_catalog import load, outputs, SITE, RELEASE
+from development.scripts.generate_catalog import load, offline_pages, outputs, SITE, RELEASE
 from development.scripts.validation_scope import docs_only, choose_scope, published_release, validated_base
 from development.scripts.dependency_merge import REQUIRED, safe_versions, safe_files, safe_commits, safe_checks
 
@@ -35,6 +37,41 @@ class ReleasePackagingTests(unittest.TestCase):
             with zipfile.ZipFile(io.BytesIO(), "w") as archive:
                 add_files(archive, [*inputs, Path("LICENSE")], root)
                 self.assertEqual(archive.namelist(), [episode + "/index.html", "LICENSE"])
+
+
+    def test_collection_guides_are_local_and_only_updates_need_the_internet(self):
+        class Links(HTMLParser):
+            def __init__(self, content):
+                super().__init__()
+                self.links, self.ids = [], set()
+                self.feed(content)
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if tag == "a" and "href" in attrs:
+                    self.links.append(attrs["href"])
+                if "id" in attrs:
+                    self.ids.add(attrs["id"])
+
+        apps = load()
+        pages = offline_pages(apps)
+        home, tutorials = map(lambda name: Links(pages[name]), ("index.html", "tutorials.html"))
+        tracked = {path.as_posix() for path in tracked_files()}
+        for app in apps:
+            anchor = f'episode-{app["episode"]:02}'
+            tool = app["slug"] + "/index.html"
+            self.assertIn(f"tutorials.html#{anchor}", home.links)
+            self.assertIn(anchor, tutorials.ids)
+            self.assertIn(tool, home.links)
+            self.assertIn(tool, tutorials.links)
+            self.assertIn(app["guide"], tutorials.links)
+        self.assertIn("Check for updates (online)", pages["index.html"])
+        self.assertEqual([link for link in home.links + tutorials.links if urlsplit(link).netloc],
+                         [SITE + "downloads.html"])
+        for link in home.links + tutorials.links:
+            target = urlsplit(link)
+            if not target.netloc and target.path:
+                self.assertIn(target.path, tracked, link)
 
 
 class DependencyPolicyTests(unittest.TestCase):

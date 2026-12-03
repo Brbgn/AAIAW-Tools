@@ -70,13 +70,15 @@ def app_link(label, href, app, primary=False):
     return f'<a{style} href="{esc(href)}" aria-label="{esc(label + ": " + app["name"])}">{esc(label)}</a>'
 
 
-def card(a):
+def card(a, offline=False):
     featured = a.get("homepage_featured", False)
-    links = (
+    guide = f'tutorials.html#episode-{a["episode"]:02}' if offline else GITHUB + "blob/main/" + a["guide"]
+    links = [
         app_link("Open tool", a["slug"] + "/index.html", a, primary=True),
-        app_link("Guide and examples", GITHUB + "blob/main/" + a["guide"], a),
-        app_link("Download", RELEASE + a["asset"], a),
-    )
+        app_link("Guide and examples", guide, a),
+    ]
+    if not offline:
+        links.append(app_link("Download", RELEASE + a["asset"], a))
     style = "tool featured" if featured else "tool"
     label = "Featured · " if featured else ""
     return (
@@ -86,9 +88,11 @@ def card(a):
     )
 
 
-def site_nav(current):
+def site_nav(current, offline=False):
     tabs = (("index.html", "All tools"), ("downloads.html", "Downloads"),
             ("tutorials.html", "Tutorials"), ("status.html", "Project status"))
+    if offline:
+        tabs = (("index.html", "All tools"), ("tutorials.html", "Tutorials"))
     items = "".join(
         f'<a href="{href}"' + (' aria-current="page"' if href == current else '') + f'>{label}</a>'
         for href, label in tabs
@@ -98,7 +102,7 @@ def site_nav(current):
             f'<nav aria-label="Site">{items}</nav></div></header>')
 
 
-def page(title, description, path, body):
+def page(title, description, path, body, offline=False):
     canonical = SITE + path
     return decorate((
         '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -107,8 +111,44 @@ def page(title, description, path, body):
         '<link rel="stylesheet" href="assets/site.css">'
         f'<meta property="og:title" content="{esc(title)} | AAIAW Tools"><meta property="og:description" content="{esc(description)}">'
         f'<meta property="og:url" content="{canonical}"></head><body>'
-        + site_nav(path) + '<main id="main-content">' + body + '</main></body></html>\n'
+        + site_nav(path, offline) + '<main id="main-content">' + body + '</main></body></html>\n'
     ), 'index.html')
+
+
+def tutorial_sections(apps, offline=False):
+    sections = []
+    for a in apps:
+        tool = a["slug"] + ("/index.html" if offline else "/")
+        guide = a["guide"] if offline else GITHUB + "blob/main/" + a["guide"]
+        label = "Full guide (Markdown)" if offline else "Full guide"
+        sections.append(
+            f'<section class="tutorial" id="episode-{a["episode"]:02}"><h2>{esc(a["name"])}</h2><div class="links">'
+            + app_link("Open the tool", tool, a) + app_link(label, guide, a) + '</div>'
+            + "".join(f'<label><input type="checkbox"> <span>{esc(step)}</span></label>' for step in a["tutorial"])
+            + "</section>"
+        )
+    return "".join(sections)
+
+
+def offline_pages(apps):
+    homepage = (ROOT / "index.html").read_text(encoding="utf-8")
+    homepage = replace_region(homepage, "SITE_NAV", site_nav("index.html", offline=True))
+    homepage = replace_region(homepage, "APP_CATALOG", "\n".join(
+        card(a, offline=True) for a in sorted(apps, key=lambda a: not a.get("homepage_featured", False))
+    ))
+    footer = ('<p class="footer">This copy works offline. '
+              f'<a href="{SITE}downloads.html">Check for updates (online)</a>. '
+              '<a href="docs/PRIVACY.md">Privacy (Markdown)</a>. '
+              '<a href=".github/SUPPORT.md">Support (Markdown)</a>.</p>')
+    homepage = replace_region(homepage, "COLLECTION_FOOTER", footer)
+    intro = ('<header class="intro"><p class="kicker">Offline walkthroughs</p><h1>Try the fictional examples</h1>'
+             '<p>Open a tool and follow its checklist. Your checkmarks are not saved. '
+             'If your browser downloads a Markdown guide instead of opening it, read it in any text editor.</p></header>')
+    return {
+        "index.html": decorate(homepage, "index.html"),
+        "tutorials.html": page("Tutorials", "Offline AAIAW walkthroughs.", "tutorials.html",
+                               intro + tutorial_sections(apps, offline=True), offline=True),
+    }
 
 
 def outputs(apps):
@@ -133,7 +173,8 @@ def outputs(apps):
                  '<p class="hint">Downloads come from the latest published release. The online tools may have newer fixes, and downloaded files do not update automatically.</p></header>'
                  f'<section class="resource"><h2>Complete collection</h2><p>Get every tool and its fictional examples in one ZIP.</p><div class="links">'
                  f'<a class="primary" href="{RELEASE}AAIAW-Complete-Collection.zip">Download all tools</a><a href="{RELEASE}SHA256SUMS.txt">SHA-256 checksums</a>'
-                 f'<a href="{GITHUB}releases/latest">Release notes</a></div></section>')
+                 f'<a href="{GITHUB}releases/latest">Release notes</a>'
+                 f'<a href="{GITHUB}blob/main/docs/GETTING_STARTED.md#verify-a-download-optional">How to verify a download</a></div></section>')
     tutorials = ('<header class="intro"><p class="kicker">Walkthroughs</p><h1>Try the fictional examples</h1>'
                  '<p>Open a tool and follow its checklist. Your checkmarks are not saved.</p></header>')
     status = ('<header class="intro"><p class="kicker">Builds and versions</p><h1>Project status</h1>'
@@ -145,11 +186,9 @@ def outputs(apps):
         downloads += (f'<section class="tool"><div><p class="tag">{esc(a["kind"])} · Online v{esc(a["version"])}</p><h2>{esc(a["name"])}</h2><p>{esc(a["description"])}</p></div>'
                       f'<div class="links"><a href="{RELEASE}{esc(a["asset"])}">Download {esc(a["asset"])}</a>'
                       + app_link("Open online", tool, a) + app_link("Instructions", guide, a) + '</div></section>')
-        tutorials += f'<section class="tutorial"><h2>{esc(a["name"])}</h2><div class="links">' + app_link("Open the tool", tool, a) + app_link("Full guide", guide, a) + '</div>'
-        tutorials += "".join(f'<label><input type="checkbox"> <span>{esc(step)}</span></label>' for step in a["tutorial"]) + "</section>"
         status += f'<tr><th scope="row"><a href="{esc(tool)}" aria-label="{esc("Open tool: " + a["name"])}">{esc(a["name"])}</a></th><td>v{esc(a["version"])}</td></tr>'
     status += '</tbody></table>'
-    downloads += '<p class="hint">Use workplace data only with your organization’s approval.</p>'
+    downloads += f'<p class="hint">Use workplace data only with your organization’s approval. Read the <a href="{GITHUB}blob/main/docs/PRIVACY.md">privacy and data handling policy</a>.</p>'
     status += f'<section class="resource"><h2>Live project information</h2><div class="links"><a href="{GITHUB}actions/workflows/validate.yml">Validation runs</a><a href="{GITHUB}actions/workflows/codeql.yml">Code scanning runs</a><a href="{GITHUB}releases/latest">Latest release</a><a href="{GITHUB}issues">Known issues and reports</a></div><div class="badges"><img src="{GITHUB}actions/workflows/validate.yml/badge.svg?branch=main" alt="GitHub validation status"><img src="{GITHUB}actions/workflows/codeql.yml/badge.svg?branch=main" alt="CodeQL status"><img src="{GITHUB}actions/workflows/quality.yml/badge.svg?branch=main" alt="Quality reports status"><img src="{GITHUB}actions/workflows/live-smoke.yml/badge.svg?branch=main" alt="Live website smoke check status"></div><p class="hint">Badges show the latest workflow results. Functional checks use fictional data.</p></section>'
     status += f'<section class="resource"><h2>Benchmark reports</h2><p>Find Excel benchmarks in the quality workflow’s report artifacts. Results depend on browser, machine and workload.</p><a href="{GITHUB}actions/workflows/quality.yml">Quality and benchmark runs</a></section>'
     urls = [SITE, SITE+"downloads.html", SITE+"tutorials.html", SITE+"status.html"] + [SITE+a["slug"]+"/" for a in apps]
@@ -159,7 +198,7 @@ def outputs(apps):
                                      "APP_CATALOG", "\n".join(map(card, homepage_apps))), "index.html"),
         "README.md": replace_region(replace_region(replace_region(readme, "APP_CATALOG", table), "APP_DETAILS", details), "APP_SCREENSHOTS", screenshots),
         "downloads.html": page("Downloads", "Download AAIAW standalone HTML tools and learning kits.", "downloads.html", downloads),
-        "tutorials.html": page("Tutorials", "Try step-by-step fictional business workflow examples.", "tutorials.html", tutorials),
+        "tutorials.html": page("Tutorials", "Try step-by-step fictional business workflow examples.", "tutorials.html", tutorials + tutorial_sections(apps)),
         "status.html": page("Project status", "AAIAW tool versions, build status and release information.", "status.html", status),
         "sitemap.xml": sitemap,
         "robots.txt": "User-agent: *\nAllow: /\nSitemap: "+SITE+"sitemap.xml\n",

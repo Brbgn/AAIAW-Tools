@@ -4,7 +4,7 @@ Actual AI at Work / 05 · Version 1.1.1
 
 Keep a record of commitments across recurring meetings. Use an AI assistant to extract proposals from notes, then review the proposed changes in the tracker before they are recorded.
 
-**[Launch the application](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/)** or open [index.html](index.html) on GitHub and use its Download raw file control (not Save page as) and open the downloaded file in a modern browser that permits local HTML files. The tracker requires no account, API key or additional software.
+**[Launch the application](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/)** or [Download the release HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Meeting-Intelligence-Tracker.html) and open it in a browser that permits local HTML files. The tracker requires no account, API key or additional software.
 
 ## Getting started
 
