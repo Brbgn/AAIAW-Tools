@@ -4,7 +4,7 @@ The project prioritizes practical, small workflows that non-programmers can use 
 
 ## Current foundations
 
-Four registered tools including the early public Performance Studio preview, fictional examples, static GitHub Pages hosting, browser regression tests, community documentation and per-tool versioning.
+Five registered tools, including Performance Management Studio and Can We Cover It?, with fictional examples, static GitHub Pages hosting, browser regression tests, community documentation and per-tool versioning.
 
 ## Next priorities
 
