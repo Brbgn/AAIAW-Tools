@@ -101,7 +101,7 @@ test('Catalog has a consistent local masthead and keyboard path offline', async 
     const nav = page.getByRole('navigation',{name:'Site',exact:true});
     const active = nav.locator('[aria-current="page"]');
     assert.equal(await active.textContent(),current);
-    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()),'#f7f6f1');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()),await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--aa-bg').trim()));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement?.textContent),'Skip to content');
@@ -109,3 +109,66 @@ test('Catalog has a consistent local masthead and keyboard path offline', async 
     await page.waitForURL(/#main-content$/);
   }
 }, {viewport:{width:390,height:844}}));
+
+test('Theme switches consistently on standalone pages without local storage', async () => withPage(async (page, context) => {
+  const {pathToFileURL} = require('node:url');
+  await context.addInitScript(() => {
+    Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Storage blocked','SecurityError');}});
+  });
+  const pages = ['index.html','downloads.html','tutorials.html', ...registry.map(a=>a.slug+'/index.html'),
+    '04-SOP-Knowledge-Kit/Source_Pack/index.html',
+    ...['FIN-001','HR-003','IT-002'].map(id=>'04-SOP-Knowledge-Kit/SOPs/'+id+'.html'),
+    'development/templates/application-starter/index.html','aaiaw-core/demo/template.html'];
+  let position;
+  for (const file of pages) {
+    await page.goto(pathToFileURL(path.join(root,file)).href);
+    const toggle=page.locator('#aaiaw-theme');
+    assert.equal(await toggle.count(),1,file);
+    assert.equal(await toggle.textContent(),'Switch to light theme',file);
+    assert.equal(await page.locator('.aa-brand svg').count(),1,file);
+    const box=await toggle.boundingBox();
+    assert.ok(box && box.width>100 && box.height>=44,file);
+    const current={right:Math.round(box.x+box.width),top:Math.round(box.y)};
+    if(position)assert.deepEqual(current,position,file);
+    position=current;
+    await toggle.focus();
+    await page.keyboard.press('Space');
+    assert.equal(await page.locator('html').getAttribute('data-aaiaw-theme'),'light',file);
+    assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(246, 247, 244)',file);
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'aaiaw-theme',file);
+    await toggle.click();
+    assert.equal(await page.locator('html').getAttribute('data-aaiaw-theme'),'dark',file);
+    assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(10, 25, 45)',file);
+  }
+}, {viewport:{width:390,height:844},colorScheme:'dark'}));
+
+test('Theme follows the system until explicitly chosen, then persists across hosted pages', async () => withPage(async page => {
+  await page.goto(getBase()+'/');
+  const html=page.locator('html');
+  assert.equal(await html.getAttribute('data-aaiaw-theme'),'light');
+  await page.emulateMedia({colorScheme:'dark'});
+  await page.waitForFunction(()=>document.documentElement.dataset.aaiawTheme==='dark');
+  await page.getByRole('button',{name:'Switch to light theme'}).click();
+  assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage)),['aaiaw.appearance.v1']);
+  await page.getByRole('link',{name:'Downloads',exact:true}).click();
+  await page.waitForURL(/downloads\.html$/);
+  assert.equal(await html.getAttribute('data-aaiaw-theme'),'light');
+  await page.reload();
+  assert.equal(await html.getAttribute('data-aaiaw-theme'),'light');
+}, {colorScheme:'light'}));
+
+test('Theme preference leaves Meeting Tracker workspace data untouched and prints legibly', async () => withPage(async page => {
+  await page.goto(getBase()+'/05-Meeting-Intelligence-Tracker/');
+  await page.getByRole('button',{name:'Try demo',exact:true}).click();
+  const stored = await page.evaluate(()=>localStorage.getItem('aaiaw.meeting.v1'));
+  assert.ok(stored);
+  await page.locator('#aaiaw-theme').click();
+  assert.equal(await page.evaluate(()=>localStorage.getItem('aaiaw.meeting.v1')),stored);
+  await page.goto(getBase()+'/07-Can-We-Cover-It/');
+  await page.getByRole('button',{name:'Switch to dark theme'}).click();
+  assert.equal(await page.locator('html').getAttribute('data-aaiaw-theme'),'dark');
+  await page.emulateMedia({media:'print'});
+  assert.equal(await page.locator('#aaiaw-theme').isVisible(),false);
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(255, 255, 255)');
+  assert.equal(await page.locator('#brief').isVisible(),true);
+}, {colorScheme:'dark'}));

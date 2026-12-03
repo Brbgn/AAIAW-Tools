@@ -1,5 +1,7 @@
 # Privacy and data handling
 
+The Light/Dark switch stores only the display preference in the browser, when local storage is available. It does not store or send work data.
+
 AAIAW is designed as a set of educational examples. All bundled business scenarios are fictional.
 
 - **Excel Detective:** input files are read in the browser. Results are held in memory until the page closes or files are replaced; exported CSVs are saved by the user.

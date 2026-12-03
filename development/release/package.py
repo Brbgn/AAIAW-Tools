@@ -4,11 +4,17 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "release-assets"
+
+# Also support direct invocation as python3 development/release/package.py.
+if __package__ in (None, ""):
+    sys.path.insert(0, str(ROOT))
+from development.scripts.appearance import decorate
 
 
 def tracked_files(root=ROOT):
@@ -56,7 +62,15 @@ def main():
         elif app["package"] == "zip":
             with zipfile.ZipFile(OUT / asset, "w", zipfile.ZIP_DEFLATED) as z:
                 add_files(z, [*kit_files(tracked, slug), Path("LICENSE")])
-                z.writestr("index.html", '<!doctype html><html lang="en"><meta charset="utf-8"><title>AAIAW learning kit</title><h1>AAIAW learning kit</h1><p><a href="' + slug + '/index.html">Open the kit</a></p><p><a href="https://brbgn.github.io/AAIAW-Tools/">All AAIAW tools online</a></p></html>')
+                kit_home = slug + "/index.html"
+                launcher = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
+                            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+                            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; base-uri \'none\'; form-action \'none\'">'
+                            '<title>AAIAW learning kit</title></head><body><main class="aa-launcher">'
+                            '<h1>SOP Knowledge Kit</h1><p>Open the catalog to find the included examples and source documents.</p>'
+                            f'<p><a href="{kit_home}">Open the kit</a></p>'
+                            '<p><a href="https://brbgn.github.io/AAIAW-Tools/">All AAIAW tools online</a></p></main></body></html>')
+                z.writestr("index.html", decorate(launcher, kit_home))
         else:
             raise ValueError(f"Unknown packaging type: {app['package']}")
     with zipfile.ZipFile(OUT / "AAIAW-Complete-Collection.zip", "w", zipfile.ZIP_DEFLATED) as z:

@@ -3,15 +3,124 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AiGQJgAO6eBOKenXDquIpqBpqU25DM2Ars1rGHwbNzk='; style-src 'sha256-t6U3ewv0Vqg9yBUSPC2fcqHHejn8MxNGWYkdKgkN0J0='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TT/8/C/QBsGolKHQNvcFE9j//KLDNEndrMccPwMFtSc=' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs='; style-src 'sha256-adwGmxBSgSOO1nDTJ0GSuV1dpL5aiDxRjyXyNO2XgvQ=' 'sha256-UAggeqE8fESYAMmQOVePW+5PbYQXNWzyFV4bqVt2Sek='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Performance Management Studio | AAIAW #06</title>
+<!-- BEGIN AAIAW APPEARANCE -->
+<style id="aaiaw-appearance-style">:root {
+  --aa-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --aa-bg:#0a192d; --aa-surface:#112941; --aa-raised:#183451; --aa-hover:#234561;
+  --aa-ink:#f1f7ff; --aa-muted:#bbd0e5; --aa-subtle:#99b2ca;
+  --aa-border:#466681; --aa-focus:#9acaff; --aa-link:#9acaff;
+  --aa-action:#2965b4; --aa-action-text:#fff; --aa-accent:#8edfc2; --aa-accent-ink:#102c27;
+  --aa-good:#8edfc2; --aa-good-bg:#153934; --aa-danger:#ffb1bd; --aa-danger-bg:#4b2835;
+  --aa-warning:#ffd596; --aa-warning-bg:#443326;
+}
+:root[data-aaiaw-theme="light"] {
+  --aa-bg:#f6f7f4; --aa-surface:#fff; --aa-raised:#eaf0ee; --aa-hover:#dae8e4;
+  --aa-ink:#13263a; --aa-muted:#3e5669; --aa-subtle:#4d6477;
+  --aa-border:#768a99; --aa-focus:#155da0; --aa-link:#164e80;
+  --aa-action:#235da7; --aa-action-text:#fff; --aa-accent:#17634f; --aa-accent-ink:#fff;
+  --aa-good:#185d46; --aa-good-bg:#e1f1e8; --aa-danger:#942940; --aa-danger-bg:#fae3e7;
+  --aa-warning:#754200; --aa-warning-bg:#faebd2;
+  color-scheme:light;
+}
+:root[data-aaiaw-theme="dark"] { color-scheme:dark; }
+:root[data-aaiaw-theme], :root[data-aaiaw-theme] body {
+  background:var(--aa-bg); color:var(--aa-ink); font-family:var(--aa-font); margin:0;
+}
+:root[data-aaiaw-theme] :is(main,header) h1 {
+  font-family:var(--aa-font); font-size:clamp(1.9rem,4.2vw,3.35rem);
+  line-height:1.13; letter-spacing:-.032em; font-weight:740;
+}
+:root[data-aaiaw-theme] :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible {
+  outline:3px solid var(--aa-focus); outline-offset:3px;
+}
+:root[data-aaiaw-theme] :is(button,input,select,textarea) { font-family:var(--aa-font); }
+.aa-masthead { display:block; border-bottom:1px solid var(--aa-border); background:var(--aa-bg); }
+.aa-masthead-inner {
+  box-sizing:border-box; width:min(calc(100% - 2rem),69rem); min-height:60px; padding-block:8px;
+  margin-inline:auto; display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.aa-masthead .aa-brand {
+  display:inline-flex; min-width:0; align-items:center; gap:8px; color:var(--aa-ink);
+  text-decoration:none; font:700 clamp(.84rem,2.7vw,1rem)/1.2 var(--aa-font); overflow-wrap:normal;
+}
+.aa-brand svg { display:block; width:30px; height:30px; flex:none; }
+.aa-masthead .aa-theme {
+  appearance:none; flex:none; min-height:44px; margin:0; padding:6px 10px;
+  border:1px solid var(--aa-border); border-radius:7px; color:var(--aa-ink);
+  background:var(--aa-surface); cursor:pointer; font:650 .82rem/1.2 var(--aa-font);
+}
+.aa-masthead .aa-theme:hover { background:var(--aa-hover); }
+.aa-masthead .aa-theme[hidden] { display:none !important; }
+@media print {
+  :root[data-aaiaw-theme] {
+    color-scheme:light;
+    --aa-bg:#fff; --aa-surface:#fff; --aa-raised:#f1f3f2; --aa-hover:#eaf0ee;
+    --aa-ink:#111; --aa-muted:#3e5669; --aa-subtle:#4d6477; --aa-border:#768a99;
+    --aa-link:#164e80; --aa-accent:#17634f; --aa-accent-ink:#fff;
+    --aa-good:#185d46; --aa-good-bg:#e1f1e8; --aa-danger:#942940; --aa-danger-bg:#fae3e7;
+    --aa-warning:#754200; --aa-warning-bg:#faebd2;
+  }
+  :root[data-aaiaw-theme], :root[data-aaiaw-theme] body { background:#fff; color:#111; }
+  .aa-masthead { display:none !important; }
+}
+
+:root[data-aaiaw-theme] main a:not(.primary):not(.btn) { color:var(--aa-link); }
+
+.aa-template-note { display:none; }
+:root[data-aaiaw-raw-template] main {
+  width:min(calc(100% - 2rem),69rem); margin:2rem auto; font-family:var(--aa-font);
+}
+:root[data-aaiaw-raw-template] main > :not(h1,.aa-template-note) { display:none !important; }
+:root[data-aaiaw-raw-template] .aa-template-note { display:block; color:var(--aa-muted); }
+
+.aa-launcher { box-sizing:border-box; width:min(calc(100% - 2rem),69rem); margin:2rem auto; }
+</style>
+<script id="aaiaw-appearance-script">(() => {
+  'use strict';
+  const root = document.documentElement;
+  const key = 'aaiaw.appearance.v1';
+  const system = window.matchMedia('(prefers-color-scheme: dark)');
+  const valid = value => value === 'dark' || value === 'light';
+  let preference;
+  try { preference = localStorage.getItem(key); } catch { /* Local files may block storage. */ }
+  function apply() {
+    const theme = valid(preference) ? preference : system.matches ? 'dark' : 'light';
+    root.dataset.aaiawTheme = theme;
+    const button = document.getElementById('aaiaw-theme');
+    if (button) {
+      button.textContent = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+      button.hidden = false;
+    }
+  }
+  apply();
+  document.addEventListener('DOMContentLoaded', () => {
+    apply();
+    document.getElementById('aaiaw-theme')?.addEventListener('click', () => {
+      preference = root.dataset.aaiawTheme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(key, preference); } catch { /* The switch still works on this page. */ }
+      apply();
+    });
+  });
+  system.addEventListener('change', () => { if (!valid(preference)) apply(); });
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === null) {
+      preference = event.key === key ? event.newValue : null;
+      apply();
+    }
+  });
+})();
+</script>
+<!-- END AAIAW APPEARANCE -->
+
 <style>* { box-sizing: border-box; }
 body { margin: 0; background: #0a192d; color: #f1f7ff; font: 16px/1.6 system-ui, sans-serif; }
 main { max-width: 760px; margin: 0 auto; padding: 32px 16px; }
 .eyebrow { color: #8edfc2; font-weight: 600; }
 h1 { margin: 0; font-size: clamp(2rem, 6vw, 3rem); }
 section { padding: 24px; border: 1px solid #375573; background: #112941; border-radius: 16px; }
-button { font: inherit; font-weight: 600; background: #9acaff; color: #0a192d; border: 0; border-radius: 10px; padding: 12px 16px; cursor: pointer; }
+button { font: inherit; font-weight: 600; background: var(--aa-action); color: var(--aa-action-text); border: 0; border-radius: 10px; padding: 12px 16px; cursor: pointer; }
 button:focus-visible { outline: 3px solid #ffd596; outline-offset: 4px; }
 #result { color: #8edfc2; min-height: 1.6em; overflow-wrap: anywhere; }
 
@@ -41,8 +150,7 @@ textarea { display: block; width: 100%; max-width: 100%; font: 14px/1.5 monospac
 #storage-panel button { margin: 8px 8px 4px 0; }
 #storage-status, #backup-preview { overflow-wrap: anywhere; }
 
-:root { --core-bg:#0a192d; --core-surface:#112941; --core-border:#375573; --core-text:#f1f7ff; --core-muted:#bbd0e5; --core-blue:#9acaff; --core-mint:#8edfc2; --core-warning:#ffd596; }
-body.light-theme { --core-bg:#f1f5fa; --core-surface:#fff; --core-border:#aabed2; --core-text:#112941; --core-muted:#375573; --core-blue:#174d80; --core-mint:#176448; --core-warning:#805000; }
+:root { --core-bg:var(--aa-bg); --core-surface:var(--aa-surface); --core-border:var(--aa-border); --core-text:var(--aa-ink); --core-muted:var(--aa-muted); --core-blue:var(--aa-link); --core-mint:var(--aa-good); --core-warning:var(--aa-warning); }
 body { background:var(--core-bg);color:var(--core-text); }
 main { max-width:1100px; }
 section { background:var(--core-surface);border-color:var(--core-border); }
@@ -64,7 +172,7 @@ button:focus-visible { outline:3px solid var(--core-warning); }
 .chart-target { stroke:var(--core-warning);stroke-width:2;stroke-dasharray:5 4; }
 #dashboard-status { overflow-wrap:anywhere; }
 @media print {
-  body,body.light-theme { --core-bg:#fff;--core-surface:#fff;--core-border:#aaa;--core-text:#111;--core-muted:#444;--core-blue:#174d80;--core-mint:#176448;--core-warning:#805000;color:#111;background:#fff; }
+  :root[data-aaiaw-theme] body { --core-bg:#fff;--core-surface:#fff;--core-border:#aaa;--core-text:#111;--core-muted:#444;--core-blue:#174d80;--core-mint:#176448;--core-warning:#805000;color:#111;background:#fff; }
   main { max-width:none;padding:0; }
   main > :not(#dashboard-panel) { display:none !important; }
   #dashboard-panel { border:0;padding:0;margin:0; }
@@ -109,7 +217,7 @@ button { max-width: calc(100% - 8px); white-space: normal; overflow-wrap: anywhe
 
 /* Keep the workflow controls distinct from the report and its wide data tables. */
 main > section { border-radius: 9px; }
-.studio-welcome { border-left: 4px solid #8edfc2; }
+.studio-welcome { border-left: 4px solid var(--aa-accent); }
 #workflow-report table { min-width: 76rem; }
 #workflow-report :is(th,td) { min-width: 5.4rem; overflow-wrap: normal; }
 #workflow-report :is(th,td):nth-child(4) { min-width: 10rem; overflow-wrap: normal; }
@@ -120,11 +228,14 @@ main > section { border-radius: 9px; }
 </style>
 </head>
 <body>
+<!-- BEGIN AAIAW MASTHEAD -->
+<div class="aa-masthead"><div class="aa-masthead-inner"><a class="aa-brand" href="https://brbgn.github.io/AAIAW-Tools/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="62" height="62" rx="15" fill="#112941" stroke="#375573" stroke-width="2"/><path d="M14 48 28 15h8l14 33h-9l-3.1-8H26l-3.1 8Z" fill="#9acaff"/><path d="M29 32h6l-3-8Z" fill="#112941"/><path d="M45 14h6v6h-6Z" fill="#8edfc2"/></svg><span>Actual AI at Work</span></a><button class="aa-theme" id="aaiaw-theme" type="button" hidden>Switch theme</button></div></div>
+<!-- END AAIAW MASTHEAD -->
+
 <main>
-<p class="eyebrow">Actual AI at Work</p>
 <h1>Performance Management Studio</h1>
+<p class="aa-template-note">This is the Core HTML template. Build the project to open the working demo.</p>
 <p>AAIAW Episode #06 · v1.0.0 · Core <span id="version">Loading</span></p>
-<button type="button" id="theme-toggle">Switch to light theme</button>
 <p class="studio-note">Local processing · No automatic persistence · Use fictional or approved data</p>
 <nav class="studio-nav" aria-label="Studio sections"><a href="#import-title">Import</a><a href="#mapping-title" hidden>Map</a><a href="#transform-title" hidden>Transform</a><a href="#analytics-title" hidden>KPIs</a><a href="#workflow-title">Workflows</a><a href="#dashboard-title" hidden>Dashboard</a><a href="#storage-title">Projects</a></nav>
 <section class="studio-welcome" aria-labelledby="welcome-title"><h2 id="welcome-title">Start with a fictional example</h2><p>Choose a contact center, sales, or logistics example. Load it, then use Preview workflow to see the metrics the Studio calculates.</p><div class="studio-example">
@@ -3109,10 +3220,6 @@ const AAIAWDashboard = (() => {
         status.textContent = "Metric workbook prepared.";
     });
     el("print-dashboard", "button").addEventListener("click", () => window.print());
-    el("theme-toggle", "button").addEventListener("click", () => {
-        const active = document.body.classList.toggle("light-theme");
-        el("theme-toggle", "button").textContent = active ? "Switch to dark theme" : "Switch to light theme";
-    });
     return { setAnalysis };
 })();
 /** Engineering KPI preview. All configurations and results are in memory. */
