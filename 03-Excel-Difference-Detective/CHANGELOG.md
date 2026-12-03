@@ -1,11 +1,10 @@
 # Excel Difference Detective changelog
 
-## Unreleased
+## 1.2.0
 
-- Support opt-in decimal-comma comparisons by CSV and column, without changing record IDs or original cell values.
-
-- Bound total workbook XML, parsed cells and expanded text while preserving on-demand loading of the selected sheet.
-- Validate internal worksheet references and limit CSV dimensions before comparison.
+- Compare equivalent decimal-comma values in selected CSV columns without changing record IDs or the original values in reports.
+- Apply workbook XML, cell and text limits, validate worksheet references, and reject oversized CSV layouts before comparison.
+- Use the shared theme control and make keyboard focus easier to see.
 
 ## 1.1.0 (2026-11-30)
 

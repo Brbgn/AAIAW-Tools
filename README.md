@@ -28,7 +28,7 @@ Choose a tool to open it in your browser, or use its guide and download links be
 <!-- BEGIN APP_DETAILS -->
 ## AAIAW #07: Can We Cover It?
 
-Capacity planning · v0.1.0
+Capacity planning · v0.1.1
 
 Compare team capacity, existing commitments and a new request by period. Test moving flexible work, deferring it or adding help, then copy a decision brief.
 
@@ -36,7 +36,7 @@ Compare team capacity, existing commitments and a new request by period. Test mo
 
 ## AAIAW #06: Performance Management Studio
 
-Performance analytics · v1.0.0
+Performance analytics · v1.0.1
 
 Import and map different business reports, validate and combine data, calculate configurable KPIs, and reuse workflows with local dashboards and Excel exports.
 
@@ -44,7 +44,7 @@ Import and map different business reports, validate and combine data, calculate 
 
 ## AAIAW #05: Meeting Intelligence & Action Tracker
 
-Meeting management · v1.1.0
+Meeting management · v1.1.1
 
 Turn meeting notes into proposed commitments with an AI assistant. Review updates, track deadlines and prepare the next meeting.
 
@@ -52,7 +52,7 @@ Turn meeting notes into proposed commitments with an AI assistant. Review update
 
 ## AAIAW #04: SOP Knowledge Kit
 
-Knowledge management · v1.1.0
+Knowledge management · v1.1.1
 
 Turn scattered process information into readable procedures. Browse a fictional SOP catalog, download an Excel ledger, and explore editable Word templates.
 
@@ -60,7 +60,7 @@ Turn scattered process information into readable procedures. Browse a fictional 
 
 ## AAIAW #03: Excel Difference Detective
 
-Spreadsheets · v1.1.0
+Spreadsheets · v1.2.0
 
 Compare original and updated Excel or CSV files by ID, review changes and export a difference report.
 

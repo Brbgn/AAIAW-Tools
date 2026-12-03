@@ -25,8 +25,8 @@ test('SOP evidence: catalog and example pages link to all six bundled sources of
   await page.goto(pathToFileURL(path.join(kit,'index.html')).href);
   const sourcePack=page.getByRole('link',{name:'Fictional source pack (Markdown)',exact:true});
   assert.equal(await sourcePack.count(),1);
-  await sourcePack.click();
-  assert.equal(await page.getByRole('heading',{name:'Fictional source pack',exact:true}).count(),1);
+  await Promise.all([page.waitForURL('**/Source_Pack/index.html'), sourcePack.click()]);
+  await page.getByRole('heading',{name:'Fictional source pack',exact:true}).waitFor();
   const links=await page.locator('main a[href$=".md"]').all();
   const sources=new Set();
   for (const link of links) {

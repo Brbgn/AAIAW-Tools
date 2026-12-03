@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.1.1
 
-- Warn before leaving if record edits could not be saved to browser storage.
+- Warn before leaving if record edits could not be saved to browser storage. Export a backup before leaving if storage remains unavailable.
+- Use the shared theme and navigation, and make keyboard focus easier to see.
 
 ## 1.1.0
 

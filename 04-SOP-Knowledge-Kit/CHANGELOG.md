@@ -1,5 +1,10 @@
 # SOP Knowledge Kit changelog
 
+## 1.1.1
+
+- Apply the shared light/dark theme and clearer navigation to the catalog, example procedures, source pack and offline launcher.
+- Keep the included fictional SOP decisions, source evidence and editable resources unchanged.
+
 ## 1.1.0 (2026-11-30)
 
 - Clarify unresolved FIN-001 pilot boundaries in the online decision table.
