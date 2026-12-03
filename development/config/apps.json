@@ -39,6 +39,7 @@
   },
   {
     "episode": 6,
+    "homepage_featured": true,
     "slug": "06-Performance-Management-Studio",
     "name": "Performance Management Studio",
     "category": "Performance analytics",

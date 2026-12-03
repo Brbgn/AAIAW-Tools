@@ -1,6 +1,6 @@
 # AAIAW #07: Can We Cover It?
 
-**Episode version 0.1.0 · Release candidate**
+**Episode version 0.1.0**
 
 A manager gets asked whether the team can take something on by Friday. This tool answers a narrower question: do the team's estimated work hours fit in the periods available before the deadline, and what decision would close any gap?
 
@@ -16,7 +16,7 @@ A manager gets asked whether the team can take something on by Friday. This tool
 - **Start blank**, add or remove periods as needed, and keep only periods up to the deadline in chronological order. Name them distinctly, e.g. Thursday AM and Thursday PM. The tool does not infer a date from the name.
 - **Available hours** are productive team hours after known absences and non-delivery time. If you already subtracted an item here, don't also enter it as committed work.
 - **Committed hours** are work the team already owes. **New request hours** are the proposed extra work. **Flexible hours** are the portion of committed work you can move or defer, not additional workload or flexible new work.
-- Add capacity, move work later, or defer it in **Build your what-if**. Each move consumes original flexible work in its source period; incoming work never becomes transferable again. A move can fill or overload a destination, so review both periods. Suggestions fit the destination's current spare hours but are optional and aren't an optimized plan.
+- Add capacity, move work later, or defer it in **Build your what-if**. Each move consumes original flexible work in its source period; incoming work never becomes transferable again. A move can fill or overload a destination, so review both periods. Suggestions focus on the first short period in your current plan. Selecting one adds a change; once that period fits, suggestions move to the next short period. They fit the destination's current spare hours but aren't an optimized plan.
 - **Fits** means the hours fit these assumptions, not that anyone is assigned or that staffing, skills, handoffs or approvals have been verified.
 
 The arithmetic uses hundredths of an hour. A blank number is zero. Each row or adjustment accepts up to 9,999 hours, to two decimal places. At most seven periods and twelve changes keep the worksheet small. The baseline stays unchanged as you add changes. A what-if with invalid inputs won't produce a brief.

@@ -35,6 +35,7 @@ test('Episode 07 hosted flow compares a move and help, and exports the decision'
   assert.match(await page.locator('#brief').inputValue(),/defer 4 h of Thursday work past the deadline/);
   assert.equal(await text(page,'#deferred-hours'),'4 h');
   assert.match(await text(page,'#headline'),/Fits only if 4 h/);
+  assert.match(await page.locator('#brief').inputValue(),/agree a new due date/);
   assert.equal(await text(page,'#scenario-gap'),'0 h');
 }));
 
@@ -86,3 +87,23 @@ test('Episode 07 works as an extracted single file with network blocked', async 
     }, {viewport:{width:360,height:800}});
   } finally {await fs.rm(temp,{recursive:true,force:true});}
 });
+
+test('Episode 07 guides multiple short periods and identifies the invalid move field', async () => withPage(async (page) => {
+  await open(page);
+  await page.getByRole('textbox',{name:'Available h, period 2'}).fill('20');
+  assert.match(await text(page,'#verdict-detail'),/Thursday: 6 h, Friday: 2 h/);
+  await page.getByRole('button',{name:'Add 6 h of help in Thursday'}).click();
+  assert.equal(await text(page,'#scenario-gap'),'2 h');
+  await page.getByRole('button',{name:'Add 2 h of help in Friday'}).click();
+  assert.equal(await text(page,'#scenario-gap'),'0 h');
+  await page.getByRole('combobox',{name:'Change type 1'}).selectOption('move');
+  const to = page.getByRole('combobox',{name:'Later period, change 1'});
+  await to.selectOption('0');
+  assert.equal(await to.getAttribute('aria-invalid'),'true');
+  assert.equal(await to.getAttribute('aria-describedby'),'a-0-error');
+  assert.equal(await page.getByRole('textbox',{name:'Hours, change 1'}).getAttribute('aria-invalid'),null);
+  assert.equal(await page.getByRole('button',{name:'Copy brief'}).isDisabled(),true);
+  await to.selectOption('1');
+  assert.equal(await to.getAttribute('aria-invalid'),null);
+  assert.match(await text(page,'#verdict-detail'),/Friday: 6 h/);
+}));

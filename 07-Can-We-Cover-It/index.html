@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Compare team workload, available hours and what-if choices before making a commitment.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uQiNjkhrqwZxUsFwHZsH0ZWC+VYC8zM5ddmhkJeXE4Y=' 'sha256-sxHK71HJHND+zBeeCgaisAwrtWnDYABVd2ndQU+g1rk='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-T8kaqST7K3QDOId5912Sg3iIcyfHeV74siprWYHHtS8=' 'sha256-w0HJku0rUjjCsgFrVa25z4lkOz4QIFffKYF6Jl7qbm4='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Can We Cover It? | AAIAW #07</title>
 <style>
 :root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;--bg:#0a192d;--surface:#112941;--line:#375573;--text:#f1f7ff;--muted:#bbd0e5;--blue:#9acaff;--mint:#8edfc2;--warning:#ffd596;--danger:#ffb8ae;background:var(--bg);color:var(--text)}
@@ -37,7 +37,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;min-height:42px;
 <div id="buckets" class="rowlist"></div><p id="input-error" class="problem small" aria-live="polite"></p>
 <div class="actions"><button type="button" id="add-period">+ Add period</button><button type="button" class="secondary" id="remove-period">Remove last period</button></div><p class="help">List periods in time order and stop at your deadline. Don't count commitments or request hours twice. Give them distinct labels. Hours allow up to two decimals. A blank number counts as 0.</p></section>
 <section class="panel" aria-labelledby="plan-title"><div class="section-top"><h2 id="plan-title"><span class="step">02</span>Build your what-if</h2><button type="button" class="secondary" id="clear-plan">Clear changes</button></div>
-<p class="muted small">Move flexible work to a later period, defer it beyond the deadline, or add approved help. Changes are applied in the order shown.</p>
+<p class="muted small">Try moving flexible work to a later period, deferring it past the deadline, or adding proposed help. Changes are applied in order and still need approval.</p>
 <div id="plan" class="plan-list"></div><p id="plan-error" class="problem small" aria-live="polite"></p>
 <div class="actions"><button type="button" id="add-change">+ Add change</button></div>
 <div class="suggestions" id="suggestions"><h3>Try a next step</h3><p class="muted small" id="option-help"></p><div class="actions" id="options"></div></div>
@@ -99,12 +99,12 @@ const Coverage = (() => {
       const n = amount(action.hours);
       const from = scenario[action.from];
       const to = scenario[action.to];
-      let reason = '';
-      if (!from) reason = 'Choose a period.';
+      let reason = '', field = 'hours';
+      if (!from) {reason = 'Choose a period.'; field = 'from';}
       else if (n === null || n < 1) reason = 'Enter more than 0 and no more than 9,999 hours.';
-      else if (action.type === 'move' && (!to || action.to <= action.from)) reason = 'Choose a later period. A move can’t happen within the same period.';
+      else if (action.type === 'move' && (!to || action.to <= action.from)) {reason = 'Choose a later period. A move can’t happen within the same period.'; field = 'to';}
       else if (action.type !== 'help' && n > from.flex) reason = 'Only ' + h(from.flex) + ' of flexible work remains in ' + from.label + '.';
-      if (reason) {planErrors.push({i, reason}); return;}
+      if (reason) {planErrors.push({i, field, reason}); return;}
       if (action.type === 'help') from.capacity += n;
       else {
         from.flex -= n;
@@ -154,7 +154,11 @@ const Coverage = (() => {
         : a.type === 'defer' ? 'defer ' + h(a.n) + ' of ' + a.from + ' work past the deadline'
           : 'add ' + h(a.n) + ' of help in ' + a.from).join('; ') + '.');
     }
-    if (result.scenarioGap) info.push('Ask: approve more capacity in the periods above, reduce the scope, or move the deadline.');
+    if (result.scenarioGap) {
+      info.push('Ask: approve more capacity in the periods above, reduce the scope, or move the deadline.');
+      if (result.deferredTotal) info.push('Also confirm a new due date for the work already deferred in this scenario.');
+    }
+    else if (result.deferredTotal) info.push('Ask: confirm the trade-offs above and agree a new due date for the deferred work before we commit.');
     else if (result.ledger.length) info.push('Ask: confirm the trade-offs above before we commit.');
     else info.push('Ask: confirm the scope and deadline before we commit.');
     info.push('Estimate only. Confirm skills and handoffs separately.');
@@ -226,8 +230,8 @@ const Coverage = (() => {
     $('plan').replaceChildren(...plan.map((a, i) => {
       const row = el('div', undefined, 'plan-row'), grid = el('div', undefined, 'plan-fields');
       const kind = select([['','Choose change'], ...Object.entries(typeNames)], a.type, 'Change type ' + (i+1));
-      const from = select(labels(), a.from, 'Source period, change ' + (i+1)); from.dataset.period = '1';
-      const to = select(labels(), a.to, 'Later period, change ' + (i+1)); to.dataset.period = '1';
+      const from = select(labels(), a.from, 'Source period, change ' + (i+1)); from.dataset.period = '1'; from.id = 'plan-from-' + i;
+      const to = select(labels(), a.to, 'Later period, change ' + (i+1)); to.dataset.period = '1'; to.id = 'plan-to-' + i;
       const hrs = input('hours', a.hours, 'Hours, change ' + (i+1)); hrs.id = 'plan-hours-' + i;
       const fromLabel = field('From period', from), toLabel = field('To period', to), hoursLabel = field('Hours', hrs);
       function visibility() {
@@ -265,7 +269,7 @@ const Coverage = (() => {
     $('suggestions').hidden = !r.scope || !r.scenarioGap;
     $('options').replaceChildren();
     if ($('suggestions').hidden) return;
-    $('option-help').textContent = 'Options for the first short period. To compare alternatives from the same starting point, remove the last change before trying another.';
+    $('option-help').textContent = 'These options apply to the first short period in your current plan. Each button adds one change. Remove that change to try a different option from the same starting point.';
     C.nextActions(r.scenario).forEach((a) => {
       const button = el('button', suggestionText(a, r.scenario), 'secondary'); button.type = 'button';
       button.disabled = plan.length >= C.limits.changes;
@@ -298,11 +302,14 @@ const Coverage = (() => {
     $('input-error').textContent = r.entryErrors.map((e) => 'Period ' + (e.i+1) + ', ' + names[e.field] + ': ' + e.reason).join(' ');
     r.entryErrors.forEach((e)=>{const x=$('b-'+e.i+'-'+e.field); x?.setAttribute('aria-invalid','true'); x?.setAttribute('aria-describedby','input-error');});
     const planErrs = r.planErrors || [];
+    $('plan').querySelectorAll('[aria-invalid]').forEach((x)=>{x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby');});
     $('plan').querySelectorAll('.problem').forEach((p,i)=>{
       const err=planErrs.find((e)=>e.i===i);
       p.hidden = !err; p.textContent = err?.reason || '';
-      const issue = $('plan-hours-'+i);
-      if (err) issue?.setAttribute('aria-describedby', p.id); else issue?.removeAttribute('aria-describedby');
+      if (err) {
+        const issue = $('plan-'+err.field+'-'+i);
+        issue?.setAttribute('aria-invalid','true'); issue?.setAttribute('aria-describedby',p.id);
+      }
     });
     $('plan-error').textContent = planErrs.length ? 'Check the highlighted changes before using the what-if.' : '';
     const invalid = r.entryErrors.length || planErrs.length;

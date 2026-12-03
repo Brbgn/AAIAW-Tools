@@ -83,3 +83,12 @@ test('Privacy guard blocks and detects external requests', async () => {
     });
   }), /Unexpected external network requests/);
 });
+
+test('Homepage shows the featured tool first without omitting newer episodes', async () => withPage(async page => {
+  const featured = registry.find(a => a.homepage_featured);
+  if (!featured) return;
+  await page.goto(getBase()+'/');
+  const links = page.getByRole('link',{name:/^Open tool:/});
+  assert.equal(await links.count(),registry.length);
+  assert.equal(await links.first().getAttribute('aria-label'),'Open tool: '+featured.name);
+}));

@@ -1,8 +1,9 @@
 # AAIAW changelog
 
-## Unreleased
+## Collection 1.4.0 (Episode 07)
 
-- Stage Episode 07, Can We Cover It?, an offline aggregate-hours decision planner. Collection release version remains unchanged.
+- Add Can We Cover It?, an offline aggregate-hours decision planner with per-period shortfalls, what-if changes, and a copyable or downloadable decision brief.
+- Include Episode 07 in the catalog and offline collection; keep Episode 06 first on the homepage for its announcement.
 
 ## Collection 1.3.1 (offline maintenance)
 
