@@ -9,6 +9,8 @@
 
 ## Repository maintenance (unreleased)
 
+- Preserve keyboard focus when changing Meeting Tracker filters or saving record and proposal edits. Give each Edit button a distinct accessible name.
+
 - Keep the latest Meeting Tracker notes or AI-response upload when files are selected in quick succession.
 
 - Clarify that the hosted tools may have newer fixes than versioned downloads.
