@@ -136,7 +136,7 @@ def offline_pages(apps):
     homepage = replace_region(homepage, "APP_CATALOG", "\n".join(
         card(a, offline=True) for a in sorted(apps, key=lambda a: not a.get("homepage_featured", False))
     ))
-    footer = ('<p class="footer">This copy works offline. '
+    footer = ('<p class="footer">This copy works offline. Use workplace data only with your organization’s approval. '
               f'<a href="{SITE}downloads.html">Check for updates (online)</a>. '
               '<a href="docs/PRIVACY.md">Privacy (Markdown)</a>. '
               '<a href=".github/SUPPORT.md">Support (Markdown)</a>.</p>')

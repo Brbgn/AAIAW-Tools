@@ -1,5 +1,7 @@
-## AAIAW Tools v1.6.1
+## AAIAW Tools v1.6.2
 
-**Performance Management Studio v1.0.2** brings the KPI save-and-restore fix to the offline download. Save a project or download a JSON backup after editing valid KPI settings, even if you have not recalculated. Restoring brings back the settings without restoring old results. If a KPI is incomplete, the Studio explains what to fix before saving.
+The Complete Collection ZIP now opens all five tools and their walkthroughs without an internet connection. Extract the ZIP and open its top-level `index.html`. The update link is marked online.
 
-Existing backups remain compatible. The embedded Core remains v0.4.2, and the other tools, public addresses and download filenames are unchanged. Previously downloaded files do not update automatically. Export a backup from your current copy before switching if you need to bring saved work with you.
+The website makes privacy, support and private security reporting easier to find. Tool guides now point to the official releases, and the download guide explains optional checksum verification. The repository separately checks the exact bundled dependency versions against published advisories.
+
+All five tool versions, Studio Core, existing backup formats, public URLs and download filenames are unchanged. Previously published releases remain available. Download the improved Complete Collection ZIP if you want the updated offline navigation.
