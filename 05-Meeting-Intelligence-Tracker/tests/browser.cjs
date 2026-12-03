@@ -133,3 +133,50 @@ test('Meeting: the latest file selection wins when reads complete out of order',
   await page.evaluate(() => window.settleUpload('queued-manual.txt','Delayed notes'));
   assert.equal(await page.locator('#notes').inputValue(),'Manual edit after selection');
 }));
+
+test('Meeting: changing tracker filters preserves keyboard focus', async () => withPage(async page => {
+  await page.goto(getBase()+'/'+meeting+'/');
+  await page.locator('#demo').click();
+  await section(page,'Tracker');
+  for (const [id,value] of [['#statusfilter','Open'],['#kindfilter','Action']]) {
+    const filter=page.locator(id);
+    await filter.focus();
+    await filter.selectOption(value);
+    assert.equal(await filter.evaluate(el=>document.activeElement===el),true);
+  }
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('#add').evaluate(el=>document.activeElement===el),true);
+}));
+
+test('Meeting: saving an edit restores focus or returns to the filter if the row is gone', async () => withPage(async page => {
+  await page.goto(getBase()+'/'+meeting+'/');
+  await page.locator('#demo').click();
+  await section(page,'Tracker');
+  await page.locator('#statusfilter').selectOption('Open');
+  const edit=page.locator('tbody tr:visible [data-record]').first();
+  await edit.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('#recordowner').fill('Fictional facilitator');
+  await page.locator('#recordform button[type=submit]').click();
+  assert.equal(await edit.evaluate(el=>document.activeElement===el),true);
+  await page.keyboard.press('Enter');
+  await page.locator('#recordstatus').selectOption('Completed');
+  await page.locator('#recordform button[type=submit]').click();
+  assert.equal(await page.locator('#statusfilter').evaluate(el=>document.activeElement===el),true);
+}));
+
+test('Meeting: saving a proposal edit returns focus to that proposal', async () => withPage(async page => {
+  await page.goto(getBase()+'/'+meeting+'/');
+  await createWorkspace(page,'Fictional proposal test');
+  await section(page,'New meeting');
+  await page.locator('#date').fill('2026-11-27');
+  await page.locator('#notes').fill(await fs.readFile(path.join(root,meeting,'examples','01-meeting-transcript.txt'),'utf8'));
+  await page.locator('#response').fill(await fs.readFile(path.join(root,meeting,'examples','01-ai-response.json'),'utf8'));
+  await page.locator('#import').click();
+  const edit=page.locator('[data-edit="0"]');
+  await edit.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('#recordowner').fill('Fictional facilitator');
+  await page.locator('#recordform button[type=submit]').click();
+  assert.equal(await edit.evaluate(el=>document.activeElement===el),true);
+}));
