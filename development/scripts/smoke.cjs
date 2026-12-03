@@ -5,7 +5,13 @@ const {chromium}=require('playwright');
 const registry=require('../config/apps.json');
 const {demo,steps}=require('./demo.cjs');
 const base='https://brbgn.github.io/AAIAW-Tools/';
-(async()=>{
+async function verifySitemap(site, apps, request=fetch){
+  const sitemap=await request(site+'sitemap.xml');
+  assert.ok(sitemap.ok,'Missing sitemap (HTTP '+sitemap.status+')');
+  const xml=await sitemap.text();
+  for(const app of apps)assert.ok(xml.includes(site+app.slug+'/'),'Missing from sitemap: '+app.slug);
+}
+async function run(){
   const browser=await chromium.launch();
   try{
     const page=await browser.newPage();
@@ -21,10 +27,9 @@ const base='https://brbgn.github.io/AAIAW-Tools/';
       await steps(page,app.smoke);
     }
     assert.deepEqual(errors,[]);
-    const sitemap=await fetch(base+'sitemap.xml');
-    assert.ok(sitemap.ok(),'Missing sitemap');
-    const xml=await sitemap.text();
-    for(const app of registry)assert.ok(xml.includes(base+app.slug+'/'));
+    await verifySitemap(base,registry);
     console.log('Live site smoke checks passed.');
   }finally{await browser.close()}
-})().catch(error=>{console.error(error);process.exitCode=1});
+}
+if(require.main===module)run().catch(error=>{console.error(error);process.exitCode=1});
+module.exports={verifySitemap};

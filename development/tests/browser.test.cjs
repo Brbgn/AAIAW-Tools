@@ -9,6 +9,19 @@ const {steps}=require('../scripts/demo.cjs');
 const registry=require('../config/apps.json');
 for(const app of registry)require(path.join(root,app.slug,'tests/browser.cjs'));
 
+test('Live smoke sitemap accepts a Fetch Response and detects missing routes', async () => {
+  const {verifySitemap}=require('../scripts/smoke.cjs');
+  const base='https://example.invalid/tools/';
+  const [first,second]=registry;
+  const xml=apps=>'<urlset>'+apps.map(a=>'<url><loc>'+base+a.slug+'/</loc></url>').join('')+'</urlset>';
+  await verifySitemap(base,registry,async url=>{
+    assert.equal(url,base+'sitemap.xml');
+    return new Response(xml(registry),{status:200});
+  });
+  await assert.rejects(verifySitemap(base,registry,async()=>new Response('',{status:404})),/Missing sitemap \(HTTP 404\)/);
+  await assert.rejects(verifySitemap(base,[first,second],async()=>new Response(xml([first]))),{message:'Missing from sitemap: '+second.slug});
+});
+
 test('Mobile layout and selected accessibility rules on public tools', async () => withPage(async page => {
   const axe = await fs.readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
   const pages = ['/', ...registry.map(a=>'/'+a.slug+'/')];
