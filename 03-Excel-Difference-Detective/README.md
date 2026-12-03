@@ -27,9 +27,10 @@ The sample workbooks contain fictional project records.
 ## Compare your files
 
 1. Choose the original and updated files. Select a worksheet in each, then choose a unique identifier shared by both.
-2. Click **Compare files**. Review the summary, the before-and-after details and any comparison notes.
-3. Use the result filters and search field to find records. **Export CSV** downloads the full report, including any unverified values and comparison notes. A successful comparison with no differences can produce a header-only CSV.
-4. After changing a file, sheet or ID column, run the comparison again.
+2. If a CSV uses decimal commas, open **CSV number formats** and select the numeric columns for that file. Leave dot-decimal and text columns unchecked.
+3. Click **Compare files**. Review the summary, the before-and-after details and any comparison notes.
+4. Use the result filters and search field to find records. **Export CSV** downloads the full report, including any unverified values and comparison notes. A successful comparison with no differences can produce a header-only CSV.
+5. Run the comparison again after changing a file, sheet, ID column or number format. File and sheet changes reset number-format selections.
 
 Each nonempty row needs a unique, nonblank ID. Both selected sheets need a header row on row 1, and populated columns must have names. Missing or duplicate IDs, duplicate headers and populated cells without headers are rejected. Row order does not affect the matching. ID matching is case-sensitive after trimming surrounding whitespace. Column header matching ignores case and repeated whitespace.
 
@@ -41,6 +42,7 @@ Each nonempty row needs a unique, nonblank ID. Both selected sheets need a heade
 - Compares stored cell values. Formatting, charts, macros, workbook formulas, and Excel's displayed date formatting are outside the comparison scope. Dates stored as Excel serial numbers remain numeric.
 - Formula results come from cached workbook values. Formulas are never recalculated. Missing cached results are reported as unverified and excluded from confirmed change counts. A record with confirmed differences can also contain unverified fields.
 - Numeric strings with decimal or scientific notation (including `+1`, `.5` and `1.`) are compared by their exact numeric value. Text with leading zeros stays distinct. Other text comparisons preserve case and whitespace.
+- For selected CSV columns, comma fractions (such as `1,20`) and correctly grouped period thousands with a comma fraction (such as `1.234,50`) compare by exact numeric value. A bare period (such as `1.234`) and unfamiliar forms remain text in those columns. You can compare against dot-decimal columns in another CSV or numeric cells in an XLSX. The option never applies to the matching ID column and does not change the stored or reported values.
 - Columns appearing in only one selected sheet are listed in the comparison notes and excluded from field comparisons. When no common non-ID columns exist, matching records are unverified.
 - CSV exports include the UTF-8 byte-order mark, quote fields and protect formula-like cells by prefixing text where needed. Open the CSV with the correct character encoding and review any import formatting in your spreadsheet application.
 
