@@ -10,3 +10,5 @@ The [quality workflow](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/qu
 - The development dependency SBOM describes npm test dependencies. Bundled runtime dependencies are documented separately in [Third-party notices](policies/THIRD_PARTY_NOTICES.md) and release SBOM.
 
 The [live smoke workflow](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/live-smoke.yml) checks the published site following successful Pages deployment and weekly. These are point-in-time checks, not continuous uptime monitoring.
+
+Visual comparisons and release screenshots use a fixed dark color scheme so they are comparable to the existing baselines. Browser regression also exercises the light theme and system preference changes.

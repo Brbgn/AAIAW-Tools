@@ -74,7 +74,8 @@ async function benchmark(page,base,app){
   let browser;
   try{
     browser=await chromium.launch();
-    const context=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1});
+    // The existing release screenshots use the original dark palette. Compare like with like.
+    const context=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1,colorScheme:'dark'});
     const page=await context.newPage();
     const visual=[], coverage=[];
     for(const app of [...registry].reverse()){

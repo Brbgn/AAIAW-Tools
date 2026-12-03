@@ -26,7 +26,8 @@ const out = path.join(root, 'release-assets');
   let browser;
   try{
     browser=await chromium.launch();
-    const context=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1});
+    // Use the same theme as the release visual regression baseline.
+    const context=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1,colorScheme:'dark'});
     const page=await context.newPage();
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
