@@ -35,7 +35,7 @@ The [sample backup](examples/demo-workspace.json) and [sample CSV](examples/samp
 ## Use the tracker between meetings
 
 - **Dashboard:** See overdue records, upcoming deadlines and completion counts by owner.
-- **Tracker:** Search records as you type, filter by status or type, add or edit records in one dialog and export CSV for Excel or other spreadsheet software. After editing, keyboard focus returns to the edited record or to the status filter if the record is no longer visible.
+- **Tracker:** Search records as you type, filter by status or type, add or edit records in one dialog and export CSV for Excel or other spreadsheet software. **Export all records (CSV)** includes the entire active workspace. **Export shown records (CSV)** includes only records that match the current search, status and type filters. Review evidence quotations before sharing either file. After editing, keyboard focus returns to the edited record or to the status filter if the record is no longer visible.
 - **History:** Inspect recorded meeting notes and accepted changes, including their supporting quotations. Manual amendments are labeled separately; the previous record and quotation remain in the change history.
 - **Agenda & email:** Prepare a next-meeting agenda and copy a follow-up draft. Review the draft before sending it.
 - **Data:** Export or restore a JSON backup. A CSV export is for reporting and cannot restore meeting history.
