@@ -36,7 +36,7 @@ Compare team capacity, existing commitments and a new request by period. Test mo
 
 ## AAIAW #06: Performance Management Studio
 
-Performance analytics · v1.0.1
+Performance analytics · v1.0.2
 
 Import and map different business reports, validate and combine data, calculate configurable KPIs, and reuse workflows with local dashboards and Excel exports.
 
