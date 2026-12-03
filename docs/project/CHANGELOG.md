@@ -1,5 +1,9 @@
 # AAIAW changelog
 
+## Unreleased
+
+- Stage Episode 07, Can We Cover It?, an offline aggregate-hours decision planner. Collection release version remains unchanged.
+
 ## Collection 1.3.1 (offline maintenance)
 
 - Open all four apps directly from the extracted Complete Collection homepage without a web server.

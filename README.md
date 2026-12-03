@@ -20,12 +20,20 @@
 Choose a tool to open it in your browser, or use its guide and download links below. The standalone HTML downloads do not require installation; extract ZIP learning kits before opening them. Some workflows use a separate AI assistant.
 
 <!-- BEGIN APP_CATALOG -->
-[**#06 Performance Management Studio**](https://brbgn.github.io/AAIAW-Tools/06-Performance-Management-Studio/) · [**#05 Meeting Intelligence & Action Tracker**](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/) · [**#04 SOP Knowledge Kit**](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/) · [**#03 Excel Difference Detective**](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/)
+[**#07 Can We Cover It?**](https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/) · [**#06 Performance Management Studio**](https://brbgn.github.io/AAIAW-Tools/06-Performance-Management-Studio/) · [**#05 Meeting Intelligence & Action Tracker**](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/) · [**#04 SOP Knowledge Kit**](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/) · [**#03 Excel Difference Detective**](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/)
 <!-- END APP_CATALOG -->
 
 **Try the fictional examples first.** Use real workplace data only with your organization's approval. Studio saves and backups are not encrypted by AAIAW. See [responsible use](#responsible-use) and [privacy and data handling](docs/PRIVACY.md).
 
 <!-- BEGIN APP_DETAILS -->
+## AAIAW #07: Can We Cover It?
+
+Capacity planning · v0.1.0
+
+Compare team capacity, existing commitments and a new request by period. Test moving flexible work, deferring it or adding help, then copy a decision brief.
+
+**[Open online](https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/)** · [Guide and examples](07-Can-We-Cover-It/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Can-We-Cover-It.html)
+
 ## AAIAW #06: Performance Management Studio
 
 Performance analytics · v0.1.0 · **Early public preview**
@@ -64,6 +72,7 @@ Compare original and updated Excel or CSV files by ID, review changes and export
 These are real screenshots of the fictional demonstrations, captured as part of collection releases.
 
 <!-- BEGIN APP_SCREENSHOTS -->
+- [Can We Cover It?](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/coverage-screenshot.png)
 - [Performance Management Studio](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/studio-screenshot.png)
 - [Meeting Intelligence & Action Tracker](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/meeting-screenshot.png)
 - [SOP Knowledge Kit](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/sop-screenshot.png)

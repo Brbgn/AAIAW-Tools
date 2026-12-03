@@ -1,0 +1,28 @@
+# AAIAW #07: Can We Cover It?
+
+**Episode version 0.1.0 · Release candidate**
+
+A manager gets asked whether the team can take something on by Friday. This tool answers a narrower question: do the team's estimated work hours fit in the periods available before the deadline, and what decision would close any gap?
+
+## Try the fictional example
+
+1. Open `index.html`. The two-period fictional example starts 6 hours short on Thursday and 2 hours spare on Friday. The 2 spare hours don't automatically cancel the shortfall.
+2. Select **Move 2 h from Thursday to Friday** under **Try a next step**. Thursday is now 4 hours short and Friday fits exactly.
+3. Try **Add 4 h of help in Thursday**. The resulting plan fits both periods if the move and extra help are approved. Alternatively, remove the help row and defer 4 hours of Thursday's flexible work past the deadline. The brief records that the deferred work still needs to be done.
+4. Review the per-period comparison and copy or download the plain-text decision brief. Nothing is sent for you.
+
+## Use your own estimates
+
+- **Start blank**, add or remove periods as needed, and keep only periods up to the deadline in chronological order. Name them distinctly, e.g. Thursday AM and Thursday PM. The tool does not infer a date from the name.
+- **Available hours** are productive team hours after known absences and non-delivery time. If you already subtracted an item here, don't also enter it as committed work.
+- **Committed hours** are work the team already owes. **New request hours** are the proposed extra work. **Flexible hours** are the portion of committed work you can move or defer, not additional workload or flexible new work.
+- Add capacity, move work later, or defer it in **Build your what-if**. Each move consumes original flexible work in its source period; incoming work never becomes transferable again. A move can fill or overload a destination, so review both periods. Suggestions fit the destination's current spare hours but are optional and aren't an optimized plan.
+- **Fits** means the hours fit these assumptions, not that anyone is assigned or that staffing, skills, handoffs or approvals have been verified.
+
+The arithmetic uses hundredths of an hour. A blank number is zero. Each row or adjustment accepts up to 9,999 hours, to two decimal places. At most seven periods and twelve changes keep the worksheet small. The baseline stays unchanged as you add changes. A what-if with invalid inputs won't produce a brief.
+
+## Offline use and privacy
+
+Open the single HTML file directly in a modern browser. There are no installs, macros, logins, external scripts, backend or automatic sends. The tool does not store your entries; reloading or closing the page loses them. The clipboard and plain-text download are explicit. If your browser blocks clipboard access, select and copy the brief manually. Work devices may block local HTML, scripts or downloads, so test with fictional data on the intended device. Use only fictional or approved aggregate totals; don't enter employee names or other identifiable details.
+
+This tool does not create schedules, rank employees, estimate future demand, or enforce workforce policy.

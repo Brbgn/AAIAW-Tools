@@ -1,5 +1,43 @@
 [
   {
+    "episode": 7,
+    "slug": "07-Can-We-Cover-It",
+    "name": "Can We Cover It?",
+    "category": "Capacity planning",
+    "version": "0.1.0",
+    "description": "Compare team capacity, existing commitments and a new request by period. Test moving flexible work, deferring it or adding help, then copy a decision brief.",
+    "guide": "07-Can-We-Cover-It/README.md",
+    "asset": "Can-We-Cover-It.html",
+    "kind": "Standalone HTML",
+    "screenshot": "coverage-screenshot.png",
+    "tutorial": [
+      "Open the planner and review the fictional Thursday and Friday example.",
+      "Move two flexible hours from Thursday to Friday and compare the baseline and what-if shortfalls.",
+      "Test adding four hours of help in Thursday or deferring four flexible hours beyond the deadline.",
+      "Copy the decision brief and review its assumptions before sharing."
+    ],
+    "demo": [
+      {
+        "action": "wait",
+        "selector": "#headline"
+      },
+      {
+        "action": "assertText",
+        "selector": "#baseline-gap",
+        "text": "6 h"
+      }
+    ],
+    "baseline": null,
+    "package": "html",
+    "smoke": [
+      {
+        "action": "assertText",
+        "selector": "#headline",
+        "text": "6 h still short"
+      }
+    ]
+  },
+  {
     "episode": 6,
     "slug": "06-Performance-Management-Studio",
     "name": "Performance Management Studio",
