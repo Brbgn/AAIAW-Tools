@@ -14,6 +14,8 @@ Keep a record of commitments across recurring meetings. Use an AI assistant to e
 4. Copy the assistant's JSON response into the response field or upload it as a JSON file. Select **Validate and review**.
 5. Check each proposal against the notes. Accept, reject or edit it as appropriate. Select **Apply reviewed changes** to record the meeting. If no changes are proposed, the meeting can still be recorded.
 
+Each new file selection replaces an earlier pending upload for the same field. Typing in the field while a file is being read preserves the newer text.
+
 If validation fails, ask the assistant for the requested JSON format. Generate a fresh prompt if the notes or records have changed. Responses without the current context code cannot be imported. Read each quotation and check that it supports the proposed update. Review possible duplicates and missing details.
 
 ## Fictional examples and expected results
