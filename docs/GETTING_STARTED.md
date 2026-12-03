@@ -16,6 +16,21 @@ Downloads come from the latest published release. The online tools may have newe
 
 1. Open the [download center](https://brbgn.github.io/AAIAW-Tools/downloads.html). For a standalone tool, download its HTML file and open it in a modern browser permitted by your IT policy. Do not save the GitHub preview page as the app.
 2. For the SOP Knowledge Kit, download and extract the ZIP, then open `index.html` inside the extracted `04-SOP-Knowledge-Kit` folder. Keep the extracted folder structure intact so its links and resources work.
-3. Before moving a Meeting Tracker workspace or Studio project between a hosted and downloaded copy, export a JSON backup to an approved location and review it before restoring. Browser storage does not move your data between copies automatically. A Meeting Tracker restore replaces that copy’s workspaces. A Studio restore replaces the current working data but does not overwrite saved projects.
+3. For the Complete Collection, extract the ZIP and open the top-level `index.html`. Keep the folders together.
+4. Before moving a Meeting Tracker workspace or Studio project between a hosted and downloaded copy, export a JSON backup to an approved location and review it before restoring. Browser storage does not move your data between copies automatically. A Meeting Tracker restore replaces that copy’s workspaces. A Studio restore replaces the current working data but does not overwrite saved projects.
 
 Read [privacy](PRIVACY.md) before using any workplace information. Meeting Tracker's AI exchange is manual: use an approved external AI service, review every proposal and retain backups.
+
+## Verify a download (optional)
+
+On the [GitHub releases page](https://github.com/Brbgn/AAIAW-Tools/releases), choose the specific version you want. Download both the file and `SHA256SUMS.txt` from that same release. For ZIPs, check the downloaded ZIP before extracting it.
+
+Open a terminal in your Downloads folder. Replace `AAIAW-Complete-Collection.zip` with the exact file name you downloaded:
+
+- Windows PowerShell: `Get-FileHash -Algorithm SHA256 -LiteralPath 'AAIAW-Complete-Collection.zip'`
+- macOS: `shasum -a 256 'AAIAW-Complete-Collection.zip'`
+- Linux: `sha256sum 'AAIAW-Complete-Collection.zip'`
+
+Compare the displayed hash with the line for that file in `SHA256SUMS.txt`. Uppercase and lowercase letters are equivalent. If the hashes differ, do not open the file. Download both files again from the same versioned release.
+
+For an additional provenance check, use the [GitHub CLI attestation command](https://cli.github.com/manual/gh_attestation_verify): `gh attestation verify AAIAW-Complete-Collection.zip --repo Brbgn/AAIAW-Tools`. A matching checksum checks file integrity, not whether the tool is approved for workplace use.

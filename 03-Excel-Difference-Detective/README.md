@@ -5,7 +5,7 @@ Version 1.2.0. A standalone browser tool for comparing `.xlsx` and `.csv` files 
 ## Getting started
 
 - **Online:** [Open the application](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/).
-- **Local:** Open [index.html](index.html) on GitHub, use its Download raw file control (not Save page as), then open the downloaded HTML in a modern browser that permits local HTML files. Select **Try sample data**.
+- **Local:** [Download the release HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Excel-Difference-Detective.html), then open it in a browser that permits local HTML files. Select **Try sample data**.
 - **Sample workbooks:** Upload [Sample_Original.xlsx](Sample_Original.xlsx) and [Sample_Updated.xlsx](Sample_Updated.xlsx). Choose worksheet `Projects` and unique ID `Record ID`.
 - **Sample report:** [Sample_Difference_Report.csv](Sample_Difference_Report.csv) contains the expected differences for the fictional workbooks.
 - **Make your own:** [Codex_Build_Prompt.txt](Codex_Build_Prompt.txt) provides the requirements and testing instructions for building a similar tool.

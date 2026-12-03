@@ -15,6 +15,7 @@ OUT = ROOT / "release-assets"
 if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 from development.scripts.appearance import decorate
+from development.scripts.generate_catalog import offline_pages
 
 
 def tracked_files(root=ROOT):
@@ -118,7 +119,11 @@ def main():
     with zipfile.ZipFile(OUT / "AAIAW-Complete-Collection.zip", "w", zipfile.ZIP_DEFLATED) as z:
         # Include the complete tracked source tree, including development guides
         # and their linked resources; never include untracked local data.
-        add_files(z, tracked)
+        offline = offline_pages(apps)
+        assert set(offline) <= {path.as_posix() for path in tracked}
+        add_files(z, (path for path in tracked if path.as_posix() not in offline))
+        for name, content in offline.items():
+            z.writestr(zipfile.ZipInfo.from_file(ROOT / name, name), content, zipfile.ZIP_DEFLATED)
         z.write(OUT / "runtime-sbom.cdx.json", "runtime-sbom.cdx.json")
     for name in [a["screenshot"] for a in apps] + ["social-preview.png"]:
         path = OUT / name
@@ -133,6 +138,7 @@ def main():
                 assert len(z.namelist()) == len(names) and set(z.namelist()) == names, f"Unexpected files in {path.name}"
                 assert kit["slug"] + "/index.html" in names
             if path.name == "AAIAW-Complete-Collection.zip":
+                assert len(z.namelist()) == len(set(z.namelist())), "Duplicate paths in collection"
                 required_paths = {
                     "development/config/apps.json",
                     "development/config/performance-budgets.json",

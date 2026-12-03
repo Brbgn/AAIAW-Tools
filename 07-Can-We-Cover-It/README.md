@@ -4,6 +4,8 @@
 
 A manager gets asked whether the team can take something on by Friday. This tool answers a narrower question: do the team's estimated work hours fit in the periods available before the deadline, and what decision would close any gap?
 
+**[Open online](https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/)** · [Download the release HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Can-We-Cover-It.html)
+
 ## Try the fictional example
 
 1. Open `index.html`. The two-period fictional example starts 6 hours short on Thursday and 2 hours spare on Friday. The 2 spare hours don't automatically cancel the shortfall.
