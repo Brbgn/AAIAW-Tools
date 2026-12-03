@@ -70,6 +70,7 @@ test('Complete collection homepage opens each tool from a local file', async () 
     await page.goto(catalog);
     await page.getByRole('link', {name: 'Open tool: ' + app.name, exact: true}).click();
     assert.equal(page.url(), new URL(app.slug + '/index.html', catalog).href);
+    await page.waitForFunction(() => document.readyState === 'complete' && document.title.trim().length > 0);
     assert.ok(await page.title(), 'Expected an app document, not a local directory listing');
   }
 }));
