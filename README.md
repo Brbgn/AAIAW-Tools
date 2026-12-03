@@ -11,6 +11,9 @@ Free browser tools and AI-assisted workflows for managers and operations teams. 
 [![Validation](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml)
 [![Code scanning](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml)
 
+[![Offline downloads](https://img.shields.io/badge/offline-downloads-177245.svg)](docs/GETTING_STARTED.md#use-a-downloaded-copy)
+[![Quality reports](https://img.shields.io/badge/quality-reports-315c91.svg)](docs/QUALITY_REPORTS.md)
+
 ## Try a fictional example
 
 1. Open [Can We Cover It?](https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/) and select **Load fictional example**.
