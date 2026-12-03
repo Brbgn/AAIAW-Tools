@@ -1,29 +1,21 @@
-# AAIAW Tools
+# AAIAW Tools | Actual AI at Work
 
-![AAIAW Tools banner](assets/branding/banner.svg)
+Free browser tools and AI-assisted workflows for managers and operations teams. Check whether your team can take on more work, reconcile two spreadsheets, or turn meeting notes into actions.
 
-**Actual AI at Work (AAIAW)** is a collection of practical educational browser tools and AI workflows for everyday business tasks, with fictional examples you can try even if you have never written code.
+**[Browse and open the tools](https://brbgn.github.io/AAIAW-Tools/)** · [Download for offline use](https://brbgn.github.io/AAIAW-Tools/downloads.html) · [Getting started](docs/GETTING_STARTED.md)
 
-**[Open the tools website](https://brbgn.github.io/AAIAW-Tools/)** · [Download center](https://brbgn.github.io/AAIAW-Tools/downloads.html) · [Latest release](https://github.com/Brbgn/AAIAW-Tools/releases/latest) · [Tutorials](https://brbgn.github.io/AAIAW-Tools/tutorials.html) · [Getting started](docs/GETTING_STARTED.md)
+## Try a fictional example
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/Brbgn/AAIAW-Tools)](https://github.com/Brbgn/AAIAW-Tools/releases/latest)
-[![Validation](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml)
-[![Code scanning](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml)
+1. Open [Can We Cover It?](https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/) and select **Load fictional example**.
+2. Under **Try a next step**, select **Move 2 h from Thursday to Friday**.
 
-## Contents
+Friday's work now fits exactly, but Thursday is still four hours short. Try adding four hours of help on Thursday to see the plan fit on paper. Confirm that the help is available before committing.
 
-[Available tools](#available-tools-and-learning-kits) · [Application screenshots](#application-screenshots) · [Responsible use](#responsible-use) · [Project documentation](#project-documentation) · [Maintenance and validation](#maintenance-and-validation) · [License](#license)
+No account or installation is needed to try the included examples. Some workflows use a separate AI assistant. Use fictional data first, and check your organization's rules before using work files or sharing anything with an AI service. See [privacy and data handling](docs/PRIVACY.md).
 
 ## Available tools and learning kits
 
-Choose a tool to open it in your browser, or use its guide and download links below. The standalone HTML downloads do not require installation; extract ZIP learning kits before opening them. Some workflows use a separate AI assistant. The tool versions below describe the online builds. Offline files come from the latest published release and may not include newer online fixes.
-
-<!-- BEGIN APP_CATALOG -->
-[**#07 Can We Cover It?**](https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/) · [**#06 Performance Management Studio**](https://brbgn.github.io/AAIAW-Tools/06-Performance-Management-Studio/) · [**#05 Meeting Intelligence & Action Tracker**](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/) · [**#04 SOP Knowledge Kit**](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/) · [**#03 Excel Difference Detective**](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/)
-<!-- END APP_CATALOG -->
-
-**Try the fictional examples first.** Use real workplace data only with your organization's approval. Studio saves and backups are not encrypted by AAIAW. See [responsible use](#responsible-use) and [privacy and data handling](docs/PRIVACY.md).
+The versions below are for the online tools. Offline files come from the [latest published release](https://github.com/Brbgn/AAIAW-Tools/releases/latest) and may not include newer online fixes. Open downloaded HTML in a browser; extract ZIP kits first.
 
 <!-- BEGIN APP_DETAILS -->
 ## AAIAW #07: Can We Cover It?
@@ -67,9 +59,20 @@ Compare original and updated Excel or CSV files by ID, review changes and export
 **[Open online](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/)** · [Guide and examples](03-Excel-Difference-Detective/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Excel-Difference-Detective.html)
 <!-- END APP_DETAILS -->
 
+<details>
+<summary>Quick links to all tools</summary>
+
+<!-- BEGIN APP_CATALOG -->
+[**#07 Can We Cover It?**](https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/) · [**#06 Performance Management Studio**](https://brbgn.github.io/AAIAW-Tools/06-Performance-Management-Studio/) · [**#05 Meeting Intelligence & Action Tracker**](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/) · [**#04 SOP Knowledge Kit**](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/) · [**#03 Excel Difference Detective**](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/)
+<!-- END APP_CATALOG -->
+
+</details>
+
 ## Application screenshots
 
-These are real screenshots of the fictional demonstrations, captured as part of collection releases.
+<a href="https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/"><img src="https://github.com/Brbgn/AAIAW-Tools/releases/download/v1.6.2/coverage-screenshot.png" width="640" alt="Can We Cover It? showing a six-hour shortfall on Thursday in the fictional team plan"></a>
+
+_Can We Cover It? fictional demo, captured for collection v1.6.2. The links below open the screenshots from the latest release._
 
 <!-- BEGIN APP_SCREENSHOTS -->
 - [Can We Cover It?](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/coverage-screenshot.png)
@@ -97,7 +100,7 @@ Read the full [privacy and data handling policy](docs/PRIVACY.md), [security pol
 
 The [documentation index](docs/README.md) organizes user guides, project history, policies and development resources.
 
-**For users:** [Getting started](docs/GETTING_STARTED.md) · [Support](.github/SUPPORT.md) · [Report a bug](https://github.com/Brbgn/AAIAW-Tools/issues/new/choose) · [Project status](https://brbgn.github.io/AAIAW-Tools/status.html)
+**For users:** [Getting started](docs/GETTING_STARTED.md) · [Fictional walkthroughs](https://brbgn.github.io/AAIAW-Tools/tutorials.html) · [Support](.github/SUPPORT.md) · [Report a bug](https://github.com/Brbgn/AAIAW-Tools/issues/new/choose) · [Project status](https://brbgn.github.io/AAIAW-Tools/status.html)
 
 **For contributors:** [Contributing](.github/CONTRIBUTING.md) · [Development guide](docs/DEVELOPMENT_GUIDE.md) · [Repository map](docs/REPOSITORY_MAP.md) · [Architecture](docs/ARCHITECTURE.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Code of conduct](.github/CODE_OF_CONDUCT.md)
 
@@ -108,6 +111,11 @@ The [documentation index](docs/README.md) organizes user guides, project history
 Each numbered episode folder contains the demonstration, sample data and documentation. The [application registry](development/config/apps.json) is the source of truth for the catalog; the website homepage is `index.html`. Use the [repository map](docs/REPOSITORY_MAP.md) and [application starter](development/templates/application-starter/README.md) when developing new episodes.
 
 ## Maintenance and validation
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/Brbgn/AAIAW-Tools)](https://github.com/Brbgn/AAIAW-Tools/releases/latest)
+[![Validation](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml)
+[![Code scanning](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml)
 
 The repository checks cover internal links, Office package integrity, sample workbook totals and meeting example consistency. The browser matrix tests Chromium, Firefox and WebKit, including interactive and offline workflows. Browser dependencies are for development, not for using the published standalone tools.
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Make it easier for GitHub visitors to find the tools and try a fictional example.
 - Authenticate the Pages deployment lookup without adding write permissions or changing when live-site alerts are allowed.
 
 ## Collection 1.6.2 (offline navigation and download guidance)
