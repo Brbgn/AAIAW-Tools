@@ -9,6 +9,8 @@
 
 ## Repository maintenance (unreleased)
 
+- Confirm the selected Meeting Tracker backup by name and ignore pending restores when superseded or when leaving the Data screen.
+
 - Link SOP examples and the source pack index to the bundled fictional Markdown evidence so it is available offline.
 
 - Add a Meeting Tracker CSV export limited to the records shown by the current search and filters. Keep full-workspace CSV export available.
