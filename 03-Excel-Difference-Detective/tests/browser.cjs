@@ -57,6 +57,43 @@ test('Excel: decimal forms, leading zeros and invalid keys', async () => withPag
   assert.equal(await page.locator('#resultsArea').isVisible(),false);
 }));
 
+test('Excel: opt-in decimal commas by file and column, without changing report values or IDs', async () => withPage(async page => {
+  await page.goto(getBase()+'/'+excel+'/');
+  const original=csvFile('original.csv','ID;Amount;Note\nA;1,20;x\nB;1.234,50;x\nC;-2,30;x\nD;1,20;1,20\nE;1.234;x\nF;12.34,50;x\nG;12345678901234567890,0001;x\nH;1.234,50;x\n01,0;1,20;x');
+  const updated=csvFile('updated.csv','ID,amount,Note\nA,1.2,x\nB,1234.5,x\nC,-2.31,x\nD,1.2,"1,2"\nE,1234,x\nF,1234.5,x\nG,12345678901234567890.0002,x\nH,"1.234,5",x\n"1,0",1.2,x');
+  await setPair(page,original,updated);
+  await compare(page);
+  await counts(page,[1,1,8,9]);
+  await page.getByText('CSV number formats', {exact:true}).click();
+  const old=page.getByRole('group',{name:'Original CSV'});
+  const next=page.getByRole('group',{name:'Updated CSV'});
+  assert.equal(await old.getByRole('checkbox',{name:'ID',exact:true}).count(),0);
+  await old.getByRole('checkbox',{name:'Amount',exact:true}).check();
+  assert.equal(await next.getByRole('checkbox',{name:'amount',exact:true}).isChecked(),false);
+  assert.equal(await page.locator('#resultsArea').isVisible(),false);
+  await compare(page);
+  await counts(page,[1,1,6,6]);
+  const pending=page.waitForEvent('download');
+  await page.locator('#exportBtn').click();
+  const csv=await fs.readFile(await (await pending).path(),'utf8');
+  assert.match(csv,/"changed","D","Note","1,20","1,2"/);
+  assert.match(csv,/"changed","G","amount","12345678901234567890,0001","12345678901234567890.0002"/);
+  assert.match(csv,/"removed","01,0"/);
+  assert.match(csv,/"added","1,0"/);
+  await next.getByRole('checkbox',{name:'amount',exact:true}).check();
+  await compare(page);
+  assert.equal(await page.locator('#rowsBody').getByRole('cell',{name:'H',exact:true}).count(),0);
+  await page.locator('#keyField').selectOption('Amount');
+  assert.equal(await old.getByRole('checkbox',{name:'Amount',exact:true}).count(),0);
+  await page.locator('#keyField').selectOption('ID');
+  assert.equal(await old.getByRole('checkbox',{name:'Amount',exact:true}).isChecked(),false);
+  await old.getByRole('checkbox',{name:'Amount',exact:true}).check();
+  await page.locator('#newFile').setInputFiles(updated);
+  await compare(page);
+  await counts(page,[1,1,8,9]);
+  assert.equal(await page.locator('#csvFormats').getAttribute('open'),null);
+}));
+
 test('Excel: only selected sheets are parsed; oversized selected sheet is rejected', async () => {
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(),'aaiaw-xlsx-'));
   const book = path.join(tmp,'lazy.xlsx');
@@ -133,6 +170,17 @@ test('Excel: standalone HTML works offline', async () => withPage(async (page,co
   await setPair(page,path.join(root,excel,'Sample_Original.xlsx'),path.join(root,excel,'Sample_Updated.xlsx'));
   await compare(page);
   await counts(page,[6,4,8,11]);
+  assert.equal(await page.locator('#csvFormats').isVisible(),false);
+  await page.locator('#newFile').setInputFiles(csvFile('offline.csv','Record ID;Budget;Actual\nPRJ-1001;2.500,00;750,0'));
+  await compare(page);
+  assert.equal(await page.locator('#cellsCount').textContent(),'2');
+  await page.getByText('CSV number formats',{exact:true}).click();
+  assert.equal(await page.getByRole('group',{name:'Original CSV'}).count(),0);
+  const updated=page.getByRole('group',{name:'Updated CSV'});
+  await updated.getByRole('checkbox',{name:'Budget',exact:true}).check();
+  await updated.getByRole('checkbox',{name:'Actual',exact:true}).check();
+  await compare(page);
+  assert.equal(await page.locator('#cellsCount').textContent(),'0');
 }));
 
 test('Excel: canonical episode path and sample resources', async () => withPage(async page => {

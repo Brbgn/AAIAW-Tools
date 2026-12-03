@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Support opt-in decimal-comma comparisons by CSV and column, without changing record IDs or original cell values.
+
 - Bound total workbook XML, parsed cells and expanded text while preserving on-demand loading of the selected sheet.
 - Validate internal worksheet references and limit CSV dimensions before comparison.
 

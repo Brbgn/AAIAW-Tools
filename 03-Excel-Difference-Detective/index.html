@@ -195,6 +195,15 @@ body{background:var(--aa-bg)}.hero{padding-block:26px 20px}.hero h1{font-size:cl
 
 .btn.primary,.tab.active{background:var(--aa-action);color:var(--aa-action-text);border-color:var(--aa-action)}
 .btn.primary:hover:not(:disabled){background:var(--aa-action);text-decoration:underline}
+.csv-formats{margin-top:14px;padding:10px 12px;border:1px solid var(--aa-border);border-radius:8px}
+.csv-formats summary{cursor:pointer;font-size:.9rem;font-weight:650}
+.csv-formats p{margin:8px 0;color:var(--muted);font-size:.875rem}
+.csv-format-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.csv-format-fields fieldset{margin:0;min-width:0;border:1px solid var(--aa-border);border-radius:6px;padding:4px 8px 8px}
+.csv-format-fields legend{font-size:.875rem;font-weight:650}
+.csv-format-choices{max-height:12rem;overflow:auto}
+.csv-format-choices label{display:flex;align-items:flex-start;gap:7px;padding:4px;font-size:.875rem;overflow-wrap:anywhere}
+.csv-format-choices input{flex:none}
 </style></head>
 <body>
 <!-- BEGIN AAIAW MASTHEAD -->
@@ -210,6 +219,11 @@ body{background:var(--aa-bg)}.hero{padding-block:26px 20px}.hero h1{font-size:cl
 <label class="drop" id="newDrop"><input id="newFile" type="file" accept=".xlsx,.csv" aria-label="Choose updated file"/><div><span class="upicon">2</span><strong id="newName">Updated file</strong><small id="newDescription">Drop an .xlsx or .csv file here<br/>or click to browse</small></div></label>
 </div>
 <div class="selector-grid"><div class="field"><label for="oldSheet">Original sheet</label><select id="oldSheet" disabled><option>Choose a file first</option></select></div><div class="field"><label for="newSheet">Updated sheet</label><select id="newSheet" disabled><option>Choose a file first</option></select></div><div class="field"><label for="keyField">Unique ID column</label><select id="keyField" disabled><option>Choose files first</option></select></div><div class="compare-cell"><button id="compareBtn" class="btn primary" type="button" disabled>Compare files →</button></div></div>
+<details id="csvFormats" class="csv-formats" hidden>
+<summary>CSV number formats <span id="csvFormatCount"></span></summary>
+<p>Choose only numeric columns that use a comma for decimals, such as 1,20 or 1.234,50. Leave dot-decimal columns and text unchecked. A value like 1.234 without a comma stays text in a selected column.</p>
+<div id="csvFormatFields" class="csv-format-fields"></div>
+</details>
 <div id="status" class="statusline" role="status" aria-live="polite">Select both files, or try the included fictional example.</div>
 <div class="privacy"><span><strong>Your files stay in your browser.</strong> No server upload, login, or external connection. Works offline. This tool reads .xlsx and .csv data; it does not modify your original files.</span></div></section>
 <div class="section-gap"></div><div class="step"><span class="n">2</span> Review the differences</div>
@@ -240,6 +254,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 window.AAIAW_DEMO={"headers": ["Record ID", "Department", "Project", "Owner", "Status", "Budget", "Actual", "Due Date"], "original": [["PRJ-1001", "Operations", "Operations Improvement 01", "Jordan Lee", "Planned", 2500, 750, "2026-12-01"], ["PRJ-1002", "Finance", "Finance Improvement 02", "Jordan Lee", "In Progress", 2925, 875, "2026-12-02"], ["PRJ-1003", "HR", "HR Improvement 03", "Jordan Lee", "Blocked", 3350, 1000, "2026-12-03"], ["PRJ-1004", "Sales", "Sales Improvement 04", "Taylor Kim", "Completed", 3775, 1125, "2026-12-04"], ["PRJ-1005", "IT", "IT Improvement 05", "Taylor Kim", "Planned", 4200, 1250, "2026-12-05"], ["PRJ-1006", "Customer Service", "Customer Service Improvement 06", "Taylor Kim", "In Progress", 4625, 1375, "2026-12-06"], ["PRJ-1007", "Operations", "Operations Improvement 07", "Morgan Reed", "Blocked", 5050, 1500, "2026-12-07"], ["PRJ-1008", "Finance", "Finance Improvement 08", "Morgan Reed", "Completed", 5475, 1625, "2026-12-08"], ["PRJ-1009", "HR", "HR Improvement 09", "Morgan Reed", "Planned", 5900, 1750, "2026-12-09"], ["PRJ-1010", "Sales", "Sales Improvement 10", "Casey Patel", "In Progress", 2500, 1875, "2026-12-10"], ["PRJ-1011", "IT", "IT Improvement 11", "Casey Patel", "Blocked", 2925, 2000, "2026-12-11"], ["PRJ-1012", "Customer Service", "Customer Service Improvement 12", "Casey Patel", "Completed", 3350, 750, "2026-12-12"], ["PRJ-1013", "Operations", "Operations Improvement 13", "Alex Rivera", "Planned", 3775, 875, "2026-12-13"], ["PRJ-1014", "Finance", "Finance Improvement 14", "Alex Rivera", "In Progress", 4200, 1000, "2026-12-14"], ["PRJ-1015", "HR", "HR Improvement 15", "Alex Rivera", "Blocked", 4625, 1125, "2026-12-15"], ["PRJ-1016", "Sales", "Sales Improvement 16", "Sam Harper", "Completed", 5050, 1250, "2026-12-16"], ["PRJ-1017", "IT", "IT Improvement 17", "Sam Harper", "Planned", 5475, 1375, "2026-12-17"], ["PRJ-1018", "Customer Service", "Customer Service Improvement 18", "Sam Harper", "In Progress", 5900, 1500, "2026-12-18"], ["PRJ-1019", "Operations", "Operations Improvement 19", "Jordan Lee", "Blocked", 2500, 1625, "2026-12-19"], ["PRJ-1020", "Finance", "Finance Improvement 20", "Jordan Lee", "Completed", 2925, 1750, "2026-12-20"], ["PRJ-1021", "HR", "HR Improvement 21", "Jordan Lee", "Planned", 3350, 1875, "2026-12-21"], ["PRJ-1022", "Sales", "Sales Improvement 22", "Taylor Kim", "In Progress", 3775, 2000, "2026-12-22"], ["PRJ-1023", "IT", "IT Improvement 23", "Taylor Kim", "Blocked", 4200, 750, "2026-12-23"], ["PRJ-1024", "Customer Service", "Customer Service Improvement 24", "Taylor Kim", "Completed", 4625, 875, "2026-12-24"], ["PRJ-1025", "Operations", "Operations Improvement 25", "Morgan Reed", "Planned", 5050, 1000, "2026-12-25"], ["PRJ-1026", "Finance", "Finance Improvement 26", "Morgan Reed", "In Progress", 5475, 1125, "2026-12-26"], ["PRJ-1027", "HR", "HR Improvement 27", "Morgan Reed", "Blocked", 5900, 1250, "2026-12-27"], ["PRJ-1028", "Sales", "Sales Improvement 28", "Casey Patel", "Completed", 2500, 1375, "2026-12-01"], ["PRJ-1029", "IT", "IT Improvement 29", "Casey Patel", "Planned", 2925, 1500, "2026-12-02"], ["PRJ-1030", "Customer Service", "Customer Service Improvement 30", "Casey Patel", "In Progress", 3350, 1625, "2026-12-03"], ["PRJ-1031", "Operations", "Operations Improvement 31", "Alex Rivera", "Blocked", 3775, 1750, "2026-12-04"], ["PRJ-1032", "Finance", "Finance Improvement 32", "Alex Rivera", "Completed", 4200, 1875, "2026-12-05"], ["PRJ-1033", "HR", "HR Improvement 33", "Alex Rivera", "Planned", 4625, 2000, "2026-12-06"], ["PRJ-1034", "Sales", "Sales Improvement 34", "Sam Harper", "In Progress", 5050, 750, "2026-12-07"], ["PRJ-1035", "IT", "IT Improvement 35", "Sam Harper", "Blocked", 5475, 875, "2026-12-08"], ["PRJ-1036", "Customer Service", "Customer Service Improvement 36", "Sam Harper", "Completed", 5900, 1000, "2026-12-09"], ["PRJ-1037", "Operations", "Operations Improvement 37", "Jordan Lee", "Planned", 2500, 1125, "2026-12-10"], ["PRJ-1038", "Finance", "Finance Improvement 38", "Jordan Lee", "In Progress", 2925, 1250, "2026-12-11"], ["PRJ-1039", "HR", "HR Improvement 39", "Jordan Lee", "Blocked", 3350, 1375, "2026-12-12"], ["PRJ-1040", "Sales", "Sales Improvement 40", "Taylor Kim", "Completed", 3775, 1500, "2026-12-13"], ["PRJ-1041", "IT", "IT Improvement 41", "Taylor Kim", "Planned", 4200, 1625, "2026-12-14"], ["PRJ-1042", "Customer Service", "Customer Service Improvement 42", "Taylor Kim", "In Progress", 4625, 1750, "2026-12-15"], ["PRJ-1043", "Operations", "Operations Improvement 43", "Morgan Reed", "Blocked", 5050, 1875, "2026-12-16"], ["PRJ-1044", "Finance", "Finance Improvement 44", "Morgan Reed", "Completed", 5475, 2000, "2026-12-17"], ["PRJ-1045", "HR", "HR Improvement 45", "Morgan Reed", "Planned", 5900, 750, "2026-12-18"], ["PRJ-1046", "Sales", "Sales Improvement 46", "Casey Patel", "In Progress", 2500, 875, "2026-12-19"], ["PRJ-1047", "IT", "IT Improvement 47", "Casey Patel", "Blocked", 2925, 1000, "2026-12-20"], ["PRJ-1048", "Customer Service", "Customer Service Improvement 48", "Casey Patel", "Completed", 3350, 1125, "2026-12-21"], ["PRJ-1049", "Operations", "Operations Improvement 49", "Alex Rivera", "Planned", 3775, 1250, "2026-12-22"], ["PRJ-1050", "Finance", "Finance Improvement 50", "Alex Rivera", "In Progress", 4200, 1375, "2026-12-23"], ["PRJ-1051", "HR", "HR Improvement 51", "Alex Rivera", "Blocked", 4625, 1500, "2026-12-24"], ["PRJ-1052", "Sales", "Sales Improvement 52", "Sam Harper", "Completed", 5050, 1625, "2026-12-25"], ["PRJ-1053", "IT", "IT Improvement 53", "Sam Harper", "Planned", 5475, 1750, "2026-12-26"], ["PRJ-1054", "Customer Service", "Customer Service Improvement 54", "Sam Harper", "In Progress", 5900, 1875, "2026-12-27"], ["PRJ-1055", "Operations", "Operations Improvement 55", "Jordan Lee", "Blocked", 2500, 2000, "2026-12-01"], ["PRJ-1056", "Finance", "Finance Improvement 56", "Jordan Lee", "Completed", 2925, 750, "2026-12-02"], ["PRJ-1057", "HR", "HR Improvement 57", "Jordan Lee", "Planned", 3350, 875, "2026-12-03"], ["PRJ-1058", "Sales", "Sales Improvement 58", "Taylor Kim", "In Progress", 3775, 1000, "2026-12-04"], ["PRJ-1059", "IT", "IT Improvement 59", "Taylor Kim", "Blocked", 4200, 1125, "2026-12-05"], ["PRJ-1060", "Customer Service", "Customer Service Improvement 60", "Taylor Kim", "Completed", 4625, 1250, "2026-12-06"], ["PRJ-1061", "Operations", "Operations Improvement 61", "Morgan Reed", "Planned", 5050, 1375, "2026-12-07"], ["PRJ-1062", "Finance", "Finance Improvement 62", "Morgan Reed", "In Progress", 5475, 1500, "2026-12-08"], ["PRJ-1063", "HR", "HR Improvement 63", "Morgan Reed", "Blocked", 5900, 1625, "2026-12-09"], ["PRJ-1064", "Sales", "Sales Improvement 64", "Casey Patel", "Completed", 2500, 1750, "2026-12-10"], ["PRJ-1065", "IT", "IT Improvement 65", "Casey Patel", "Planned", 2925, 1875, "2026-12-11"], ["PRJ-1066", "Customer Service", "Customer Service Improvement 66", "Casey Patel", "In Progress", 3350, 2000, "2026-12-12"], ["PRJ-1067", "Operations", "Operations Improvement 67", "Alex Rivera", "Blocked", 3775, 750, "2026-12-13"], ["PRJ-1068", "Finance", "Finance Improvement 68", "Alex Rivera", "Completed", 4200, 875, "2026-12-14"], ["PRJ-1069", "HR", "HR Improvement 69", "Alex Rivera", "Planned", 4625, 1000, "2026-12-15"], ["PRJ-1070", "Sales", "Sales Improvement 70", "Sam Harper", "In Progress", 5050, 1125, "2026-12-16"], ["PRJ-1071", "IT", "IT Improvement 71", "Sam Harper", "Blocked", 5475, 1250, "2026-12-17"], ["PRJ-1072", "Customer Service", "Customer Service Improvement 72", "Sam Harper", "Completed", 5900, 1375, "2026-12-18"], ["PRJ-1073", "Operations", "Operations Improvement 73", "Jordan Lee", "Planned", 2500, 1500, "2026-12-19"], ["PRJ-1074", "Finance", "Finance Improvement 74", "Jordan Lee", "In Progress", 2925, 1625, "2026-12-20"], ["PRJ-1075", "HR", "HR Improvement 75", "Jordan Lee", "Blocked", 3350, 1750, "2026-12-21"]], "updated": [["PRJ-1036", "Customer Service", "Customer Service Improvement 36", "Sam Harper", "Completed", 5900, 1000, "2026-12-09"], ["PRJ-1051", "HR", "HR Improvement 51", "Alex Rivera", "Blocked", 4625, 1500, "2026-12-24"], ["PRJ-1009", "HR", "HR Improvement 09", "Morgan Reed", "Planned", 5900, 1750, "2026-12-09"], ["PRJ-1033", "HR", "HR Improvement 33", "Alex Rivera", "Planned", 4625, 2000, "2026-12-06"], ["PRJ-1050", "Finance", "Finance Improvement 50", "Alex Rivera", "Completed", 4200, 1375, "2026-12-23"], ["PRJ-1039", "HR", "HR Improvement 39", "Jordan Lee", "Blocked", 3350, 1375, "2026-12-12"], ["PRJ-1053", "IT", "IT Improvement 53", "Sam Harper", "Planned", 5475, 1750, "2026-12-26"], ["PRJ-1017", "IT", "IT Improvement 17", "Sam Harper", "Planned", 5475, 1375, "2026-12-17"], ["PRJ-1044", "Finance", "Finance Improvement 44", "Morgan Reed", "Completed", 5475, 2000, "2026-12-17"], ["PRJ-1043", "Operations", "Operations Improvement 43", "Morgan Reed", "Blocked", 5050, 1875, "2026-12-16"], ["PRJ-1032", "Finance", "Finance Improvement 32", "Alex Rivera", "Completed", 4200, 1875, "2026-12-05"], ["PRJ-1061", "Operations", "Operations Improvement 61", "Morgan Reed", "Planned", 5050, 1375, "2026-12-07"], ["PRJ-1066", "Customer Service", "Customer Service Improvement 66", "Casey Patel", "In Progress", 3350, 2000, "2026-12-12"], ["PRJ-1071", "IT", "IT Improvement 71", "Sam Harper", "Blocked", 5475, 1250, "2026-12-17"], ["PRJ-1056", "Finance", "Finance Improvement 56", "Jordan Lee", "Completed", 2925, 750, "2026-12-02"], ["PRJ-1008", "Finance", "Finance Improvement 08", "Morgan Reed", "Completed", 5475, 1625, "2026-12-08"], ["PRJ-1064", "Sales", "Sales Improvement 64", "Casey Patel", "Completed", 2500, 1750, "2026-12-10"], ["PRJ-1027", "HR", "HR Improvement 27", "Morgan Reed", "Blocked", 5900, 1250, "2026-12-27"], ["PRJ-1063", "HR", "HR Improvement 63", "Morgan Reed", "Blocked", 5900, 1625, "2026-12-09"], ["PRJ-1020", "Finance", "Finance Improvement 20", "Jordan Lee", "Completed", 2925, 1750, "2026-12-20"], ["PRJ-1069", "HR", "HR Improvement 69", "Alex Rivera", "Planned", 4625, 1000, "2026-12-15"], ["PRJ-1021", "HR", "HR Improvement 21", "Jordan Lee", "Planned", 3350, 1875, "2026-12-21"], ["PRJ-1022", "Sales", "Sales Improvement 22", "Jamie Chen", "In Review", 3775, 2000, "2026-12-22"], ["PRJ-1059", "IT", "IT Improvement 59", "Taylor Kim", "Blocked", 4200, 1125, "2026-12-05"], ["PRJ-1054", "Customer Service", "Customer Service Improvement 54", "Sam Harper", "In Progress", 5900, 1875, "2026-12-27"], ["PRJ-1082", "IT", "New Initiative 03", "Alex Rivera", "Planned", 4600, 0, "2027-01-07"], ["PRJ-1062", "Finance", "Finance Improvement 62", "Morgan Reed", "In Progress", 5475, 1500, "2026-12-08"], ["PRJ-1070", "Sales", "Sales Improvement 70", "Sam Harper", "On Hold", 5050, 1925, "2026-12-16"], ["PRJ-1046", "Sales", "Sales Improvement 46", "Casey Patel", "In Progress", 2500, 875, "2026-12-19"], ["PRJ-1055", "Operations", "Operations Improvement 55", "Jordan Lee", "Blocked", 2500, 2000, "2026-12-01"], ["PRJ-1025", "Operations", "Operations Improvement 25", "Morgan Reed", "Planned", 5050, 1000, "2026-12-25"], ["PRJ-1003", "HR", "HR Improvement 03", "Jordan Lee", "In Review", 3350, 1430, "2026-12-03"], ["PRJ-1018", "Customer Service", "Customer Service Improvement 18", "Sam Harper", "In Progress", 5900, 1500, "2026-12-18"], ["PRJ-1057", "HR", "HR Improvement 57", "Jordan Lee", "Planned", 3350, 875, "2026-12-03"], ["PRJ-1024", "Customer Service", "Customer Service Improvement 24", "Taylor Kim", "Completed", 4625, 875, "2026-12-24"], ["PRJ-1065", "IT", "IT Improvement 65", "Casey Patel", "Planned", 2925, 1875, "2027-01-15"], ["PRJ-1026", "Finance", "Finance Improvement 26", "Morgan Reed", "In Progress", 5475, 1125, "2026-12-26"], ["PRJ-1006", "Customer Service", "Customer Service Improvement 06", "Taylor Kim", "In Progress", 4625, 1375, "2026-12-06"], ["PRJ-1007", "Operations", "Operations Improvement 07", "Morgan Reed", "Blocked", 5050, 1500, "2026-12-07"], ["PRJ-1047", "IT", "IT Improvement 47", "Casey Patel", "Blocked", 2925, 1000, "2026-12-20"], ["PRJ-1075", "HR", "HR Improvement 75", "Jordan Lee", "Blocked", 3350, 1750, "2026-12-21"], ["PRJ-1010", "Sales", "Sales Improvement 10", "Casey Patel", "In Progress", 2500, 2250, "2026-12-10"], ["PRJ-1052", "Sales", "Sales Improvement 52", "Sam Harper", "Completed", 5050, 1625, "2026-12-25"], ["PRJ-1023", "IT", "IT Improvement 23", "Taylor Kim", "Blocked", 4200, 750, "2026-12-23"], ["PRJ-1068", "Finance", "Finance Improvement 68", "Alex Rivera", "Completed", 4200, 875, "2026-12-14"], ["PRJ-1072", "Customer Service", "Customer Service Improvement 72", "Sam Harper", "Completed", 5900, 1375, "2026-12-18"], ["PRJ-1011", "IT", "IT Improvement 11", "Casey Patel", "Blocked", 2925, 2000, "2026-12-11"], ["PRJ-1001", "Operations", "Operations Improvement 01", "Jordan Lee", "Planned", 2500, 750, "2026-12-01"], ["PRJ-1080", "HR", "New Initiative 01", "Morgan Reed", "Planned", 4000, 0, "2027-01-05"], ["PRJ-1040", "Sales", "Sales Improvement 40", "Taylor Kim", "Completed", 3775, 1500, "2026-12-13"], ["PRJ-1081", "Sales", "New Initiative 02", "Casey Patel", "Planned", 4300, 0, "2027-01-06"], ["PRJ-1067", "Operations", "Operations Improvement 67", "Alex Rivera", "Blocked", 3775, 750, "2026-12-13"], ["PRJ-1028", "Sales", "Sales Improvement 28", "Casey Patel", "Completed", 2500, 1375, "2026-12-01"], ["PRJ-1037", "Operations", "Operations Improvement 37", "Jordan Lee", "Planned", 2500, 1125, "2026-12-10"], ["PRJ-1048", "Customer Service", "Customer Service Improvement 48", "Casey Patel", "Completed", 3350, 1125, "2026-12-21"], ["PRJ-1045", "HR", "HR Improvement 45", "Morgan Reed", "Planned", 5900, 750, "2026-12-18"], ["PRJ-1049", "Operations", "Operations Improvement 49", "Alex Rivera", "Planned", 3775, 1250, "2026-12-22"], ["PRJ-1014", "Finance", "Finance Improvement 14", "Alex Rivera", "In Progress", 4200, 1000, "2026-12-14"], ["PRJ-1083", "Customer Service", "New Initiative 04", "Sam Harper", "Planned", 4900, 0, "2027-01-08"], ["PRJ-1002", "Finance", "Finance Improvement 02", "Jordan Lee", "In Progress", 2925, 875, "2026-12-02"], ["PRJ-1042", "Customer Service", "Customer Service Improvement 42", "Taylor Kim", "In Progress", 4625, 1750, "2026-12-15"], ["PRJ-1035", "IT", "IT Improvement 35", "Sam Harper", "Blocked", 5475, 875, "2026-12-08"], ["PRJ-1085", "Finance", "New Initiative 06", "Taylor Kim", "Planned", 5500, 0, "2027-01-10"], ["PRJ-1030", "Customer Service", "Customer Service Improvement 30", "Casey Patel", "In Progress", 3350, 1625, "2026-12-03"], ["PRJ-1073", "Operations", "Operations Improvement 73", "Jordan Lee", "Planned", 2500, 1500, "2026-12-19"], ["PRJ-1084", "Operations", "New Initiative 05", "Jordan Lee", "Planned", 5200, 0, "2027-01-09"], ["PRJ-1005", "IT", "IT Improvement 05", "Taylor Kim", "Planned", 4200, 1250, "2026-12-05"], ["PRJ-1058", "Sales", "Sales Improvement 58", "Taylor Kim", "In Progress", 3775, 1000, "2026-12-04"], ["PRJ-1013", "Operations", "Operations Improvement 13", "Alex Rivera", "Planned", 3775, 875, "2026-12-13"], ["PRJ-1074", "Finance", "Finance Improvement 74", "Robin Flores", "In Progress", 2925, 1625, "2026-12-20"], ["PRJ-1015", "HR", "HR Improvement 15", "Alex Rivera", "Blocked", 4625, 1125, "2026-12-15"], ["PRJ-1019", "Operations", "Operations Improvement 19", "Jordan Lee", "Blocked", 2500, 1625, "2026-12-19"], ["PRJ-1031", "Operations", "Operations Improvement 31", "Alex Rivera", "Blocked", 3775, 1750, "2026-12-04"], ["PRJ-1034", "Sales", "Sales Improvement 34", "Sam Harper", "In Progress", 6250, 750, "2026-12-07"], ["PRJ-1038", "Finance", "Finance Improvement 38", "Jordan Lee", "In Progress", 2925, 1250, "2026-12-11"], ["PRJ-1004", "Sales", "Sales Improvement 04", "Taylor Kim", "Completed", 3775, 1125, "2026-12-04"], ["PRJ-1016", "Sales", "Sales Improvement 16", "Sam Harper", "Completed", 5050, 1250, "2026-12-16"]], "expected": {"added": 6, "removed": 4, "modified": 8, "field_changes": 11}};
 'use strict';
 const $=id=>document.getElementById(id);
+const csvDecimal={old:new Set(),new:new Set()};
 const state={old:null,new:null,changes:[],totals:null,filter:'all',show:150,warnings:[]};
 const fileRequests={old:0,new:0};
 const MAX_ROWS=125000,MAX_COLUMNS=201,MAX_FILE_BYTES=25*1024*1024,MAX_XML_BYTES=32*1024*1024;
@@ -433,7 +448,7 @@ async function loadFile(file){
   if(bytes[0]===0xff&&bytes[1]===0xfe)encoding='utf-16le';else if(bytes[0]===0xfe&&bytes[1]===0xff)encoding='utf-16be';
   let text;
   try{text=new TextDecoder(encoding,{fatal:true}).decode(data)}catch(e){throw Error('CSV encoding could not be read. Save the file as UTF-8 CSV or UTF-16 with a byte-order mark.');}
-  return {name:file.name,sheets:[{name:'CSV Data',rows:parseCSV(text),warnings:[]}],warnings:[]};
+  return {name:file.name,isCSV:true,sheets:[{name:'CSV Data',rows:parseCSV(text),warnings:[]}],warnings:[]};
  }
  throw Error('Please select an .xlsx or .csv file.');
 }
@@ -455,6 +470,39 @@ function updateKeys(){
  const guess=common.find(h=>/(^|\s)(record |employee |order |ticket |project )?id$/.test(norm(h)))||common.find(h=>/\bid\b/.test(norm(h)))||common[0];
  opts($('keyField'),common,common.includes(prev)?prev:guess);if(!common.length)$('keyField').innerHTML='<option>No matching headers</option>';
  $('compareBtn').disabled=!a?.rows||!b?.rows||!common.length;
+ renderCSVFormats();
+}
+function updateCSVFormatCount(){
+ const count=csvDecimal.old.size+csvDecimal.new.size;
+ $('csvFormatCount').textContent=count?'('+count+' selected)':'';
+}
+function renderCSVFormats(){
+ const panel=$('csvFormats'),fields=$('csvFormatFields'),key=norm($('keyField').value);
+ const a=sheetByName(state.old,$('oldSheet').value),b=sheetByName(state.new,$('newSheet').value);
+ const names=(sheet)=>new Map(getHeaders(sheet).map(h=>[norm(h),h]));
+ const old=names(a),updated=names(b),common=[...old.keys()].filter(h=>updated.has(h)&&h!==key);
+ fields.replaceChildren();
+ panel.hidden=!common.length||(!state.old?.isCSV&&!state.new?.isCSV);
+ for(const [side,headers,title] of [['old',old,'Original CSV'],['new',updated,'Updated CSV']]){
+  csvDecimal[side].delete(key);
+  if(panel.hidden||!state[side]?.isCSV)continue;
+  const group=document.createElement('fieldset'),legend=document.createElement('legend'),choices=document.createElement('div');
+  legend.textContent=title;choices.className='csv-format-choices';group.append(legend,choices);
+  for(const name of common){
+   const label=document.createElement('label'),input=document.createElement('input'),caption=document.createElement('span');
+   input.type='checkbox';input.checked=csvDecimal[side].has(name);caption.textContent=headers.get(name);
+   input.addEventListener('change',()=>{
+    if(input.checked)csvDecimal[side].add(name);else csvDecimal[side].delete(name);
+    updateCSVFormatCount();invalidateResults();setStatus('CSV number formats changed. Compare files again.');
+   });
+   label.append(input,caption);choices.append(label);
+  }
+  fields.append(group);
+ }
+ updateCSVFormatCount();
+}
+function resetCSVFormats(){
+ csvDecimal.old.clear();csvDecimal.new.clear();$('csvFormats').open=false;
 }
 function showFile(side){let f=state[side];$(side+'Name').textContent=f?f.name:(side==='old'?'Original file':'Updated file');$(side+'Description').innerHTML=f?'<span class="loaded">✓ Ready to compare</span><br/><span class="filemeta">'+f.sheets.length+' sheet(s) available</span>':'Drop an .xlsx or .csv file here<br/>or click to browse'}
 function invalidateResults(){
@@ -468,22 +516,22 @@ async function prepareSelected(){
   sheet.selected=sheet===selected;
   if(!sheet.selected){sheet.rows=null;sheet.warnings=[]}
  }
- $('compareBtn').disabled=true;$('keyField').disabled=true;setStatus('Reading selected worksheets…');
+ $('compareBtn').disabled=true;$('keyField').disabled=true;$('csvFormats').hidden=true;setStatus('Reading selected worksheets…');
  try{await Promise.all([ensureSheet(a),ensureSheet(b)]);if(request!==sheetRequest)return;updateKeys();setStatus(a&&b?($('compareBtn').disabled?'No matching headers found. Check both header rows.':'Choose your ID column and compare.'):'Select the other file to continue.',a&&b&&$('compareBtn').disabled?'error':'success')}
  catch(e){if(request!==sheetRequest)return;$('compareBtn').disabled=true;$('keyField').disabled=true;setStatus(e.message||'Could not read the selected sheet.','error')}
 }
-function selectionChanged(){invalidateResults();prepareSelected()}
+function selectionChanged(){resetCSVFormats();invalidateResults();prepareSelected()}
 async function setFile(side,file){
  if(!file)return;const request=++fileRequests[side];sheetRequest++;
  for(const sheet of state[side]?.sheets||[])if(sheet.load){sheet.selected=false;sheet.rows=null;sheet.warnings=[]}
- state[side]=null;invalidateResults();showFile(side);alignSelectors();setStatus('Reading '+file.name+'…');
+ state[side]=null;resetCSVFormats();invalidateResults();showFile(side);alignSelectors();setStatus('Reading '+file.name+'…');
  try{
   const loaded=await loadFile(file);if(request!==fileRequests[side])return;
   state[side]=loaded;showFile(side);alignSelectors();await prepareSelected();
  }catch(e){if(request!==fileRequests[side])return;setStatus(e.message||'Could not read the file.','error');}
 }
 
-function loadDemo(){fileRequests.old++;fileRequests.new++;sheetRequest++;for(const file of [state.old,state.new])for(const sheet of file?.sheets||[])if(sheet.load){sheet.selected=false;sheet.rows=null;sheet.warnings=[]}invalidateResults();$('oldFile').value='';$('newFile').value='';const data=window.AAIAW_DEMO;state.old={name:'Project_Tracker_Original.xlsx (demo)',sheets:[{name:'Projects',rows:[data.headers,...data.original]}],warnings:[]};state.new={name:'Project_Tracker_Updated.xlsx (demo)',sheets:[{name:'Projects',rows:[data.headers,...data.updated]}],warnings:[]};showFile('old');showFile('new');$('oldSheet').value='Projects';$('newSheet').value='Projects';alignSelectors();$('keyField').value='Record ID';compare()}
+function loadDemo(){resetCSVFormats();fileRequests.old++;fileRequests.new++;sheetRequest++;for(const file of [state.old,state.new])for(const sheet of file?.sheets||[])if(sheet.load){sheet.selected=false;sheet.rows=null;sheet.warnings=[]}invalidateResults();$('oldFile').value='';$('newFile').value='';const data=window.AAIAW_DEMO;state.old={name:'Project_Tracker_Original.xlsx (demo)',sheets:[{name:'Projects',rows:[data.headers,...data.original]}],warnings:[]};state.new={name:'Project_Tracker_Updated.xlsx (demo)',sheets:[{name:'Projects',rows:[data.headers,...data.updated]}],warnings:[]};showFile('old');showFile('new');$('oldSheet').value='Projects';$('newSheet').value='Projects';alignSelectors();$('keyField').value='Record ID';compare()}
 function readDataset(sheet,keyName,filename){
  if(!sheet?.rows)throw Error('Please select and load both sheets.');
  const headers=sheet.rows[0]||[],byNorm=new Map(),originalNames=new Map(),namedIndices=new Set();
@@ -520,10 +568,16 @@ function numericCanon(value){
  const scale=BigInt(exponent)-BigInt(fraction.length)+BigInt(withoutLeading.length-digits.length);
  return sign+digits+'e'+scale;
 }
-function canon(v){
+function csvDecimalCanon(v){
+ const match=/^([+-]?)(0|[1-9]\d*|[1-9]\d{0,2}(?:\.\d{3})+),(\d+)$/.exec(v);
+ if(match)return numericCanon(match[1]+match[2].replace(/\./g,'')+'.'+match[3]);
+ // A bare dot can mean a decimal or thousands separator. Do not guess.
+ return /^[+-]?(0|[1-9]\d*)$/.test(v)?numericCanon(v):null;
+}
+function canon(v,decimalComma=false){
  if(v===null||v===undefined||v==='')return 'empty:';
  if(typeof v==='boolean')return 'bool:'+v;
- const numeric=numericCanon(v);return numeric!==null?'number:'+numeric:'text:'+String(v);
+ const numeric=decimalComma?csvDecimalCanon(v):numericCanon(v);return numeric!==null?'number:'+numeric:'text:'+String(v);
 }
 function display(v){return v===UNAVAILABLE_FORMULA?'Formula result unavailable':String(v??'')}
 function recordSnapshot(values){return JSON.stringify(Object.fromEntries(Object.entries(values).map(([name,value])=>[name,value===UNAVAILABLE_FORMULA?display(value):value])))}
@@ -546,7 +600,7 @@ function compare(){
     if(ov[h]===UNAVAILABLE_FORMULA||nv[h]===UNAVAILABLE_FORMULA){
      unavailable++;unknown=true;changes.push({type:'unverified',key,field:updated.names.get(h),before:display(ov[h]),after:display(nv[h])});continue;
     }
-    if(canon(ov[h])!==canon(nv[h])){cells++;found=true;changes.push({type:'changed',key,field:updated.names.get(h),before:display(ov[h]),after:display(nv[h])})}
+    if(canon(ov[h],state.old.isCSV&&csvDecimal.old.has(h))!==canon(nv[h],state.new.isCSV&&csvDecimal.new.has(h))){cells++;found=true;changes.push({type:'changed',key,field:updated.names.get(h),before:display(ov[h]),after:display(nv[h])})}
    }
    if(found)mods++;else if(unknown)incomplete++;else unchanged++;
   }
@@ -594,7 +648,7 @@ for(const side of ['old','new']){
  drop.addEventListener('drop',e=>setFile(side,e.dataTransfer?.files?.[0]));
 }
 $('demoBtn').addEventListener('click',loadDemo);$('compareBtn').addEventListener('click',compare);
-['oldSheet','newSheet'].forEach(id=>$(id).addEventListener('change',selectionChanged));$('keyField').addEventListener('change',()=>{invalidateResults();setStatus('ID column changed. Compare files again.');});
+['oldSheet','newSheet'].forEach(id=>$(id).addEventListener('change',selectionChanged));$('keyField').addEventListener('change',()=>{renderCSVFormats();invalidateResults();setStatus('ID column changed. Compare files again.');});
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{state.filter=t.dataset.filter;state.show=150;document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('active',b===t);b.setAttribute('aria-pressed',String(b===t))});render()}));
 $('search').addEventListener('input',()=>{state.show=150;render()});$('moreBtn').addEventListener('click',()=>{state.show+=150;render()});$('exportBtn').addEventListener('click',exportCSV);
 
