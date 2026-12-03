@@ -9,6 +9,8 @@
 
 ## Repository maintenance (unreleased)
 
+- Link SOP examples and the source pack index to the bundled fictional Markdown evidence so it is available offline.
+
 - Add a Meeting Tracker CSV export limited to the records shown by the current search and filters. Keep full-workspace CSV export available.
 
 - Preserve keyboard focus when changing Meeting Tracker filters or saving record and proposal edits. Give each Edit button a distinct accessible name.
