@@ -1,10 +1,12 @@
-## AAIAW Tools v1.3.0
+## AAIAW Tools v1.3.1
 
-Introducing **Episode #06: Performance Management Studio v0.1.0**, an early public preview built on AAIAW Core v0.4.2.
+This patch brings the recent hosted improvements to the downloadable tools.
 
-- Import XLSX, CSV, TSV and flat JSON; confirm mappings and explicit conversions.
-- Validate and transform data, join compatible datasets, calculate configurable KPIs, and preview reusable workflows.
-- Try three fictional sector examples; export CSV and typed Excel reports; optionally retain local project snapshots.
-- Download the standalone HTML or use the hosted edition. No runtime installation or API key. All sample data is fictional.
+- **Complete Collection:** Extract the ZIP and open its root `index.html`. The four **Open tool** links now launch the apps directly while offline.
+- **Meeting Tracker:** Keep your place when navigating by keyboard, export only the rows shown, and avoid applying an older upload or backup after selecting a newer one. Restore shows the backup filename before confirmation.
+- **SOP Knowledge Kit:** Worked examples open their bundled fictional source files offline.
+- **Performance Management Studio:** Keyboard access is improved for wide results, and navigation shows only available steps.
 
-This collection includes existing Episodes 03, 04 and 05 unchanged, actual screenshots, complete collection ZIP, runtime notices, SBOM and checksums. Core remains pre-1.0; this is educational software, not enterprise certification. See the episode guide for limits and review steps. Native Excel and organization-specific browser compatibility require user verification.
+**Before upgrading:** Export a JSON backup from Meeting Tracker and a working-project JSON backup from Studio, especially before changing folder, browser profile, or device. Review before restoring. Meeting Tracker replaces all workspaces in the destination copy and discards an unsaved draft; Studio replaces the working session, not a saved project. Keep original input files and Studio workflow recipes separately.
+
+No account, API key, or runtime installation is needed for the offline tools. Use fictional or approved data only.
