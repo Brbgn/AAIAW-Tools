@@ -1,9 +1,7 @@
-## AAIAW Tools v1.4.0
+## AAIAW Tools v1.5.0
 
-**Episode 07: Can We Cover It?** Check whether a new request fits by the deadline. See which periods are short, test moving or deferring eligible work or adding help, and copy a decision brief that spells out what needs approval.
+**Performance Management Studio v1.0.0** is out of preview. Use fictional contact center, sales, or logistics data to try the workflow, or import approved data to map fields, calculate KPIs, and export a report. The online address and the downloadable `Performance-Management-Studio.html` filename are unchanged. The embedded AAIAW Core remains v0.4.2.
 
-- Start with a fictional Thursday–Friday example or enter your own aggregate hours. Spare hours on a later day don't automatically cover an earlier gap.
-- Download `Can-We-Cover-It.html` and open it directly in a modern browser, or extract the Complete Collection ZIP and open its root `index.html`. No account, installation, or runtime network access is required.
-- The planner does not save entries automatically, schedule staff, or rank employees. Use fictional or approved aggregate data. Test downloads and local HTML with fictional data on a managed work device.
-
-Episode 06, Performance Management Studio, remains available at its existing address and from the collection.
+- For offline use, open the downloaded HTML directly in a modern browser. No installation, account, or AI service is needed. Managed devices may restrict local HTML or downloads.
+- Before moving between copies, export and review a project JSON backup. Browser saves and backups are not encrypted by AAIAW.
+- The collection still includes Episode 07, Can We Cover It?, and the other AAIAW tools.
