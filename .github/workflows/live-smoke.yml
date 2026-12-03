@@ -14,6 +14,9 @@ jobs:
   smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    permissions:
+      contents: read
+      deployments: read
     outputs:
       verification_outcome: ${{ steps.verify.outcome }}
     steps:
@@ -29,6 +32,8 @@ jobs:
       - name: Wait for Pages to deploy this commit
         if: github.event_name == 'push'
         id: pages
+        env:
+          AAIAW_DEPLOYMENTS_TOKEN: ${{ github.token }}
         run: node development/scripts/wait-for-pages.cjs
       - name: Verify published applications
         if: github.event_name != 'push' || steps.pages.outputs.ready == 'true'

@@ -1,5 +1,9 @@
 # AAIAW changelog
 
+## Unreleased
+
+- Authenticate the Pages deployment lookup without adding write permissions or changing when live-site alerts are allowed.
+
 ## Collection 1.6.2 (offline navigation and download guidance)
 
 - Make privacy, support and private security reporting easier to find on the tools site.
