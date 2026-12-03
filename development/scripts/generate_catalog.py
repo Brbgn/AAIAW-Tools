@@ -66,19 +66,32 @@ def app_link(label, href, app, primary=False):
 
 
 def card(a):
+    featured = a.get("homepage_featured", False)
     links = (
         app_link("Open tool", a["slug"] + "/index.html", a, primary=True),
         app_link("Guide and examples", GITHUB + "blob/main/" + a["guide"], a),
         app_link("Download", RELEASE + a["asset"], a),
     )
+    style = "tool featured" if featured else "tool"
+    label = "Featured · " if featured else ""
     return (
-        f'<section class="card"><div class="tag">EPISODE {a["episode"]:02} / {esc(a["category"].upper())} · v{esc(a["version"])}</div>'
-        f'<h2>{esc(a["name"])}</h2><p>{esc(a["description"])}</p><div class="links">'
+        f'<section class="{style}"><div><p class="tag">{label}Episode {a["episode"]:02} · {esc(a["category"])} · v{esc(a["version"])}</p>'
+        f'<h2>{esc(a["name"])}</h2><p>{esc(a["description"])}</p></div><div class="links">'
         + "".join(links) + '</div></section>'
     )
 
 
-STYLE = """:root{color-scheme:dark;font:16px/1.6 system-ui,sans-serif;background:#0a192d;color:#f1f7ff}*{box-sizing:border-box}body{margin:0}main{max-width:980px;margin:auto;padding:28px 20px 60px}a{color:#9acaff}a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #8edfc2;outline-offset:3px}nav{display:flex;flex-wrap:wrap;gap:15px;margin-bottom:32px}h1{font-size:clamp(28px,5vw,46px);line-height:1.15}p{color:#bbd0e5}.card{background:#112941;border:1px solid #375573;border-radius:16px;padding:20px;margin:14px 0}.tag{color:#8edfc2;font-size:13px;font-weight:700}.links{display:flex;gap:14px;flex-wrap:wrap}h2{font-size:22px}summary{cursor:pointer;font-weight:700}li{margin:8px 0}label{display:block;margin:10px 0}.hint{font-size:13px}img{max-width:100%}"""
+def site_nav(current):
+    tabs = (("index.html", "All tools"), ("downloads.html", "Downloads"),
+            ("tutorials.html", "Tutorials"), ("status.html", "Project status"))
+    items = "".join(
+        f'<a href="{href}"' + (' aria-current="page"' if href == current else '') + f'>{label}</a>'
+        for href, label in tabs
+    )
+    return ('<a class="skip-link" href="#main-content">Skip to content</a>\n'
+            '<header class="site-header"><div class="site-bar">'
+            '<a class="brand" href="index.html"><img src="assets/branding/logo.svg" width="32" height="32" alt="">Actual AI at Work</a>'
+            f'<nav aria-label="Site">{items}</nav></div></header>')
 
 
 def page(title, description, path, body):
@@ -87,10 +100,10 @@ def page(title, description, path, body):
         '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<title>{esc(title)} | AAIAW Tools</title><meta name="description" content="{esc(description)}">'
         f'<link rel="canonical" href="{canonical}"><link rel="icon" href="assets/branding/logo.svg" type="image/svg+xml">'
+        '<link rel="stylesheet" href="assets/site.css">'
         f'<meta property="og:title" content="{esc(title)} | AAIAW Tools"><meta property="og:description" content="{esc(description)}">'
-        f'<meta property="og:url" content="{canonical}"><style>{STYLE}</style></head><body><main>'
-        '<nav aria-label="Site"><a href="index.html">All tools</a><a href="downloads.html">Downloads</a><a href="tutorials.html">Tutorials</a><a href="status.html">Project status</a></nav>'
-        + body + '</main></body></html>\n'
+        f'<meta property="og:url" content="{canonical}"></head><body>'
+        + site_nav(path) + '<main id="main-content">' + body + '</main></body></html>\n'
     )
 
 
@@ -111,25 +124,35 @@ def outputs(apps):
         for a in apps
     )
     screenshots = "\n".join(f'- [{a["name"]}]({RELEASE}{a["screenshot"]})' for a in apps)
-    downloads = '<h1>Download AAIAW tools</h1><p>Free educational tools, no account or installation needed for standalone HTML. Extract ZIP files before opening their index.html.</p><p>Downloads come from the latest published release. The online tools may have newer fixes, and downloaded files do not update automatically.</p>'
-    tutorials = '<h1>Try the fictional examples</h1><p>Follow these short walkthroughs. Check off each step as you go; progress is not stored.</p>'
-    status = '<h1>Project status</h1><p>Versions below come from the maintained application registry. Build and release links point to live GitHub results; this page is not an uptime monitor.</p>'
+    downloads = ('<header class="intro"><p class="kicker">Files for offline use</p><h1>Download AAIAW tools</h1>'
+                 '<p>Open standalone HTML in your browser. For a ZIP, extract it first, then open its index.html.</p>'
+                 '<p class="hint">Downloads come from the latest published release. The online tools may have newer fixes, and downloaded files do not update automatically.</p></header>'
+                 f'<section class="resource"><h2>Complete collection</h2><p>Get every tool and its fictional examples in one ZIP.</p><div class="links">'
+                 f'<a class="primary" href="{RELEASE}AAIAW-Complete-Collection.zip">Download all tools</a><a href="{RELEASE}SHA256SUMS.txt">SHA-256 checksums</a>'
+                 f'<a href="{GITHUB}releases/latest">Release notes</a></div></section>')
+    tutorials = ('<header class="intro"><p class="kicker">Walkthroughs</p><h1>Try the fictional examples</h1>'
+                 '<p>Open a tool and follow its checklist. Your checkmarks are not saved.</p></header>')
+    status = ('<header class="intro"><p class="kicker">Builds and versions</p><h1>Project status</h1>'
+              '<p>Check published tool versions and the latest GitHub runs. This page does not monitor uptime.</p></header>'
+              '<table class="status-table" aria-label="Published tool versions"><thead><tr><th scope="col">Tool</th><th scope="col">Version</th></tr></thead><tbody>')
     for a in apps:
         tool = a["slug"] + "/"
         guide = GITHUB + "blob/main/" + a["guide"]
-        downloads += (f'<section class="card"><p class="tag">{esc(a["kind"])} · tool v{esc(a["version"])}</p><h2>{esc(a["name"])}</h2><p>{esc(a["description"])}</p>'
+        downloads += (f'<section class="tool"><div><p class="tag">{esc(a["kind"])} · v{esc(a["version"])}</p><h2>{esc(a["name"])}</h2><p>{esc(a["description"])}</p></div>'
                       f'<div class="links"><a href="{RELEASE}{esc(a["asset"])}">Download {esc(a["asset"])}</a>'
                       + app_link("Open online", tool, a) + app_link("Instructions", guide, a) + '</div></section>')
-        tutorials += f'<section class="card"><h2>{esc(a["name"])}</h2><p>' + app_link("Open the tool", tool, a) + " · " + app_link("Full guide", guide, a) + '</p>'
-        tutorials += "".join(f'<label><input type="checkbox"> {esc(step)}</label>' for step in a["tutorial"]) + "</section>"
-        status += f'<section class="card"><h2>{esc(a["name"])}</h2><p>Published tool version {esc(a["version"])} · ' + app_link("Open tool", tool, a) + '</p></section>'
-    downloads += f'<section class="card"><h2>Complete collection</h2><p><a href="{RELEASE}AAIAW-Complete-Collection.zip">Download all tools</a> · <a href="{RELEASE}SHA256SUMS.txt">SHA-256 checksums</a> · <a href="{GITHUB}releases/latest">Release notes and screenshots</a></p></section><p class="hint">Only use work data with your organization’s approval. Review important results independently.</p>'
-    status += f'<section class="card"><h2>Live project information</h2><p><a href="{GITHUB}actions/workflows/validate.yml">Validation runs</a> · <a href="{GITHUB}actions/workflows/codeql.yml">Code scanning runs</a> · <a href="{GITHUB}releases/latest">Latest release</a> · <a href="{GITHUB}issues">Known issues and reports</a></p><p><img src="{GITHUB}actions/workflows/validate.yml/badge.svg?branch=main" alt="GitHub validation status"> <img src="{GITHUB}actions/workflows/codeql.yml/badge.svg?branch=main" alt="CodeQL status"></p><p><img src="{GITHUB}actions/workflows/quality.yml/badge.svg?branch=main" alt="Quality reports status"> <img src="{GITHUB}actions/workflows/live-smoke.yml/badge.svg?branch=main" alt="Live website smoke check status"></p><p class="hint">Badges reflect the latest GitHub workflow results, not continuous uptime or a guarantee of security. Open the corresponding run for details. Functional checks use fictional data.</p></section>'
-    status += f'<section class="card"><h2>Benchmark reports</h2><p>Excel benchmark measurements with fictional data are available in the quality-report artifacts of the AAIAW quality reports workflow, not the validation workflow. Results depend on browser, machine and workload; they are not performance guarantees.</p><a href="{GITHUB}actions/workflows/quality.yml">Quality and benchmark runs</a></section>'
+        tutorials += f'<section class="tutorial"><h2>{esc(a["name"])}</h2><div class="links">' + app_link("Open the tool", tool, a) + app_link("Full guide", guide, a) + '</div>'
+        tutorials += "".join(f'<label><input type="checkbox"> <span>{esc(step)}</span></label>' for step in a["tutorial"]) + "</section>"
+        status += f'<tr><th scope="row"><a href="{esc(tool)}" aria-label="{esc("Open tool: " + a["name"])}">{esc(a["name"])}</a></th><td>v{esc(a["version"])}</td></tr>'
+    status += '</tbody></table>'
+    downloads += '<p class="hint">Use workplace data only with your organization’s approval.</p>'
+    status += f'<section class="resource"><h2>Live project information</h2><div class="links"><a href="{GITHUB}actions/workflows/validate.yml">Validation runs</a><a href="{GITHUB}actions/workflows/codeql.yml">Code scanning runs</a><a href="{GITHUB}releases/latest">Latest release</a><a href="{GITHUB}issues">Known issues and reports</a></div><div class="badges"><img src="{GITHUB}actions/workflows/validate.yml/badge.svg?branch=main" alt="GitHub validation status"><img src="{GITHUB}actions/workflows/codeql.yml/badge.svg?branch=main" alt="CodeQL status"><img src="{GITHUB}actions/workflows/quality.yml/badge.svg?branch=main" alt="Quality reports status"><img src="{GITHUB}actions/workflows/live-smoke.yml/badge.svg?branch=main" alt="Live website smoke check status"></div><p class="hint">Badges show the latest workflow results. Functional checks use fictional data.</p></section>'
+    status += f'<section class="resource"><h2>Benchmark reports</h2><p>Find Excel benchmarks in the quality workflow’s report artifacts. Results depend on browser, machine and workload.</p><a href="{GITHUB}actions/workflows/quality.yml">Quality and benchmark runs</a></section>'
     urls = [SITE, SITE+"downloads.html", SITE+"tutorials.html", SITE+"status.html"] + [SITE+a["slug"]+"/" for a in apps]
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{xml_escape(url)}</loc></url>\n" for url in urls) + "</urlset>\n"
     return {
-        "index.html": replace_region(homepage, "APP_CATALOG", "\n".join(map(card, homepage_apps))),
+        "index.html": replace_region(replace_region(homepage, "SITE_NAV", site_nav("index.html")),
+                                     "APP_CATALOG", "\n".join(map(card, homepage_apps))),
         "README.md": replace_region(replace_region(replace_region(readme, "APP_CATALOG", table), "APP_DETAILS", details), "APP_SCREENSHOTS", screenshots),
         "downloads.html": page("Downloads", "Download AAIAW standalone HTML tools and learning kits.", "downloads.html", downloads),
         "tutorials.html": page("Tutorials", "Try step-by-step fictional business workflow examples.", "tutorials.html", tutorials),

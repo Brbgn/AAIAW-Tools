@@ -93,3 +93,19 @@ test('Homepage shows the featured tool first without omitting newer episodes', a
   assert.equal(await links.count(),registry.length);
   assert.equal(await links.first().getAttribute('aria-label'),'Open tool: '+featured.name);
 }));
+
+test('Catalog has a consistent local masthead and keyboard path offline', async () => withPage(async page => {
+  const {pathToFileURL} = require('node:url');
+  for (const [file, current] of [['index.html','All tools'],['downloads.html','Downloads'],['tutorials.html','Tutorials']]) {
+    await page.goto(pathToFileURL(path.join(root,file)).href);
+    const nav = page.getByRole('navigation',{name:'Site',exact:true});
+    const active = nav.locator('[aria-current="page"]');
+    assert.equal(await active.textContent(),current);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()),'#f7f6f1');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth));
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement?.textContent),'Skip to content');
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/#main-content$/);
+  }
+}, {viewport:{width:390,height:844}}));

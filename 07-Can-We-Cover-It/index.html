@@ -22,14 +22,16 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;min-height:42px;
 @media(max-width:900px){#board{grid-template-columns:1fr}}
 @media(max-width:520px){.bucket{grid-template-columns:repeat(2,minmax(0,1fr));padding:9px;background:#0e2238;border:1px solid var(--line);border-radius:10px}.bucket .period{grid-column:1/-1}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats .stat{padding:6px}.stats strong{font-size:1rem}.stats span{font-size:.72rem}.herofoot button{flex:1 1 auto}.herofoot .pill{flex:1 1 100%;text-align:center}.results-wrap{border:1px solid var(--line);border-radius:8px}.results th,.results td{padding:6px}}
 @media print{body,main,.panel,#summary{background:white!important;color:black!important}a,.muted,.small,.tag,.step,footer{color:#333!important}button,#board,.herofoot,.copy,.suggestions,details{display:none!important}textarea{background:white;color:black;border:1px solid #555}}
+
+.hero{padding-block:26px 22px}.hero h1{font-size:clamp(2.2rem,5vw,3.8rem);letter-spacing:-.035em}#summary{background:#112941;border-left:4px solid #8edfc2;border-radius:10px}.stat{background:transparent;box-shadow:none}.panel{border-radius:11px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <main>
 <header class="top"><a class="brand" href="https://brbgn.github.io/AAIAW-Tools/"><span class="brandmark" aria-hidden="true">A</span>Actual AI at Work</a><span class="tag">Episode 07 · v0.1.0</span></header>
-<section class="hero"><span class="tag">Manager decision tool</span><h1>Can We Cover It?</h1><p>Check whether your team can take on a new request by the deadline. See which periods are short, test what can move, and take a clear decision to your boss.</p>
+<section class="hero"><h1>Can We Cover It?</h1><p>Enter the team’s available hours through the deadline. Test what can move, then copy a short approval request.</p>
 <div class="herofoot"><button type="button" class="primary" id="load-example">Load fictional example</button><button type="button" class="secondary" id="start-blank">Start blank</button><span class="pill" id="mode-label">Fictional example · Thu–Fri</span></div></section>
-<section class="panel" id="summary" aria-labelledby="headline"><div class="summary-top"><div><p class="tag">Coverage verdict</p><h2 id="headline" role="status">Enter your team hours</h2><p id="verdict-detail" aria-live="polite" class="muted small"></p></div></div>
+<section class="panel" id="summary" aria-labelledby="headline"><div class="summary-top"><div><p class="tag">Current plan</p><h2 id="headline" role="status">Enter your team hours</h2><p id="verdict-detail" aria-live="polite" class="muted small"></p></div></div>
 <div class="stats" id="stats"><div class="stat"><strong id="baseline-gap">0 h</strong><span>Baseline shortfall</span></div><div class="stat"><strong id="scenario-gap">0 h</strong><span>What-if shortfall</span></div><div class="stat"><strong id="scenario-spare">0 h</strong><span>What-if spare hours</span></div><div class="stat"><strong id="deferred-hours">0 h</strong><span>Deferred past deadline</span></div></div></section>
 <div id="board">
 <section class="panel" aria-labelledby="inputs-title"><div class="section-top"><h2 id="inputs-title"><span class="step">01</span>Enter team hours</h2><span class="pill">Through the deadline</span></div>

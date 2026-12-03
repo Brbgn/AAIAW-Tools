@@ -99,3 +99,14 @@ button { max-width: calc(100% - 8px); white-space: normal; overflow-wrap: anywhe
 .studio-welcome a { color:var(--core-blue); }
 .studio-welcome a:focus-visible { outline:3px solid var(--core-warning); }
 .studio-welcome .studio-example label { margin-top:0; }
+
+/* Keep the workflow controls distinct from the report and its wide data tables. */
+main > section { border-radius: 9px; }
+.studio-welcome { border-left: 4px solid #8edfc2; }
+#workflow-report table { min-width: 76rem; }
+#workflow-report :is(th,td) { min-width: 5.4rem; overflow-wrap: normal; }
+#workflow-report :is(th,td):nth-child(4) { min-width: 10rem; overflow-wrap: normal; }
+@media print {
+  #workflow-report table { min-width: 0; }
+  #workflow-report :is(th,td) { min-width: 0; overflow-wrap: anywhere; }
+}

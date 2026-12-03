@@ -28,7 +28,7 @@ console.log("Built aaiaw-core/.build/index.html and performance-studio.html");
 const sample = studio.match(/<div class="studio-example">[\s\S]*?<\/div>/);
 const engineering = studio.match(/<section aria-labelledby="preview-title">[\s\S]*?<\/section>/);
 if (!sample || !engineering) throw new Error("Public Studio template anchors missing");
-const welcome = '<section class="studio-welcome" aria-labelledby="welcome-title"><h2 id="welcome-title">Start with a fictional example</h2><p>Turn separate business exports into a reusable data workflow. Try an example first, or import your own approved file below. After loading an example, open Workflows and select Preview workflow.</p>' + sample[0] + '<p><a href="#workflow-title">Go to workflow preview</a> · <a href="#import-title">Import a file instead</a></p></section>';
+const welcome = '<section class="studio-welcome" aria-labelledby="welcome-title"><h2 id="welcome-title">Start with a fictional example</h2><p>Choose a contact center, sales, or logistics example. Load it, then use Preview workflow to see the metrics the Studio calculates.</p>' + sample[0] + '<p><a href="#workflow-title">Go to workflow preview</a> · <a href="#import-title">Import a file instead</a></p></section>';
 const studioEntry = JSON.parse(read("../development/config/apps.json"))
   .find((app) => app.episode === 6 && app.slug === "06-Performance-Management-Studio");
 if (!studioEntry || !/^\d+\.\d+\.\d+$/.test(studioEntry.version)) {

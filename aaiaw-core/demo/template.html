@@ -17,7 +17,7 @@
 <nav class="studio-nav" aria-label="Studio sections"><a href="#import-title">Import</a><a href="#mapping-title" hidden>Map</a><a href="#transform-title" hidden>Transform</a><a href="#analytics-title" hidden>KPIs</a><a href="#workflow-title">Workflows</a><a href="#dashboard-title" hidden>Dashboard</a><a href="#storage-title">Projects</a></nav>
 <section aria-labelledby="preview-title">
 <h2 id="preview-title">Standalone build check</h2>
-<p>This engineering preview verifies the shared foundation and offline packaging. Import preview supports CSV, TSV, JSON and XLSX. Mapping preview supports confirmed header and field configurations. Transform and validate mapped datasets, then export CSV or Excel. Configure metrics, targets and descriptive analytics. Files stay in memory unless you explicitly save a project or download a backup. Use fictional data.</p>
+<p>Run the foundation check to verify this local build. Then try importing a fictional CSV, TSV, JSON or XLSX file. Files stay in memory unless you save a project or download a backup.</p>
 <button id="run-check" type="button">Run foundation check</button>
 <p id="result" role="status" aria-live="polite"></p>
 </section>
@@ -159,6 +159,6 @@
 <p id="storage-status" role="status" aria-live="polite"></p>
 </section>
 </main>
-<script>{{SCRIPT}}</script>
+<script type="application/x-aaiaw-template">{{SCRIPT}}</script>
 </body>
 </html>

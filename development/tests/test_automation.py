@@ -205,8 +205,8 @@ class CatalogPresentationTests(unittest.TestCase):
             with self.subTest(episode=app["episode"]):
                 tool = escape(app["name"], quote=True)
                 self.assertIn(f'href="{app["slug"]}/" aria-label="Open tool: {tool}"', status)
-        self.assertIn("quality-report artifacts of the AAIAW quality reports workflow", status)
-        self.assertIn("not continuous uptime or a guarantee of security", status)
+        self.assertIn("quality workflow’s report artifacts", status)
+        self.assertIn("This page does not monitor uptime.", status)
         self.assertIn('/actions/workflows/quality.yml">Quality and benchmark runs</a>', status)
 
     def test_reader_catalog_preserves_links_and_episode_order(self):

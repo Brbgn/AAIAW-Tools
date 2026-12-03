@@ -21,5 +21,6 @@ export function buildStandalone({ template, script, style }) {
   for (const token of Object.keys(replacements)) {
     if (template.split(token).length !== 2) throw new Error("Expected exactly one " + token);
   }
-  return template.replace(/\{\{(?:CSP|STYLE|SCRIPT)\}\}/g, (token) => replacements[token]);
+  return template.replace('<script type="application/x-aaiaw-template">{{SCRIPT}}</script>', '<script>{{SCRIPT}}</script>')
+    .replace(/\{\{(?:CSP|STYLE|SCRIPT)\}\}/g, (token) => replacements[token]);
 }

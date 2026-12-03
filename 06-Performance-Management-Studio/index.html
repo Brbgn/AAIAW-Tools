@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AiGQJgAO6eBOKenXDquIpqBpqU25DM2Ars1rGHwbNzk='; style-src 'sha256-Nz9G6S9EHDMqmiWXcZ3ZMz37xu/tvfJTUVOjvDklduA='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AiGQJgAO6eBOKenXDquIpqBpqU25DM2Ars1rGHwbNzk='; style-src 'sha256-t6U3ewv0Vqg9yBUSPC2fcqHHejn8MxNGWYkdKgkN0J0='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Performance Management Studio | AAIAW #06</title>
 <style>* { box-sizing: border-box; }
 body { margin: 0; background: #0a192d; color: #f1f7ff; font: 16px/1.6 system-ui, sans-serif; }
@@ -106,6 +106,17 @@ button { max-width: calc(100% - 8px); white-space: normal; overflow-wrap: anywhe
 .studio-welcome a { color:var(--core-blue); }
 .studio-welcome a:focus-visible { outline:3px solid var(--core-warning); }
 .studio-welcome .studio-example label { margin-top:0; }
+
+/* Keep the workflow controls distinct from the report and its wide data tables. */
+main > section { border-radius: 9px; }
+.studio-welcome { border-left: 4px solid #8edfc2; }
+#workflow-report table { min-width: 76rem; }
+#workflow-report :is(th,td) { min-width: 5.4rem; overflow-wrap: normal; }
+#workflow-report :is(th,td):nth-child(4) { min-width: 10rem; overflow-wrap: normal; }
+@media print {
+  #workflow-report table { min-width: 0; }
+  #workflow-report :is(th,td) { min-width: 0; overflow-wrap: anywhere; }
+}
 </style>
 </head>
 <body>
@@ -116,7 +127,7 @@ button { max-width: calc(100% - 8px); white-space: normal; overflow-wrap: anywhe
 <button type="button" id="theme-toggle">Switch to light theme</button>
 <p class="studio-note">Local processing · No automatic persistence · Use fictional or approved data</p>
 <nav class="studio-nav" aria-label="Studio sections"><a href="#import-title">Import</a><a href="#mapping-title" hidden>Map</a><a href="#transform-title" hidden>Transform</a><a href="#analytics-title" hidden>KPIs</a><a href="#workflow-title">Workflows</a><a href="#dashboard-title" hidden>Dashboard</a><a href="#storage-title">Projects</a></nav>
-<section class="studio-welcome" aria-labelledby="welcome-title"><h2 id="welcome-title">Start with a fictional example</h2><p>Turn separate business exports into a reusable data workflow. Try an example first, or import your own approved file below. After loading an example, open Workflows and select Preview workflow.</p><div class="studio-example">
+<section class="studio-welcome" aria-labelledby="welcome-title"><h2 id="welcome-title">Start with a fictional example</h2><p>Choose a contact center, sales, or logistics example. Load it, then use Preview workflow to see the metrics the Studio calculates.</p><div class="studio-example">
 <label for="studio-example">Fictional Studio example</label><select id="studio-example"><option value="contact">Contact center</option><option value="sales">Sales</option><option value="logistics">Logistics</option></select>
 <button type="button" id="load-studio-example">Load fictional example</button>
 </div><p><a href="#workflow-title">Go to workflow preview</a> · <a href="#import-title">Import a file instead</a></p></section>
