@@ -180,3 +180,25 @@ test('Meeting: saving a proposal edit returns focus to that proposal', async () 
   await page.locator('#recordform button[type=submit]').click();
   assert.equal(await edit.evaluate(el=>document.activeElement===el),true);
 }));
+
+test('Meeting: assistive technology can distinguish record and proposal edit controls', async () => withPage(async page => {
+  await page.goto(getBase()+'/'+meeting+'/');
+  await createWorkspace(page,'Fictional labels test');
+  await section(page,'New meeting');
+  await page.locator('#date').fill('2026-11-27');
+  await page.locator('#notes').fill(await fs.readFile(path.join(root,meeting,'examples','01-meeting-transcript.txt'),'utf8'));
+  const response=JSON.parse(await fs.readFile(path.join(root,meeting,'examples','01-ai-response.json'),'utf8'));
+  await page.locator('#response').fill(JSON.stringify(response));
+  await page.locator('#import').click();
+  for (const [i,proposal] of response.proposals.entries()) {
+    assert.equal(await page.getByRole('button',{name:'Edit proposal '+(i+1)+': '+proposal.title,exact:true}).count(),1);
+  }
+  for (const select of await page.locator('[data-choice]').all()) await select.selectOption('Accept');
+  await page.locator('#apply').click();
+  await section(page,'Tracker');
+  assert.equal(await page.getByRole('columnheader',{name:'Actions',exact:true}).count(),1);
+  for (const [i,proposal] of response.proposals.entries()) {
+    const id='A-'+String(i+1).padStart(3,'0');
+    assert.equal(await page.getByRole('button',{name:'Edit '+proposal.title+' ('+id+')',exact:true}).count(),1);
+  }
+}));
