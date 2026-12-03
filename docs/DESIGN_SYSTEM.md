@@ -4,7 +4,13 @@
 
 Use Actual AI at Work or AAIAW. The brand mark is a simple stylized A in a rounded square. Use the [logo](../assets/branding/logo.svg) and [banner](../assets/branding/banner.svg) consistently. Avoid copying external brand identities.
 
-## Visual tokens
+## Website and tools
+
+The homepage, downloads, tutorials and status pages use the local [catalog stylesheet](../assets/site.css). It uses a warm page background, ink-colored text, and deep green links. The homepage features one current tool; downloads are grouped by how users get the files, while status uses a compact version table. Sibling pages share navigation and a visible current page.
+
+The tools retain their dark work surfaces and keep all runtime styles bundled or available in the offline kit. Use a list, table or procedure when it communicates better than a card.
+
+## Tool visual tokens
 
 | Token | Value | Use |
 | --- | --- | --- |

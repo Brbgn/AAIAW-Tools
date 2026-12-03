@@ -7,3 +7,16 @@
 a:focus-visible,.decision-scroll:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:5px}
 .metadata strong,.filelinks a{overflow-wrap:anywhere}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:700px){.decision-hint{display:block;margin:0 0 8px}}
+
+/* Procedure pages use a document rhythm, not another layer of cards. */
+body{background:var(--bg)}
+.hero{padding-block:22px}
+.hero h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.025em}
+.kit-contents,.doc-label{color:var(--mint);font-size:.875rem;line-height:1.5;margin:0 0 12px}
+.metadata{gap:0;border-block:1px solid var(--border);margin-block:14px 22px}
+.metadata>div{background:transparent;border:0;border-radius:0;padding:8px 11px}
+.prose{box-shadow:none;border-radius:9px}
+.filelinks a{border-radius:5px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.decision-note{border-left:3px solid var(--gold);padding-left:12px;color:var(--text)}

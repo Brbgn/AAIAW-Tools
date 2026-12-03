@@ -267,3 +267,13 @@ test('Meeting: only the latest backup can request a workspace replacement', asyn
   assert.equal(await page.locator('#workspace').inputValue(),'latest-fictional');
   assert.equal((await page.evaluate(()=>window.confirmations)).length,1);
 }));
+
+test('Meeting: empty workspace control explains how to start', async () => withPage(async page => {
+  await page.goto(getBase()+'/05-Meeting-Intelligence-Tracker/');
+  const workspace = page.getByRole('combobox',{name:'Workspace'});
+  assert.equal(await workspace.isDisabled(),true);
+  assert.equal(await workspace.locator('option').textContent(),'No workspace yet');
+  await page.getByRole('button',{name:'Try demo',exact:true}).click();
+  assert.equal(await workspace.isEnabled(),true);
+  assert.notEqual(await workspace.inputValue(),'');
+}));
