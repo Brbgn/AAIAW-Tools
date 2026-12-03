@@ -29,7 +29,9 @@ test('Live smoke waits for a successful Pages deployment of the exact main commi
   const success={state:'success',environment_url:SITE_URL};
   const fixture=({main=sha,deployments=[deployment],statuses=[success]}={})=>{
     const called=[];
-    return {called,request:async url=>{
+    return {called,request:async (url,options)=>{
+      assert.equal(options.headers.Authorization,'Bearer fixture-token');
+      assert.equal(options.redirect,'error');
       const parsed=new URL(url);
       assert.equal(parsed.origin,'https://api.github.com');
       called.push(parsed.pathname);
@@ -43,7 +45,7 @@ test('Live smoke waits for a successful Pages deployment of the exact main commi
       return Response.json(statuses);
     }};
   };
-  const opts={repo,sha,attempts:1,log:()=>{}};
+  const opts={repo,sha,token:'fixture-token',attempts:1,log:()=>{}};
   assert.equal(await waitForPages({...opts,...fixture()}),true);
   const old=fixture({main:newer});
   assert.equal(await waitForPages({...opts,...old}),false);
@@ -57,6 +59,31 @@ test('Live smoke waits for a successful Pages deployment of the exact main commi
     {statuses:[{...success,state:'inactive'},success]},
     {statuses:[{...success,environment_url:'https://example.invalid/'}]}
   ])await assert.rejects(waitForPages({...opts,...fixture(other)}),/The live site was not tested/);
+});
+
+test('Live smoke stops without testing apps when GitHub reports a deployment lookup rate limit', async () => {
+  const {waitForPages}=require('../scripts/wait-for-pages.cjs');
+  for(const [status,headers] of [
+    [403,{'x-ratelimit-remaining':'0'}],
+    [403,{'retry-after':'120'}],
+    [429,{}]
+  ]){
+    let requests=0;
+    await assert.rejects(waitForPages({
+      repo:'fixture/repo',sha:'a'.repeat(40),token:'fixture-token',
+      request:async()=>{requests++;return new Response(null,{status,headers});},
+      attempts:3,sleep:async()=>{assert.fail('Explicitly rate-limited lookups must not retry');}
+    }),/rate limited.*The live site was not tested/);
+    assert.equal(requests,1);
+  }
+  await assert.rejects(waitForPages({
+    repo:'fixture/repo',sha:'a'.repeat(40),attempts:1,log:()=>{},
+    request:async(_url,options)=>{
+      assert.equal(options.headers.Authorization,undefined);
+      assert.equal(options.redirect,'error');
+      return new Response(null,{status:403});
+    }
+  }),/The live site was not tested/);
 });
 
 test('Mobile layout and selected accessibility rules on public tools', async () => withPage(async page => {
