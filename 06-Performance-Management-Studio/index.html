@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4BOc64as2XTp1Pp6ejzz7++NtFnFOFh3shX3U+ksOYM=' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs='; style-src 'sha256-adwGmxBSgSOO1nDTJ0GSuV1dpL5aiDxRjyXyNO2XgvQ=' 'sha256-UAggeqE8fESYAMmQOVePW+5PbYQXNWzyFV4bqVt2Sek='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/X159ahfPaP29IKxuAfR2uD4p26bU9ScJsBDpsomr04=' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs='; style-src 'sha256-adwGmxBSgSOO1nDTJ0GSuV1dpL5aiDxRjyXyNO2XgvQ=' 'sha256-UAggeqE8fESYAMmQOVePW+5PbYQXNWzyFV4bqVt2Sek='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Performance Management Studio | AAIAW #06</title>
 <!-- BEGIN AAIAW APPEARANCE -->
 <style id="aaiaw-appearance-style">:root {
@@ -3233,7 +3233,7 @@ const AAIAWAnalyticsPreview = (() => {
     const panel = el("analytics-panel", "section"), group = el("metric-group", "select"), grain = el("metric-grain", "select"), confirmed = el("metric-independent", "input"), fields = el("metric-fields", "div"), out = el("analytics-output", "div"), status = el("analytics-status", "p"), cap = el("metric-cap", "input"), add = el("add-metric", "button");
     let dataset, serial = 0;
     let controls = [];
-    let configuration;
+    let configuration, hasEditedSettings = false;
     function options(select, entries) {
         select.replaceChildren();
         for (const [v, label] of entries) {
@@ -3252,11 +3252,15 @@ const AAIAWAnalyticsPreview = (() => {
         return item;
     }
     function clearResults() { AAIAWDashboard.setAnalysis(); out.replaceChildren(); AAIAWCore.setPreviewKeyboardRegion(out); }
-    function invalidate() { clearResults(); configuration = undefined; status.textContent = dataset ? "Configure and calculate metrics. Confirm the row grain and metric meaning first." : ""; }
-    function addMetric() {
+    function invalidate() { clearResults(); status.textContent = dataset ? "Configure and calculate metrics. Confirm the row grain and metric meaning first." : ""; }
+    function settingsChanged() { configuration = undefined; hasEditedSettings = true; invalidate(); }
+    function addMetric(savedId) {
         if (!dataset || controls.length >= AAIAWCore.ANALYTICS_LIMITS.metrics)
             return;
-        const id = "metric_" + (++serial), box = document.createElement("fieldset");
+        do {
+            serial++;
+        } while (!savedId && controls.some(c => c.id === "metric_" + serial));
+        const id = savedId ?? "metric_" + serial, box = document.createElement("fieldset");
         box.className = "mapping-field";
         const legend = document.createElement("legend");
         legend.textContent = "Metric " + serial;
@@ -3296,12 +3300,11 @@ const AAIAWAnalyticsPreview = (() => {
         const sync = () => { const ratio = aggregation.value === "ratio"; denominator.disabled = !ratio; scale.disabled = !ratio; zero.disabled = !ratio; };
         sync();
         aggregation.addEventListener("change", sync);
-        box.addEventListener("input", invalidate);
-        box.addEventListener("change", invalidate);
-        remove.addEventListener("click", () => { controls = controls.filter(c => c.id !== id); box.remove(); invalidate(); });
+        box.addEventListener("input", settingsChanged);
+        box.addEventListener("change", settingsChanged);
+        remove.addEventListener("click", () => { controls = controls.filter(c => c.id !== id); box.remove(); settingsChanged(); });
         fields.append(box);
         controls.push({ id, box, name, unit, aggregation, field, denominator, scale, direction, target, weight, missing, zero });
-        invalidate();
     }
     function setDataset(value, keepSettings = false) {
         // A sort or row subset can reuse the same field choices, but not the old results.
@@ -3318,16 +3321,16 @@ const AAIAWAnalyticsPreview = (() => {
         serial = 0;
         fields.replaceChildren();
         confirmed.checked = false;
+        configuration = undefined;
+        hasEditedSettings = false;
+        cap.value = cap.defaultValue;
         options(group, [["", "All rows"], ...(value?.columns ?? []).map(c => [c.id, c.id])]);
         options(grain, [["", "No declared key (confirm independent rows)"], ...(value?.columns ?? []).map(c => [c.id, c.id])]);
         if (value)
             addMetric();
         invalidate();
     }
-    function calculate() {
-        invalidate();
-        if (!dataset)
-            return;
+    function readSettings() {
         const definitions = controls.map(c => {
             const aggregation = c.aggregation.value;
             return { id: c.id, name: c.name.value.trim(), unit: c.unit.value.trim(), direction: c.direction.value,
@@ -3336,7 +3339,41 @@ const AAIAWAnalyticsPreview = (() => {
                 ...(c.target.value !== "" ? { target: c.target.valueAsNumber } : {}), ...(c.weight.value !== "" ? { weight: c.weight.valueAsNumber } : {}),
                 ...(aggregation === "ratio" ? { numeratorField: c.field.value, denominatorField: c.denominator.value, ratioScale: c.scale.value === "100" ? 100 : 1 } : { valueField: c.field.value }) };
         });
-        const result = AAIAWCore.analyzeMetrics(dataset, definitions, { groupBy: group.value ? [group.value] : [], independentRowsConfirmed: confirmed.checked, missingGroupPolicy: "error" });
+        return { definitions, options: { groupBy: group.value ? [group.value] : [], independentRowsConfirmed: confirmed.checked, missingGroupPolicy: "error" }, cap: cap.valueAsNumber };
+    }
+    function isAdvanced(saved) {
+        return saved.options.groupBy.length > 1 || saved.options.missingGroupPolicy !== "error" || saved.definitions.some(d => d.expression || d.precision !== 2 || d.grain.length > 1 || JSON.stringify(d.grain) !== JSON.stringify(saved.definitions[0]?.grain));
+    }
+    const advancedNotice = "Saved advanced KPI definitions are retained for backup, but require the Core API to edit or calculate. Changing preview controls replaces them.";
+    // Persist the settings the user can see, not whether the current rows have a result.
+    function snapshotConfiguration() {
+        if (!dataset)
+            return AAIAWCore.success(undefined);
+        if (!hasEditedSettings)
+            return AAIAWCore.success(configuration);
+        if (!controls.length)
+            return AAIAWCore.success(undefined);
+        const settings = readSettings(), notice = "Fix or remove unfinished KPI settings before saving or downloading a backup.";
+        if (!Number.isFinite(settings.cap) || settings.cap < 100 || settings.cap > AAIAWCore.ANALYTICS_LIMITS.scoreCap ||
+            controls.some(c => c.target.validity.badInput || c.weight.validity.badInput))
+            return AAIAWCore.failure("storage.kpi_settings", notice + " Check the cap, target and weight fields.");
+        for (const definition of settings.definitions) {
+            const checked = AAIAWCore.validateMetricDefinition(dataset, definition);
+            if (checked.status !== "ok")
+                return AAIAWCore.failure("storage.kpi_settings", notice + " " + checked.diagnostics.map(d => d.message).join(" "));
+        }
+        return AAIAWCore.success(settings);
+    }
+    function calculate() {
+        invalidate();
+        if (!dataset)
+            return;
+        if (configuration && isAdvanced(configuration)) {
+            status.textContent = advancedNotice;
+            return;
+        }
+        const settings = readSettings(), { definitions } = settings;
+        const result = AAIAWCore.analyzeMetrics(dataset, definitions, settings.options);
         if (result.status !== "ok") {
             status.textContent = result.diagnostics.map(d => d.message).join(" ");
             return;
@@ -3383,23 +3420,31 @@ const AAIAWAnalyticsPreview = (() => {
                 for (const text of cells)
                     row.insertCell().textContent = text;
             }
-        configuration = { definitions, options: { groupBy: group.value ? [group.value] : [], independentRowsConfirmed: confirmed.checked, missingGroupPolicy: "error" }, cap: cap.valueAsNumber };
+        configuration = settings;
         out.append(table);
         AAIAWCore.setPreviewKeyboardRegion(out, "KPI results");
         AAIAWDashboard.setAnalysis(analysis, definitions);
         const notes = result.diagnostics.map(d => d.message);
         status.textContent = analysis.groups.length + " groups · " + analysis.inputRows + " input rows. " + notes.join(" ");
     }
-    add.addEventListener("click", addMetric);
+    add.addEventListener("click", () => {
+        if (!dataset || controls.length >= AAIAWCore.ANALYTICS_LIMITS.metrics)
+            return;
+        addMetric();
+        settingsChanged();
+    });
     el("calculate-metrics", "button").addEventListener("click", calculate);
-    for (const item of [group, grain, confirmed, cap])
-        item.addEventListener("change", invalidate);
+    for (const item of [group, grain, confirmed, cap]) {
+        item.addEventListener("input", settingsChanged);
+        item.addEventListener("change", settingsChanged);
+    }
     function restoreConfiguration(saved) {
         if (!dataset || !saved)
             return;
-        if (saved.options.groupBy.length > 1 || saved.options.missingGroupPolicy !== "error" || saved.definitions.some(d => d.expression || d.precision !== 2 || d.grain.length > 1 || JSON.stringify(d.grain) !== JSON.stringify(saved.definitions[0]?.grain))) {
+        hasEditedSettings = false;
+        if (isAdvanced(saved)) {
             configuration = saved;
-            status.textContent = "Saved advanced KPI definitions are retained for backup, but require the Core API to edit or calculate. Changing preview controls replaces them.";
+            status.textContent = advancedNotice;
             return;
         }
         controls = [];
@@ -3410,7 +3455,7 @@ const AAIAWAnalyticsPreview = (() => {
         confirmed.checked = saved.options.independentRowsConfirmed;
         cap.value = String(saved.cap);
         for (const d of saved.definitions) {
-            addMetric();
+            addMetric(d.id);
             const c = controls[controls.length - 1];
             if (!c)
                 continue;
@@ -3430,7 +3475,7 @@ const AAIAWAnalyticsPreview = (() => {
         configuration = saved;
         status.textContent = "Saved KPI configuration loaded. Review row grain, units and metric definitions before calculating.";
     }
-    return { setDataset, getConfiguration: () => configuration, restoreConfiguration };
+    return { setDataset, getConfiguration: () => configuration, snapshotConfiguration, restoreConfiguration };
 })();
 /** End-to-end transformation preview; all datasets remain in memory. */
 const AAIAWTransformPreview = (() => {
@@ -3980,7 +4025,10 @@ const AAIAWStoragePreview = (() => {
         const dataset = AAIAWTransformPreview.getDataset();
         if (!dataset)
             return AAIAWCore.failure("storage.no_dataset", "Import and confirm a dataset first.");
-        const analysis = AAIAWAnalyticsPreview.getConfiguration(), profile = AAIAWMappingPreview.getProfile();
+        const settings = AAIAWAnalyticsPreview.snapshotConfiguration();
+        if (settings.status !== "ok")
+            return settings;
+        const analysis = settings.value, profile = AAIAWMappingPreview.getProfile();
         return AAIAWCore.validateProjectSnapshot({ id: id.value.trim(), name: name.value.trim(), dataset, ...(analysis ? { analysis } : {}), ...(profile ? { profile } : {}) });
     }
     function apply(p) {

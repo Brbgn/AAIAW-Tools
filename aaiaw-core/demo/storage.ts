@@ -28,7 +28,9 @@ const AAIAWStoragePreview=(()=>{
   function snapshot():AAIAWCore.Result<AAIAWCore.ProjectSnapshot>{
     const dataset=AAIAWTransformPreview.getDataset();
     if(!dataset)return AAIAWCore.failure("storage.no_dataset","Import and confirm a dataset first.");
-    const analysis=AAIAWAnalyticsPreview.getConfiguration(),profile=AAIAWMappingPreview.getProfile();
+    const settings=AAIAWAnalyticsPreview.snapshotConfiguration();
+    if(settings.status!=="ok")return settings;
+    const analysis=settings.value,profile=AAIAWMappingPreview.getProfile();
     return AAIAWCore.validateProjectSnapshot({id:id.value.trim(),name:name.value.trim(),dataset,...(analysis?{analysis}:{}),...(profile?{profile}:{})});
   }
   function apply(p:AAIAWCore.ProjectEnvelope){

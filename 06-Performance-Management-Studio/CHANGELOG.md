@@ -1,5 +1,9 @@
 # Performance Management Studio changelog
 
+## Unreleased
+
+- Save and restore valid KPI settings even before calculating. Do not save stale results; explain when unfinished settings block saving or backing up.
+
 ## 1.0.1
 
 - Keep KPI settings when sorting, filtering or deduplicating rows. Clear old results until the user calculates again.
