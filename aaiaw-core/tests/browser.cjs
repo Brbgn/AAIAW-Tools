@@ -235,7 +235,15 @@ test('Project storage: explicit session save and backup restore offline',()=>wit
   const downloaded=await pending;const data=await require('node:fs/promises').readFile(await downloaded.path());
   await page.locator('#backup-file').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:data});
   await page.locator('#backup-preview').getByText(/Validated backup/).waitFor();
-  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Restore reviewed backup'}).click();
+  const backupPreview=await page.locator('#backup-preview').textContent();
+  assert.match(backupPreview,/Restores normalized working data, mapping profile/);
+  assert.match(backupPreview,/Original source file, pinned reference and workflow recipe are not included/);
+  const confirmation=page.waitForEvent('dialog');
+  const restore=page.getByRole('button',{name:'Restore reviewed backup'}).click();
+  const dialog=await confirmation;
+  const message=dialog.message();
+  await dialog.accept();await restore;
+  assert.match(message,/clears the current source, reference and recipe/);
   await page.locator('#storage-status').getByText(/Backup restored into memory/).waitFor();
   await page.locator('#transform-preview').getByText('001',{exact:true}).waitFor();
 }));

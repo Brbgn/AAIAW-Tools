@@ -73,7 +73,10 @@ test('Episode 07 works as an extracted single file with network blocked', async 
       await context.route(/^https?:\/\//,route=>route.abort());
       await page.goto(pathToFileURL(local).href);
       assert.equal(await text(page,'#scenario-gap'),'6 h');
+      const leaving=()=>page.evaluate(()=>!window.dispatchEvent(new Event('beforeunload',{cancelable:true})));
+      assert.equal(await leaving(),false);
       await page.getByRole('button',{name:'Move 2 h from Thursday to Friday'}).click();
+      assert.equal(await leaving(),true);
       assert.equal(await text(page,'#scenario-gap'),'4 h');
       await page.evaluate(() => {
         Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw new Error('test denial');}}});
@@ -82,8 +85,11 @@ test('Episode 07 works as an extracted single file with network blocked', async 
       await page.getByText('Copy didn’t go through automatically.',{exact:false}).waitFor();
       assert.equal(await page.locator('#brief').evaluate((x)=>x.selectionEnd-x.selectionStart), (await page.locator('#brief').inputValue()).length);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+2),true);
-      await page.reload();
+      const accept=dialog=>dialog.accept();
+      page.on('dialog',accept);
+      try {await page.reload();} finally {page.off('dialog',accept);}
       assert.equal(await text(page,'#scenario-gap'),'6 h','reload resets in-memory changes');
+      assert.equal(await leaving(),false);
     }, {viewport:{width:360,height:800}});
   } finally {await fs.rm(temp,{recursive:true,force:true});}
 });

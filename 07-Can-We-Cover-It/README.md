@@ -23,6 +23,6 @@ The arithmetic uses hundredths of an hour. A blank number is zero. Each row or a
 
 ## Offline use and privacy
 
-Open the single HTML file directly in a modern browser. There are no installs, macros, logins, external scripts, backend or automatic sends. The tool does not store your entries; reloading or closing the page loses them. The clipboard and plain-text download are explicit. If your browser blocks clipboard access, select and copy the brief manually. Work devices may block local HTML, scripts or downloads, so test with fictional data on the intended device. Use only fictional or approved aggregate totals; don't enter employee names or other identifiable details.
+Open the single HTML file directly in a modern browser. There are no installs, macros, logins, external scripts, backend or automatic sends. The tool does not store your entries. Your browser may warn before leaving an edited scenario, but reloading or closing the page still clears the plan. Copy or download the brief before leaving. The clipboard and plain-text download are explicit. If your browser blocks clipboard access, select and copy the brief manually. Work devices may block local HTML, scripts or downloads, so test with fictional data on the intended device. Use only fictional or approved aggregate totals; don't enter employee names or other identifiable details.
 
 This tool does not create schedules, rank employees, estimate future demand, or enforce workforce policy.

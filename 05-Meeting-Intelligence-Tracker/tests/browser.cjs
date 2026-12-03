@@ -277,3 +277,25 @@ test('Meeting: empty workspace control explains how to start', async () => withP
   assert.equal(await workspace.isEnabled(),true);
   assert.notEqual(await workspace.inputValue(),'');
 }));
+
+test('Meeting: failed browser save guards in-memory work until a later save succeeds',async()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+meeting+'/');
+  const leaving=()=>page.evaluate(()=>!window.dispatchEvent(new Event('beforeunload',{cancelable:true})));
+  await createWorkspace(page,'Saved fictional workspace');
+  assert.equal(await leaving(),false);
+  await page.evaluate(()=>{
+    const descriptor=Object.getOwnPropertyDescriptor(Storage.prototype,'setItem');
+    const write=descriptor.value;
+    window.restoreTestStorage=()=>Object.defineProperty(Storage.prototype,'setItem',descriptor);
+    Storage.prototype.setItem=function(key,value){
+      if(key==='aaiaw.meeting.v1')throw new Error('Test storage unavailable');
+      return write.call(this,key,value);
+    };
+  });
+  await createWorkspace(page,'In-memory fictional workspace');
+  await page.getByText('Changes are not saved to browser storage.',{exact:true}).waitFor();
+  assert.equal(await leaving(),true);
+  await page.evaluate(()=>window.restoreTestStorage());
+  await createWorkspace(page,'Storage available again');
+  assert.equal(await leaving(),false);
+}));

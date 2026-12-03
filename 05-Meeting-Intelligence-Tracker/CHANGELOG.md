@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Warn before leaving if record edits could not be saved to browser storage.
+
 ## 1.1.0
 
 - Warn before discarding unsaved notes, responses or proposal review decisions.
