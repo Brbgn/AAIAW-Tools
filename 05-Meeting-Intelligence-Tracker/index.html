@@ -22,12 +22,127 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 -->
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22AAIAW%20logo%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2215%22%20fill%3D%22%23112941%22%20stroke%3D%22%23375573%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M14%2048%2028%2015h8l14%2033h-9l-3.1-8H26l-3.1%208Z%22%20fill%3D%22%239acaff%22%2F%3E%3Cpath%20d%3D%22M29%2032h6l-3-8Z%22%20fill%3D%22%23112941%22%2F%3E%3Cpath%20d%3D%22M45%2014h6v6h-6Z%22%20fill%3D%22%238edfc2%22%2F%3E%3C%2Fsvg%3E"><meta name="description" content="Review AI-proposed meeting commitments and track decisions, owners and deadlines."><link rel="canonical" href="https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/"><title>AAIAW | Meeting Intelligence</title><style>
-:root{color-scheme:dark;--bg:#0a192d;--panel:#112941;--ink:#f1f7ff;--muted:#bbd0e5;--line:#375573;--accent:#296bce}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}body.light{color-scheme:light;--bg:#eef3fa;--panel:white;--ink:#17243a;--muted:#52647c;--line:#c4d0df}header,main{max-width:1180px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1,h2,h3{margin:0 0 12px}small,p{color:var(--muted)}button,input,select,textarea{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}button{cursor:pointer}button:hover{border-color:#7aafff}button.primary{background:var(--accent);color:white}button:disabled{opacity:.5;cursor:default}textarea{width:100%;min-height:130px}label{display:block;margin:10px 0 5px}nav,.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}nav button.active{background:var(--accent);color:white}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.metric{font-size:32px;font-weight:700}.muted{color:var(--muted)}.warn{color:#f3ad63}.light .warn{color:#9a4700}pre{white-space:pre-wrap;overflow-wrap:anywhere}table{width:100%;min-width:650px;border-collapse:collapse}th,td:nth-child(3),td:nth-child(4),td:last-child button{white-space:nowrap}.tablehint{display:none}@media(max-width:700px){.tablehint{display:block;font-size:13px}}td,th{overflow-wrap:anywhere;text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}.scroll{overflow:auto}input,select{max-width:100%}#notice{min-height:24px;color:#80b8ff}body.light #notice{color:#164b9b}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #76aaff} @media(max-width:600px){header,main{padding:14px}.panel{padding:14px}}
-dialog{width:min(92vw,520px);max-height:90vh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:24px}dialog::backdrop{background:#0009}dialog input,dialog select{width:100%}tr[hidden]{display:none}header a{color:inherit;text-decoration:underline}header a:focus-visible{outline:3px solid #76aaff} 
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22AAIAW%20logo%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2262%22%20height%3D%2262%22%20rx%3D%2215%22%20fill%3D%22%23112941%22%20stroke%3D%22%23375573%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M14%2048%2028%2015h8l14%2033h-9l-3.1-8H26l-3.1%208Z%22%20fill%3D%22%239acaff%22%2F%3E%3Cpath%20d%3D%22M29%2032h6l-3-8Z%22%20fill%3D%22%23112941%22%2F%3E%3Cpath%20d%3D%22M45%2014h6v6h-6Z%22%20fill%3D%22%238edfc2%22%2F%3E%3C%2Fsvg%3E"><meta name="description" content="Review AI-proposed meeting commitments and track decisions, owners and deadlines."><link rel="canonical" href="https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/"><title>AAIAW | Meeting Intelligence</title>
+<!-- BEGIN AAIAW APPEARANCE -->
+<style id="aaiaw-appearance-style">:root {
+  --aa-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --aa-bg:#0a192d; --aa-surface:#112941; --aa-raised:#183451; --aa-hover:#234561;
+  --aa-ink:#f1f7ff; --aa-muted:#bbd0e5; --aa-subtle:#99b2ca;
+  --aa-border:#466681; --aa-focus:#9acaff; --aa-link:#9acaff;
+  --aa-action:#2965b4; --aa-action-text:#fff; --aa-accent:#8edfc2; --aa-accent-ink:#102c27;
+  --aa-good:#8edfc2; --aa-good-bg:#153934; --aa-danger:#ffb1bd; --aa-danger-bg:#4b2835;
+  --aa-warning:#ffd596; --aa-warning-bg:#443326;
+}
+:root[data-aaiaw-theme="light"] {
+  --aa-bg:#f6f7f4; --aa-surface:#fff; --aa-raised:#eaf0ee; --aa-hover:#dae8e4;
+  --aa-ink:#13263a; --aa-muted:#3e5669; --aa-subtle:#4d6477;
+  --aa-border:#768a99; --aa-focus:#155da0; --aa-link:#164e80;
+  --aa-action:#235da7; --aa-action-text:#fff; --aa-accent:#17634f; --aa-accent-ink:#fff;
+  --aa-good:#185d46; --aa-good-bg:#e1f1e8; --aa-danger:#942940; --aa-danger-bg:#fae3e7;
+  --aa-warning:#754200; --aa-warning-bg:#faebd2;
+  color-scheme:light;
+}
+:root[data-aaiaw-theme="dark"] { color-scheme:dark; }
+:root[data-aaiaw-theme], :root[data-aaiaw-theme] body {
+  background:var(--aa-bg); color:var(--aa-ink); font-family:var(--aa-font); margin:0;
+}
+:root[data-aaiaw-theme] :is(main,header) h1 {
+  font-family:var(--aa-font); font-size:clamp(1.9rem,4.2vw,3.35rem);
+  line-height:1.13; letter-spacing:-.032em; font-weight:740;
+}
+:root[data-aaiaw-theme] :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible {
+  outline:3px solid var(--aa-focus); outline-offset:3px;
+}
+:root[data-aaiaw-theme] :is(button,input,select,textarea) { font-family:var(--aa-font); }
+.aa-masthead { display:block; border-bottom:1px solid var(--aa-border); background:var(--aa-bg); }
+.aa-masthead-inner {
+  box-sizing:border-box; width:min(calc(100% - 2rem),69rem); min-height:60px; padding-block:8px;
+  margin-inline:auto; display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.aa-masthead .aa-brand {
+  display:inline-flex; min-width:0; align-items:center; gap:8px; color:var(--aa-ink);
+  text-decoration:none; font:700 clamp(.84rem,2.7vw,1rem)/1.2 var(--aa-font); overflow-wrap:normal;
+}
+.aa-brand svg { display:block; width:30px; height:30px; flex:none; }
+.aa-masthead .aa-theme {
+  appearance:none; flex:none; min-height:44px; margin:0; padding:6px 10px;
+  border:1px solid var(--aa-border); border-radius:7px; color:var(--aa-ink);
+  background:var(--aa-surface); cursor:pointer; font:650 .82rem/1.2 var(--aa-font);
+}
+.aa-masthead .aa-theme:hover { background:var(--aa-hover); }
+.aa-masthead .aa-theme[hidden] { display:none !important; }
+@media print {
+  :root[data-aaiaw-theme] {
+    color-scheme:light;
+    --aa-bg:#fff; --aa-surface:#fff; --aa-raised:#f1f3f2; --aa-hover:#eaf0ee;
+    --aa-ink:#111; --aa-muted:#3e5669; --aa-subtle:#4d6477; --aa-border:#768a99;
+    --aa-link:#164e80; --aa-accent:#17634f; --aa-accent-ink:#fff;
+    --aa-good:#185d46; --aa-good-bg:#e1f1e8; --aa-danger:#942940; --aa-danger-bg:#fae3e7;
+    --aa-warning:#754200; --aa-warning-bg:#faebd2;
+  }
+  :root[data-aaiaw-theme], :root[data-aaiaw-theme] body { background:#fff; color:#111; }
+  .aa-masthead { display:none !important; }
+}
 
-header{padding-bottom:12px;gap:12px;align-items:flex-start}header p{max-width:60ch;margin:.4rem 0 0;line-height:1.55}header h1{font-size:clamp(1.6rem,4.4vw,2.4rem);line-height:1.15}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #3283dc;outline-offset:2px}@media(max-width:520px){header{flex-wrap:wrap}}
-</style><body><header><div><small><a href="https://brbgn.github.io/AAIAW-Tools/">AAIAW tools</a> / EPISODE 05 · v1.1.0</small><h1>Meeting Intelligence &amp; Action Tracker</h1><p class="muted">Review decisions from your meeting notes, track who owns each action, and follow up on what’s due.</p></div><button id="theme" aria-pressed="false">Toggle theme</button></header><main><div class="bar"><select id="workspace" aria-label="Workspace"></select><button id="newspace">New workspace</button><button id="demo">Try demo</button></div><nav id="nav" aria-label="Application sections"></nav><div id="storagewarn" class="warn" role="status"></div><div id="notice" role="status" aria-live="polite"></div><section id="view"></section><footer><p>Actual AI at Work / 05 · Meeting Intelligence &amp; Action Tracker</p><p>Local browser storage is not encrypted. Export backups regularly. Share meeting information only with approved AI services.</p></footer></main><dialog id="recorddialog" aria-labelledby="recordheading"><form id="recordform"><h2 id="recordheading">Edit record</h2><label for="recordtitle">Title</label><input id="recordtitle" required maxlength="500"><label for="recordowner">Owner (optional)</label><input id="recordowner" maxlength="200"><label for="recorddue">Deadline (optional)</label><input id="recorddue" type="date"><label for="recordstatus">Status</label><select id="recordstatus"><option>Open</option><option>In progress</option><option>Completed</option><option>Cancelled</option><option>Unconfirmed</option></select><label for="recordkind">Type</label><select id="recordkind"><option>Action</option><option>Decision</option></select><p id="recorderror" class="warn" role="alert"></p><div class="bar"><button type="submit" class="primary">Save record</button><button type="button" id="recordcancel">Cancel</button></div></form></dialog><script>
+:root[data-aaiaw-theme] main a:not(.primary):not(.btn) { color:var(--aa-link); }
+
+.aa-template-note { display:none; }
+:root[data-aaiaw-raw-template] main {
+  width:min(calc(100% - 2rem),69rem); margin:2rem auto; font-family:var(--aa-font);
+}
+:root[data-aaiaw-raw-template] main > :not(h1,.aa-template-note) { display:none !important; }
+:root[data-aaiaw-raw-template] .aa-template-note { display:block; color:var(--aa-muted); }
+
+.aa-launcher { box-sizing:border-box; width:min(calc(100% - 2rem),69rem); margin:2rem auto; }
+</style>
+<script id="aaiaw-appearance-script">(() => {
+  'use strict';
+  const root = document.documentElement;
+  const key = 'aaiaw.appearance.v1';
+  const system = window.matchMedia('(prefers-color-scheme: dark)');
+  const valid = value => value === 'dark' || value === 'light';
+  let preference;
+  try { preference = localStorage.getItem(key); } catch { /* Local files may block storage. */ }
+  function apply() {
+    const theme = valid(preference) ? preference : system.matches ? 'dark' : 'light';
+    root.dataset.aaiawTheme = theme;
+    const button = document.getElementById('aaiaw-theme');
+    if (button) {
+      button.textContent = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+      button.hidden = false;
+    }
+  }
+  apply();
+  document.addEventListener('DOMContentLoaded', () => {
+    apply();
+    document.getElementById('aaiaw-theme')?.addEventListener('click', () => {
+      preference = root.dataset.aaiawTheme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(key, preference); } catch { /* The switch still works on this page. */ }
+      apply();
+    });
+  });
+  system.addEventListener('change', () => { if (!valid(preference)) apply(); });
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === null) {
+      preference = event.key === key ? event.newValue : null;
+      apply();
+    }
+  });
+})();
+</script>
+<!-- END AAIAW APPEARANCE -->
+<style>
+:root{color-scheme:dark;--bg:var(--aa-bg);--panel:var(--aa-surface);--ink:var(--aa-ink);--muted:var(--aa-muted);--line:var(--aa-border);--accent:var(--aa-action)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}header,main{max-width:1180px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1,h2,h3{margin:0 0 12px}small,p{color:var(--muted)}button,input,select,textarea{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}button{cursor:pointer}button:hover{border-color:var(--aa-link)}button.primary{background:var(--accent);color:white}button:disabled{opacity:.5;cursor:default}textarea{width:100%;min-height:130px}label{display:block;margin:10px 0 5px}nav,.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}nav button.active{background:var(--accent);color:white}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.metric{font-size:32px;font-weight:700}.muted{color:var(--muted)}.warn{color:var(--aa-warning)}pre{white-space:pre-wrap;overflow-wrap:anywhere}table{width:100%;min-width:650px;border-collapse:collapse}th,td:nth-child(3),td:nth-child(4),td:last-child button{white-space:nowrap}.tablehint{display:none}@media(max-width:700px){.tablehint{display:block;font-size:13px}}td,th{overflow-wrap:anywhere;text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}.scroll{overflow:auto}input,select{max-width:100%}#notice{min-height:24px;color:var(--aa-link)}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--aa-link)} @media(max-width:600px){header,main{padding:14px}.panel{padding:14px}}
+dialog{width:min(92vw,520px);max-height:90vh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:24px}dialog::backdrop{background:#0009}dialog input,dialog select{width:100%}tr[hidden]{display:none}header a{color:inherit;text-decoration:underline}header a:focus-visible{outline:3px solid var(--aa-link)}
+
+header{padding-bottom:12px;gap:12px;align-items:flex-start}header p{max-width:60ch;margin:.4rem 0 0;line-height:1.55}header h1{font-size:clamp(1.6rem,4.4vw,2.4rem);line-height:1.15}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--aa-border);outline-offset:2px}@media(max-width:520px){header{flex-wrap:wrap}}
+
+.warn{color:var(--aa-warning)}#notice{color:var(--aa-link)}
+</style><body>
+<!-- BEGIN AAIAW MASTHEAD -->
+<div class="aa-masthead"><div class="aa-masthead-inner"><a class="aa-brand" href="https://brbgn.github.io/AAIAW-Tools/"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="62" height="62" rx="15" fill="#112941" stroke="#375573" stroke-width="2"/><path d="M14 48 28 15h8l14 33h-9l-3.1-8H26l-3.1 8Z" fill="#9acaff"/><path d="M29 32h6l-3-8Z" fill="#112941"/><path d="M45 14h6v6h-6Z" fill="#8edfc2"/></svg><span>Actual AI at Work</span></a><button class="aa-theme" id="aaiaw-theme" type="button" hidden>Switch theme</button></div></div>
+<!-- END AAIAW MASTHEAD -->
+<header><div><small>Episode 05 · v1.1.0</small><h1>Meeting Intelligence &amp; Action Tracker</h1><p class="muted">Review decisions from your meeting notes, track who owns each action, and follow up on what’s due.</p></div></header><main><div class="bar"><select id="workspace" aria-label="Workspace"></select><button id="newspace">New workspace</button><button id="demo">Try demo</button></div><nav id="nav" aria-label="Application sections"></nav><div id="storagewarn" class="warn" role="status"></div><div id="notice" role="status" aria-live="polite"></div><section id="view"></section><footer><p>Actual AI at Work / 05 · Meeting Intelligence &amp; Action Tracker</p><p>Local browser storage is not encrypted. Export backups regularly. Share meeting information only with approved AI services.</p></footer></main><dialog id="recorddialog" aria-labelledby="recordheading"><form id="recordform"><h2 id="recordheading">Edit record</h2><label for="recordtitle">Title</label><input id="recordtitle" required maxlength="500"><label for="recordowner">Owner (optional)</label><input id="recordowner" maxlength="200"><label for="recorddue">Deadline (optional)</label><input id="recorddue" type="date"><label for="recordstatus">Status</label><select id="recordstatus"><option>Open</option><option>In progress</option><option>Completed</option><option>Cancelled</option><option>Unconfirmed</option></select><label for="recordkind">Type</label><select id="recordkind"><option>Action</option><option>Decision</option></select><p id="recorderror" class="warn" role="alert"></p><div class="bar"><button type="submit" class="primary">Save record</button><button type="button" id="recordcancel">Cancel</button></div></form></dialog><script>
 'use strict';const KEY='aaiaw.meeting.v1', $=id=>document.getElementById(id), today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}, uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2), statuses=['Open','In progress','Completed','Cancelled','Unconfirmed'], tabs=['Dashboard','New meeting','Review','Tracker','History','Agenda & email','Data'];let state={version:1,active:null,spaces:[]}, tab='Dashboard', draft={date:today(),notes:'',response:''}, pending=[], reviewSnapshot=null, externalChange=false, storageBaseline=null, unreadableStorage=false, filter='', statusFilter='All', kindFilter='All';const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const msg=s=>$('notice').textContent=s;const space=()=>state.spaces.find(w=>w.id===state.active);const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;const str=(v,max=20000)=>typeof v==='string'&&v.length<=max;const itemOK=a=>a&&str(a.id,100)&&a.id.trim()&&str(a.title,500)&&a.title.trim()&&str(a.owner,200)&& (a.due===''||validDate(a.due))&&statuses.includes(a.status)&&['Action','Decision'].includes(a.kind)&&str(a.evidence)&&str(a.updated,10)&&validDate(a.updated);function validate(s){if(!s||s.version!==1||!Array.isArray(s.spaces)||s.spaces.length>100||new Set(s.spaces.map(w=>w?.id)).size!==s.spaces.length||!s.spaces.every(w=>w&&str(w.id,100)&&w.id.trim()&&str(w.name,200)&&w.name.trim()&&Array.isArray(w.items)&&w.items.every(itemOK)&&new Set(w.items.map(a=>a.id)).size===w.items.length&&Array.isArray(w.meetings)&&new Set(w.meetings.map(m=>m?.id)).size===w.meetings.length&&w.meetings.every(m=>m&&str(m.id,100)&&m.id.trim()&&validDate(m.date)&&str(m.notes,500000)&&Array.isArray(m.changes)&&m.changes.every(c=>c&&str(c.text,100000)&&(c.status===undefined||statuses.includes(c.status))))&&Array.isArray(w.history)&&w.history.every(h=>h&&validDate(h.date)&&str(h.text,100000))))throw Error('Invalid backup format.');if((s.spaces.length>0&&!s.spaces.some(w=>w.id===s.active))||(s.spaces.length===0&&s.active!==null))throw Error('Invalid active workspace.');return s}function snapshot(w){return JSON.stringify([w.id,w.items,w.meetings,draft.date,draft.notes,draft.response])}function clearReview(){pending=[];reviewSnapshot=null}function save(){
   if(externalChange){msg('Data changed in another tab. Export your unsaved work and reload.');return false}
   if(unreadableStorage){$('storagewarn').textContent='Existing storage is unreadable and has been preserved. Export your session or restore a valid backup.';msg('Changes are not saved to browser storage.');return false}
@@ -174,5 +289,5 @@ function email(w){
 }
 
 function csv(w){let cell=v=>{let s=String(v??'');if(/^[\s]*[=+\-@]|^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};return '\ufeff'+[['ID','Kind','Title','Owner','Deadline','Status','Evidence','Updated'],...w.items.map(a=>[a.id,a.kind,a.title,a.owner,a.due,a.status,a.evidence,a.updated])].map(r=>r.map(cell).join(',')).join('\r\n')}
-const demoNotes=['Maria: I will deliver the repeat contact analysis by 2026-12-04.\nDaniel: I will review staffing.\nWe should consider reviewing onboarding.','Maria: I need until 2026-12-07 for the repeat contact analysis.\nDaniel: The staffing review is complete.','Maria: The repeat contact analysis is complete.\nElena: I will update training materials by 2026-12-11.'];const demoResponses=[{"proposals":[{"op":"new","id":"","title":"Repeat contact analysis","kind":"Action","owner":"Maria","due":"2026-12-04","status":"Open","evidence":"Maria: I will deliver the repeat contact analysis by 2026-12-04."},{"op":"new","id":"","title":"Staffing review","kind":"Action","owner":"Daniel","due":"","status":"Open","evidence":"Daniel: I will review staffing."},{"op":"new","id":"","title":"Review onboarding","kind":"Action","owner":"","due":"","status":"Unconfirmed","evidence":"We should consider reviewing onboarding."}]},{"proposals":[{"op":"update","id":"A-001","title":"Repeat contact analysis","kind":"Action","owner":"Maria","due":"2026-12-07","status":"Open","evidence":"Maria: I need until 2026-12-07 for the repeat contact analysis."},{"op":"update","id":"A-002","title":"Staffing review","kind":"Action","owner":"Daniel","due":"","status":"Completed","evidence":"Daniel: The staffing review is complete."}]},{"proposals":[{"op":"update","id":"A-001","title":"Repeat contact analysis","kind":"Action","owner":"Maria","due":"2026-12-07","status":"Completed","evidence":"Maria: The repeat contact analysis is complete."},{"op":"new","id":"","title":"Update training materials","kind":"Action","owner":"Elena","due":"2026-12-11","status":"Open","evidence":"Elena: I will update training materials by 2026-12-11."}]}];function demoData(){let w={id:uid(),name:'Demo | Weekly Operations Review',items:[],meetings:[],history:[]};demoResponses.forEach((r,i)=>{let date=['2026-11-27','2026-12-04','2026-12-07'][i],changes=[];for(let p of r.proposals){let old=w.items.find(a=>a.id===p.id);let b={id:p.id||nextActionId(w),title:p.title,owner:p.owner,due:p.due,status:p.status,kind:p.kind,evidence:p.evidence,updated:date};if(old)w.items[w.items.indexOf(old)]=b;else w.items.push(b);let text='Accept: '+p.title+' | '+(old?`Previous: ${old.owner||'Unassigned'}, ${old.due||'No deadline'}, ${old.status} | `:'')+`Current: ${b.owner||'Unassigned'}, ${b.due||'No deadline'}, ${b.status} | Evidence: ${b.evidence}`;changes.push({text,status:p.status});w.history.push({date,text})}w.meetings.push({id:uid(),date,notes:demoNotes[i],changes})});return w} $('workspace').onchange=e=>switchSpace(e.target.value);$('newspace').onclick=()=>{let n=prompt('Workspace name');if(n&&n.trim()&&n.length<=200)make(n.trim())};$('demo').onclick=()=>{if(state.spaces.length>=100)return msg('Workspace limit reached.');if(!allowDiscard())return;let w=demoData();state.spaces.push(w);switchSpace(w.id,true);go('Dashboard')};$('theme').onclick=()=>{$('theme').setAttribute('aria-pressed',String(document.body.classList.toggle('light')))};render();
+const demoNotes=['Maria: I will deliver the repeat contact analysis by 2026-12-04.\nDaniel: I will review staffing.\nWe should consider reviewing onboarding.','Maria: I need until 2026-12-07 for the repeat contact analysis.\nDaniel: The staffing review is complete.','Maria: The repeat contact analysis is complete.\nElena: I will update training materials by 2026-12-11.'];const demoResponses=[{"proposals":[{"op":"new","id":"","title":"Repeat contact analysis","kind":"Action","owner":"Maria","due":"2026-12-04","status":"Open","evidence":"Maria: I will deliver the repeat contact analysis by 2026-12-04."},{"op":"new","id":"","title":"Staffing review","kind":"Action","owner":"Daniel","due":"","status":"Open","evidence":"Daniel: I will review staffing."},{"op":"new","id":"","title":"Review onboarding","kind":"Action","owner":"","due":"","status":"Unconfirmed","evidence":"We should consider reviewing onboarding."}]},{"proposals":[{"op":"update","id":"A-001","title":"Repeat contact analysis","kind":"Action","owner":"Maria","due":"2026-12-07","status":"Open","evidence":"Maria: I need until 2026-12-07 for the repeat contact analysis."},{"op":"update","id":"A-002","title":"Staffing review","kind":"Action","owner":"Daniel","due":"","status":"Completed","evidence":"Daniel: The staffing review is complete."}]},{"proposals":[{"op":"update","id":"A-001","title":"Repeat contact analysis","kind":"Action","owner":"Maria","due":"2026-12-07","status":"Completed","evidence":"Maria: The repeat contact analysis is complete."},{"op":"new","id":"","title":"Update training materials","kind":"Action","owner":"Elena","due":"2026-12-11","status":"Open","evidence":"Elena: I will update training materials by 2026-12-11."}]}];function demoData(){let w={id:uid(),name:'Demo | Weekly Operations Review',items:[],meetings:[],history:[]};demoResponses.forEach((r,i)=>{let date=['2026-11-27','2026-12-04','2026-12-07'][i],changes=[];for(let p of r.proposals){let old=w.items.find(a=>a.id===p.id);let b={id:p.id||nextActionId(w),title:p.title,owner:p.owner,due:p.due,status:p.status,kind:p.kind,evidence:p.evidence,updated:date};if(old)w.items[w.items.indexOf(old)]=b;else w.items.push(b);let text='Accept: '+p.title+' | '+(old?`Previous: ${old.owner||'Unassigned'}, ${old.due||'No deadline'}, ${old.status} | `:'')+`Current: ${b.owner||'Unassigned'}, ${b.due||'No deadline'}, ${b.status} | Evidence: ${b.evidence}`;changes.push({text,status:p.status});w.history.push({date,text})}w.meetings.push({id:uid(),date,notes:demoNotes[i],changes})});return w} $('workspace').onchange=e=>switchSpace(e.target.value);$('newspace').onclick=()=>{let n=prompt('Workspace name');if(n&&n.trim()&&n.length<=200)make(n.trim())};$('demo').onclick=()=>{if(state.spaces.length>=100)return msg('Workspace limit reached.');if(!allowDiscard())return;let w=demoData();state.spaces.push(w);switchSpace(w.id,true);go('Dashboard')};render();
 </script></body></html>

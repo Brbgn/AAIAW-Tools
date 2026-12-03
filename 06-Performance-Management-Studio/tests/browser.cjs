@@ -17,10 +17,11 @@ test('Episode 06: public entry screen, both theme directions, offline workflow a
   await page.goto(pathToFileURL(path.join(root,slug,'index.html')).href);
   await page.getByRole('heading',{name:'Performance Management Studio',exact:true}).waitFor();
   assert.equal(await page.locator('#run-check').count(),0);
+  await page.emulateMedia({colorScheme:'dark'});
   await page.getByRole('button',{name:'Switch to light theme'}).click();
-  assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('light-theme')),true);
+  assert.equal(await page.locator('html').getAttribute('data-aaiaw-theme'),'light');
   await page.getByRole('button',{name:'Switch to dark theme'}).click();
-  assert.equal(await page.locator('body').evaluate(b=>b.classList.contains('light-theme')),false);
+  assert.equal(await page.locator('html').getAttribute('data-aaiaw-theme'),'dark');
   await page.getByRole('button',{name:'Load fictional example'}).click();
   await page.getByRole('button',{name:'Preview workflow'}).click();
   await page.locator('#workflow-status').getByText(/Preview complete: 4 output rows/).waitFor();

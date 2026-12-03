@@ -4,7 +4,7 @@ main { max-width: 760px; margin: 0 auto; padding: 32px 16px; }
 .eyebrow { color: #8edfc2; font-weight: 600; }
 h1 { margin: 0; font-size: clamp(2rem, 6vw, 3rem); }
 section { padding: 24px; border: 1px solid #375573; background: #112941; border-radius: 16px; }
-button { font: inherit; font-weight: 600; background: #9acaff; color: #0a192d; border: 0; border-radius: 10px; padding: 12px 16px; cursor: pointer; }
+button { font: inherit; font-weight: 600; background: var(--aa-action); color: var(--aa-action-text); border: 0; border-radius: 10px; padding: 12px 16px; cursor: pointer; }
 button:focus-visible { outline: 3px solid #ffd596; outline-offset: 4px; }
 #result { color: #8edfc2; min-height: 1.6em; overflow-wrap: anywhere; }
 
@@ -34,8 +34,7 @@ textarea { display: block; width: 100%; max-width: 100%; font: 14px/1.5 monospac
 #storage-panel button { margin: 8px 8px 4px 0; }
 #storage-status, #backup-preview { overflow-wrap: anywhere; }
 
-:root { --core-bg:#0a192d; --core-surface:#112941; --core-border:#375573; --core-text:#f1f7ff; --core-muted:#bbd0e5; --core-blue:#9acaff; --core-mint:#8edfc2; --core-warning:#ffd596; }
-body.light-theme { --core-bg:#f1f5fa; --core-surface:#fff; --core-border:#aabed2; --core-text:#112941; --core-muted:#375573; --core-blue:#174d80; --core-mint:#176448; --core-warning:#805000; }
+:root { --core-bg:var(--aa-bg); --core-surface:var(--aa-surface); --core-border:var(--aa-border); --core-text:var(--aa-ink); --core-muted:var(--aa-muted); --core-blue:var(--aa-link); --core-mint:var(--aa-good); --core-warning:var(--aa-warning); }
 body { background:var(--core-bg);color:var(--core-text); }
 main { max-width:1100px; }
 section { background:var(--core-surface);border-color:var(--core-border); }
@@ -57,7 +56,7 @@ button:focus-visible { outline:3px solid var(--core-warning); }
 .chart-target { stroke:var(--core-warning);stroke-width:2;stroke-dasharray:5 4; }
 #dashboard-status { overflow-wrap:anywhere; }
 @media print {
-  body,body.light-theme { --core-bg:#fff;--core-surface:#fff;--core-border:#aaa;--core-text:#111;--core-muted:#444;--core-blue:#174d80;--core-mint:#176448;--core-warning:#805000;color:#111;background:#fff; }
+  :root[data-aaiaw-theme] body { --core-bg:#fff;--core-surface:#fff;--core-border:#aaa;--core-text:#111;--core-muted:#444;--core-blue:#174d80;--core-mint:#176448;--core-warning:#805000;color:#111;background:#fff; }
   main { max-width:none;padding:0; }
   main > :not(#dashboard-panel) { display:none !important; }
   #dashboard-panel { border:0;padding:0;margin:0; }
@@ -102,7 +101,7 @@ button { max-width: calc(100% - 8px); white-space: normal; overflow-wrap: anywhe
 
 /* Keep the workflow controls distinct from the report and its wide data tables. */
 main > section { border-radius: 9px; }
-.studio-welcome { border-left: 4px solid #8edfc2; }
+.studio-welcome { border-left: 4px solid var(--aa-accent); }
 #workflow-report table { min-width: 76rem; }
 #workflow-report :is(th,td) { min-width: 5.4rem; overflow-wrap: normal; }
 #workflow-report :is(th,td):nth-child(4) { min-width: 10rem; overflow-wrap: normal; }

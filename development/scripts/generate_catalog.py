@@ -6,6 +6,11 @@ import re
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 
+try:
+    from .appearance import decorate
+except ImportError:
+    from appearance import decorate
+
 ROOT = Path(__file__).resolve().parents[2]
 SITE = "https://brbgn.github.io/AAIAW-Tools/"
 GITHUB = "https://github.com/Brbgn/AAIAW-Tools/"
@@ -90,13 +95,12 @@ def site_nav(current):
     )
     return ('<a class="skip-link" href="#main-content">Skip to content</a>\n'
             '<header class="site-header"><div class="site-bar">'
-            '<a class="brand" href="index.html"><img src="assets/branding/logo.svg" width="32" height="32" alt="">Actual AI at Work</a>'
             f'<nav aria-label="Site">{items}</nav></div></header>')
 
 
 def page(title, description, path, body):
     canonical = SITE + path
-    return (
+    return decorate((
         '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<title>{esc(title)} | AAIAW Tools</title><meta name="description" content="{esc(description)}">'
         f'<link rel="canonical" href="{canonical}"><link rel="icon" href="assets/branding/logo.svg" type="image/svg+xml">'
@@ -104,7 +108,7 @@ def page(title, description, path, body):
         f'<meta property="og:title" content="{esc(title)} | AAIAW Tools"><meta property="og:description" content="{esc(description)}">'
         f'<meta property="og:url" content="{canonical}"></head><body>'
         + site_nav(path) + '<main id="main-content">' + body + '</main></body></html>\n'
-    )
+    ), 'index.html')
 
 
 def outputs(apps):
@@ -151,8 +155,8 @@ def outputs(apps):
     urls = [SITE, SITE+"downloads.html", SITE+"tutorials.html", SITE+"status.html"] + [SITE+a["slug"]+"/" for a in apps]
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{xml_escape(url)}</loc></url>\n" for url in urls) + "</urlset>\n"
     return {
-        "index.html": replace_region(replace_region(homepage, "SITE_NAV", site_nav("index.html")),
-                                     "APP_CATALOG", "\n".join(map(card, homepage_apps))),
+        "index.html": decorate(replace_region(replace_region(homepage, "SITE_NAV", site_nav("index.html")),
+                                     "APP_CATALOG", "\n".join(map(card, homepage_apps))), "index.html"),
         "README.md": replace_region(replace_region(replace_region(readme, "APP_CATALOG", table), "APP_DETAILS", details), "APP_SCREENSHOTS", screenshots),
         "downloads.html": page("Downloads", "Download AAIAW standalone HTML tools and learning kits.", "downloads.html", downloads),
         "tutorials.html": page("Tutorials", "Try step-by-step fictional business workflow examples.", "tutorials.html", tutorials),

@@ -35,8 +35,5 @@ const AAIAWDashboard=(()=>{
     AAIAWCore.downloadLocalFile(result.value,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","aaiaw-metric-report.xlsx");status.textContent="Metric workbook prepared.";
   });
   el("print-dashboard","button").addEventListener("click",()=>window.print());
-  el("theme-toggle","button").addEventListener("click",()=>{
-    const active=document.body.classList.toggle("light-theme");el("theme-toggle","button").textContent=active?"Switch to dark theme":"Switch to light theme";
-  });
   return {setAnalysis};
 })();

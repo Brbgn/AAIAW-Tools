@@ -4,26 +4,13 @@
 
 Use Actual AI at Work or AAIAW. The brand mark is a simple stylized A in a rounded square. Use the [logo](../assets/branding/logo.svg) and [banner](../assets/branding/banner.svg) consistently. Avoid copying external brand identities.
 
-## Website and tools
+## Shared appearance
 
-The homepage, downloads, tutorials and status pages use the local [catalog stylesheet](../assets/site.css). It uses a warm page background, ink-colored text, and deep green links. The homepage features one current tool; downloads are grouped by how users get the files, while status uses a compact version table. Sibling pages share navigation and a visible current page.
+All HTML pages use the same AAIAW masthead, logo, system font and top-right Light/Dark switch. The initial setting follows the device preference. Choosing a theme saves only that preference in the browser when storage is available; local copies still switch themes if a browser blocks persistence. This preference is independent of tool data.
 
-The tools retain their dark work surfaces and keep all runtime styles bundled or available in the offline kit. Use a list, table or procedure when it communicates better than a card.
+The shared [palette and masthead](../development/theme/appearance.css) define accessible foregrounds, surfaces, links and status colors in both themes. Use tokens instead of choosing a separate palette for each page. Keep functional layouts distinct: file comparison, data grids and procedures do not need the same structure as the catalog.
 
-## Tool visual tokens
-
-| Token | Value | Use |
-| --- | --- | --- |
-| Background | #0a192d | Main dark canvas |
-| Surface | #112941 | Cards and panels |
-| Border | #375573 | Section boundaries |
-| Primary text | #f1f7ff | Headlines and body |
-| Muted text | #bbd0e5 | Supporting labels |
-| Blue | #9acaff | Links and actions |
-| Mint | #8edfc2 | Positive accent |
-| Warning | #ffd596 | Warnings with descriptive text |
-
-Use system sans-serif fonts; monospace for identifiers and code. Use 8/12/16/24/32px spacing, 10–18px corner radii, clear h1/h2 hierarchy and responsive cards. Prefer descriptive buttons over icons alone. Do not rely on color alone for meaning. Dark theme is the default; optional light theme must remain readable.
+Run `python3 development/scripts/appearance.py` and `python3 development/scripts/generate_catalog.py` after updating shared appearance. Then rebuild the Studio from its Core source. The build inlines the masthead and switch and updates exact CSP hashes so offline tools don't load external scripts, fonts or logos.
 
 ## Interaction
 
