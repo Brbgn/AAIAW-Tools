@@ -24,7 +24,7 @@ The hosted Studio shows section links as their panels become available. Open a f
 - Define KPI numerator/denominator, aggregation, grouping, unique row grain, targets, weights and missing/zero-denominator rules. Ratio metrics use summed numerator divided by summed denominator, not an unweighted mean of individual percentages.
 - Calculate and review metrics. Use the dashboard and export CSV, typed XLSX or browser print/PDF. After sorting, filtering or deduplicating rows, the Studio keeps your KPI settings and clears the old results. Select Calculate metrics again to update the report.
 - Build a reusable recipe, attach reviewed KPI configuration, preview and confirm output. Load a saved profile and recipe separately when a new export arrives. Recipes do not auto-run.
-- Optional project storage is session-only or explicit browser persistence. Persistent browser saves and JSON backups are not encrypted by AAIAW and can contain source data. Keep backups in an approved location and review what will be restored: the normalized data and any saved KPI settings or mapping profile, not the original file, pinned reference or workflow recipe. Save the recipe separately.
+- Optional project storage is session-only or explicit browser persistence. Persistent browser saves and JSON backups are not encrypted by AAIAW and can contain source data. Keep backups in an approved location and review what will be restored: the normalized data and any saved KPI settings or mapping profile, not the original file, pinned reference or workflow recipe. Save the recipe separately. KPI settings can be saved before calculating. If settings are incomplete, finish or remove them first. Restored reports must be recalculated.
 
 ## Important boundaries
 

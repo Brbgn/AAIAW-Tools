@@ -12,7 +12,7 @@ const AAIAWAnalyticsPreview=(()=>{
     aggregation:HTMLSelectElement;field:HTMLSelectElement;denominator:HTMLSelectElement;scale:HTMLSelectElement;
     direction:HTMLSelectElement;target:HTMLInputElement;weight:HTMLInputElement;missing:HTMLSelectElement;zero:HTMLSelectElement}
   let controls:Controls[]=[];
-  let configuration:AAIAWCore.SavedAnalysis|undefined;
+  let configuration:AAIAWCore.SavedAnalysis|undefined,hasEditedSettings=false;
   function options(select:HTMLSelectElement,entries:readonly (readonly [string,string])[]){
     select.replaceChildren();for(const [v,label] of entries){const option=document.createElement("option");option.value=v;option.textContent=label;select.append(option);}
   }
@@ -21,10 +21,12 @@ const AAIAWAnalyticsPreview=(()=>{
     const item=document.createElement(tag);label.append(item);parent.append(label);return item;
   }
   function clearResults(){AAIAWDashboard.setAnalysis();out.replaceChildren();AAIAWCore.setPreviewKeyboardRegion(out);}
-  function invalidate(){clearResults();configuration=undefined;status.textContent=dataset?"Configure and calculate metrics. Confirm the row grain and metric meaning first.":"";}
-  function addMetric(){
+  function invalidate(){clearResults();status.textContent=dataset?"Configure and calculate metrics. Confirm the row grain and metric meaning first.":"";}
+  function settingsChanged(){configuration=undefined;hasEditedSettings=true;invalidate();}
+  function addMetric(savedId?:string){
     if(!dataset||controls.length>=AAIAWCore.ANALYTICS_LIMITS.metrics)return;
-    const id="metric_"+(++serial),box=document.createElement("fieldset");box.className="mapping-field";
+    do{serial++;}while(!savedId&&controls.some(c=>c.id==="metric_"+serial));
+    const id=savedId??"metric_"+serial,box=document.createElement("fieldset");box.className="mapping-field";
     const legend=document.createElement("legend");legend.textContent="Metric "+serial;box.append(legend);
     const name=control(box,"Metric name","input");name.value="Metric "+serial;name.maxLength=128;
     const unit=control(box,"Output unit","input");unit.maxLength=64;
@@ -43,9 +45,9 @@ const AAIAWAnalyticsPreview=(()=>{
     const remove=document.createElement("button");remove.type="button";remove.textContent="Remove metric";box.append(remove);
     const sync=()=>{const ratio=aggregation.value==="ratio";denominator.disabled=!ratio;scale.disabled=!ratio;zero.disabled=!ratio;};
     sync();aggregation.addEventListener("change",sync);
-    box.addEventListener("input",invalidate);box.addEventListener("change",invalidate);
-    remove.addEventListener("click",()=>{controls=controls.filter(c=>c.id!==id);box.remove();invalidate();});
-    fields.append(box);controls.push({id,box,name,unit,aggregation,field,denominator,scale,direction,target,weight,missing,zero});invalidate();
+    box.addEventListener("input",settingsChanged);box.addEventListener("change",settingsChanged);
+    remove.addEventListener("click",()=>{controls=controls.filter(c=>c.id!==id);box.remove();settingsChanged();});
+    fields.append(box);controls.push({id,box,name,unit,aggregation,field,denominator,scale,direction,target,weight,missing,zero});
   }
   function setDataset(value?:AAIAWCore.Dataset,keepSettings=false){
     // A sort or row subset can reuse the same field choices, but not the old results.
@@ -56,12 +58,12 @@ const AAIAWAnalyticsPreview=(()=>{
       return;
     }
     dataset=value;panel.hidden=!value;controls=[];serial=0;fields.replaceChildren();confirmed.checked=false;
+    configuration=undefined;hasEditedSettings=false;cap.value=cap.defaultValue;
     options(group,[["","All rows"],...(value?.columns??[]).map(c=>[c.id,c.id] as const)]);
     options(grain,[["","No declared key (confirm independent rows)"],...(value?.columns??[]).map(c=>[c.id,c.id] as const)]);
     if(value)addMetric();invalidate();
   }
-  function calculate(){
-    invalidate();if(!dataset)return;
+  function readSettings():AAIAWCore.SavedAnalysis{
     const definitions:AAIAWCore.MetricDefinition[]=controls.map(c=>{
       const aggregation=c.aggregation.value as AAIAWCore.MetricDefinition["aggregation"];
       return {id:c.id,name:c.name.value.trim(),unit:c.unit.value.trim(),direction:c.direction.value as AAIAWCore.MetricDefinition["direction"],
@@ -70,7 +72,32 @@ const AAIAWAnalyticsPreview=(()=>{
         ...(c.target.value!==""?{target:c.target.valueAsNumber}:{}),...(c.weight.value!==""?{weight:c.weight.valueAsNumber}:{}),
         ...(aggregation==="ratio"?{numeratorField:c.field.value,denominatorField:c.denominator.value,ratioScale:c.scale.value==="100"?100 as const:1 as const}:{valueField:c.field.value})};
     });
-    const result=AAIAWCore.analyzeMetrics(dataset,definitions,{groupBy:group.value?[group.value]:[],independentRowsConfirmed:confirmed.checked,missingGroupPolicy:"error"});
+    return {definitions,options:{groupBy:group.value?[group.value]:[],independentRowsConfirmed:confirmed.checked,missingGroupPolicy:"error"},cap:cap.valueAsNumber};
+  }
+  function isAdvanced(saved:AAIAWCore.SavedAnalysis){
+    return saved.options.groupBy.length>1||saved.options.missingGroupPolicy!=="error"||saved.definitions.some(d=>d.expression||d.precision!==2||d.grain.length>1||JSON.stringify(d.grain)!==JSON.stringify(saved.definitions[0]?.grain));
+  }
+  const advancedNotice="Saved advanced KPI definitions are retained for backup, but require the Core API to edit or calculate. Changing preview controls replaces them.";
+  // Persist the settings the user can see, not whether the current rows have a result.
+  function snapshotConfiguration():AAIAWCore.Result<AAIAWCore.SavedAnalysis|undefined>{
+    if(!dataset)return AAIAWCore.success(undefined);
+    if(!hasEditedSettings)return AAIAWCore.success(configuration);
+    if(!controls.length)return AAIAWCore.success(undefined);
+    const settings=readSettings(),notice="Fix or remove unfinished KPI settings before saving or downloading a backup.";
+    if(!Number.isFinite(settings.cap)||settings.cap<100||settings.cap>AAIAWCore.ANALYTICS_LIMITS.scoreCap||
+      controls.some(c=>c.target.validity.badInput||c.weight.validity.badInput))
+      return AAIAWCore.failure("storage.kpi_settings",notice+" Check the cap, target and weight fields.");
+    for(const definition of settings.definitions){
+      const checked=AAIAWCore.validateMetricDefinition(dataset,definition);
+      if(checked.status!=="ok")return AAIAWCore.failure("storage.kpi_settings",notice+" "+checked.diagnostics.map(d=>d.message).join(" "));
+    }
+    return AAIAWCore.success(settings);
+  }
+  function calculate(){
+    invalidate();if(!dataset)return;
+    if(configuration&&isAdvanced(configuration)){status.textContent=advancedNotice;return;}
+    const settings=readSettings(),{definitions}=settings;
+    const result=AAIAWCore.analyzeMetrics(dataset,definitions,settings.options);
     if(result.status!=="ok"){status.textContent=result.diagnostics.map(d=>d.message).join(" ");return;}
     const analysis=result.value,weights=definitions.some(d=>d.weight!==undefined);
     const rankings=new Map<string,Map<string,AAIAWCore.RankedValue>>();
@@ -100,24 +127,31 @@ const AAIAWAnalyticsPreview=(()=>{
         rank?.outlier===null||rank?.outlier===undefined?"N/A":rank.outlier?"Flagged":"No",...(weights?[score===null||score===undefined?"Unavailable":score.toFixed(2)]:[])];
       for(const text of cells)row.insertCell().textContent=text;
     }
-    configuration={definitions,options:{groupBy:group.value?[group.value]:[],independentRowsConfirmed:confirmed.checked,missingGroupPolicy:"error"},cap:cap.valueAsNumber};
+    configuration=settings;
     out.append(table);AAIAWCore.setPreviewKeyboardRegion(out,"KPI results");
     AAIAWDashboard.setAnalysis(analysis,definitions);
     const notes=result.diagnostics.map(d=>d.message);
     status.textContent=analysis.groups.length+" groups · "+analysis.inputRows+" input rows. "+notes.join(" ");
   }
-  add.addEventListener("click",addMetric);el("calculate-metrics","button").addEventListener("click",calculate);
-  for(const item of [group,grain,confirmed,cap])item.addEventListener("change",invalidate);
+  add.addEventListener("click",()=>{
+    if(!dataset||controls.length>=AAIAWCore.ANALYTICS_LIMITS.metrics)return;
+    addMetric();settingsChanged();
+  });
+  el("calculate-metrics","button").addEventListener("click",calculate);
+  for(const item of [group,grain,confirmed,cap]){
+    item.addEventListener("input",settingsChanged);item.addEventListener("change",settingsChanged);
+  }
   function restoreConfiguration(saved?:AAIAWCore.SavedAnalysis){
     if(!dataset||!saved)return;
-    if(saved.options.groupBy.length>1||saved.options.missingGroupPolicy!=="error"||saved.definitions.some(d=>d.expression||d.precision!==2||d.grain.length>1||JSON.stringify(d.grain)!==JSON.stringify(saved.definitions[0]?.grain))){
+    hasEditedSettings=false;
+    if(isAdvanced(saved)){
       configuration=saved;
-      status.textContent="Saved advanced KPI definitions are retained for backup, but require the Core API to edit or calculate. Changing preview controls replaces them.";return;
+      status.textContent=advancedNotice;return;
     }
     controls=[];serial=0;fields.replaceChildren();
     group.value=saved.options.groupBy[0]??"";grain.value=saved.definitions[0]?.grain[0]??"";confirmed.checked=saved.options.independentRowsConfirmed;cap.value=String(saved.cap);
     for(const d of saved.definitions){
-      addMetric();const c=controls[controls.length-1];if(!c)continue;
+      addMetric(d.id);const c=controls[controls.length-1];if(!c)continue;
       c.name.value=d.name;c.unit.value=d.unit;c.aggregation.value=d.aggregation;
       c.field.value=d.valueField??d.numeratorField??"";c.denominator.value=d.denominatorField??"";c.scale.value=String(d.ratioScale??1);
       c.direction.value=d.direction;c.target.value=d.target===undefined?"":String(d.target);c.weight.value=d.weight===undefined?"":String(d.weight);
@@ -125,5 +159,5 @@ const AAIAWAnalyticsPreview=(()=>{
     }
     configuration=saved;status.textContent="Saved KPI configuration loaded. Review row grain, units and metric definitions before calculating.";
   }
-  return {setDataset,getConfiguration:()=>configuration,restoreConfiguration};
+  return {setDataset,getConfiguration:()=>configuration,snapshotConfiguration,restoreConfiguration};
 })();

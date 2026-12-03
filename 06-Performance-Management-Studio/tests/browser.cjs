@@ -199,3 +199,96 @@ test('Episode 06: sorting and filtering keep KPI settings but clear old results'
   await page.getByRole('button',{name:'Load fictional example'}).click();
   assert.equal((await names())[0],'Metric 1');
 }));
+
+test('Episode 06: save and restore KPI edits without recalculating',()=>withPage(async(page,context)=>{
+  await context.route(/^https?:\/\//,route=>route.abort());
+  await page.goto(pathToFileURL(path.join(root,slug,'index.html')).href);
+  await page.getByRole('button',{name:'Load fictional example'}).click();
+  const metric=page.getByLabel('Metric name',{exact:true});
+  const grain=page.locator('#metric-grain');
+  const status=page.locator('#storage-status');
+  const typeName=async name=>metric.fill(name);
+  const readName=async()=>metric.inputValue();
+  const confirmClick=async selector=>{
+    page.once('dialog',dialog=>dialog.accept());
+    await page.locator(selector).click();
+  };
+  await typeName('First saved KPI');
+  await grain.selectOption('record_id');
+  await page.locator('#enable-memory').click();
+  await page.locator('#save-project').click();
+  await status.getByText(/Saved revision 1 in memory/).waitFor();
+  await typeName('Not part of saved revision');
+  await confirmClick('#load-project');
+  await status.getByText(/Loaded revision 1/).waitFor();
+  assert.equal(await readName(),'First saved KPI');
+  assert.equal(await grain.inputValue(),'record_id');
+  assert.equal(await page.locator('#analytics-output table').count(),0);
+  assert.equal(await page.locator('#dashboard-panel').isVisible(),false);
+
+  await page.locator('#calculate-metrics').click();
+  await page.locator('#analytics-output table').waitFor();
+  await typeName('Edited backup KPI');
+  await page.locator('#metric-group').selectOption('team');
+  assert.equal(await page.locator('#analytics-output table').count(),0);
+  assert.equal(await page.locator('#dashboard-panel').isVisible(),false);
+  const pending=page.waitForEvent('download');
+  await confirmClick('#download-backup');
+  const file=await pending;
+  const bytes=await require('node:fs/promises').readFile(await file.path());
+  const envelope=JSON.parse(bytes.toString('utf8'));
+  assert.equal(envelope.schemaVersion,1);
+  assert.equal(envelope.payload.analysis.definitions[0].name,'Edited backup KPI');
+  assert.deepEqual(envelope.payload.analysis.options.groupBy,['team']);
+  await typeName('Not in the backup');
+  await page.locator('#backup-file').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:bytes});
+  await page.locator('#backup-preview').getByText(/Restores normalized working data, KPI settings/).waitFor();
+  await confirmClick('#restore-backup');
+  await status.getByText(/Backup restored into memory/).waitFor();
+  assert.equal(await readName(),'Edited backup KPI');
+  assert.equal(await page.locator('#metric-group').inputValue(),'team');
+  assert.equal(await page.locator('#analytics-output table').count(),0);
+  assert.equal(await page.locator('#dashboard-panel').isVisible(),false);
+  await page.locator('#calculate-metrics').click();
+  await page.locator('#analytics-output').getByText('Edited backup KPI',{exact:true}).first().waitFor();
+
+  // An existing v1 backup can carry a definition the Studio controls cannot edit.
+  envelope.payload.analysis.definitions[0].precision=3;
+  await page.locator('#backup-file').setInputFiles({
+    name:'advanced-v1.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(envelope))
+  });
+  await page.locator('#backup-preview').getByText(/Validated backup/).waitFor();
+  await confirmClick('#restore-backup');
+  await status.getByText(/Backup restored into memory/).waitFor();
+  await page.locator('#calculate-metrics').click();
+  await page.locator('#analytics-status').getByText(/Saved advanced KPI definitions are retained/).waitFor();
+  assert.equal(await page.locator('#analytics-output table').count(),0);
+  const advancedDownload=page.waitForEvent('download');
+  await confirmClick('#download-backup');
+  const advancedFile=await advancedDownload;
+  const advanced=JSON.parse(await require('node:fs/promises').readFile(await advancedFile.path(),'utf8'));
+  assert.deepEqual(advanced.payload.analysis,envelope.payload.analysis);
+}));
+
+test('Episode 06: incomplete KPI settings block save and backup with an explanation',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+slug+'/');
+  await page.getByRole('button',{name:'Load fictional example'}).click();
+  const metric=page.getByLabel('Metric name',{exact:true}),status=page.locator('#storage-status');
+  await metric.fill('Saved before incomplete edit');
+  await page.locator('#enable-memory').click();
+  await page.locator('#save-project').click();
+  await status.getByText(/Saved revision 1 in memory/).waitFor();
+  await metric.fill('');
+  let confirmations=0,downloads=0;
+  page.on('dialog',async dialog=>{confirmations++;await dialog.dismiss();});
+  page.on('download',()=>{downloads++;});
+  await page.locator('#save-project').click();
+  const notice=status.getByText(/Fix or remove unfinished KPI settings/);
+  await notice.waitFor();
+  assert.match(await page.locator('#saved-projects option:checked').innerText(),/revision 1/);
+  await page.locator('#download-backup').click();
+  await notice.waitFor();
+  assert.equal(await metric.inputValue(),'');
+  assert.equal(confirmations,0);
+  assert.equal(downloads,0);
+}));
