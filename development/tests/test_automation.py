@@ -260,6 +260,10 @@ class WorkflowSecurityTests(unittest.TestCase):
         self.assertNotIn("GH_TOKEN:", workflow + smoke)
         self.assertIn("verification_outcome: ${{ steps.verify.outcome }}", smoke)
         self.assertIn("id: verify", smoke)
+        self.assertIn("  push:\n    branches: [main]", workflow)
+        self.assertIn("id: pages", smoke)
+        self.assertIn("steps.pages.outputs.ready == 'true'", smoke)
+        self.assertLess(smoke.index("id: pages"), smoke.index("id: verify"))
         self.assertIn("needs: smoke", report)
         self.assertIn(
             "if: ${{ always() && !cancelled() && needs.smoke.result == 'failure' "

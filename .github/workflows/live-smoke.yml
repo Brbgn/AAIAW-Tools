@@ -1,8 +1,6 @@
 name: Live website smoke checks
 on:
-  workflow_run:
-    workflows: ["pages build and deployment"]
-    types: [completed]
+  push:
     branches: [main]
   schedule:
     - cron: '15 7 * * 1'
@@ -14,7 +12,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   smoke:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
@@ -22,14 +19,19 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: main
+          ref: ${{ github.event_name == 'push' && github.sha || 'main' }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
       - run: bash development/scripts/install-browser.sh chromium
+      - name: Wait for Pages to deploy this commit
+        if: github.event_name == 'push'
+        id: pages
+        run: node development/scripts/wait-for-pages.cjs
       - name: Verify published applications
+        if: github.event_name != 'push' || steps.pages.outputs.ready == 'true'
         id: verify
         run: node development/scripts/smoke.cjs
   report:

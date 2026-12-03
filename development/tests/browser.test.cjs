@@ -22,6 +22,43 @@ test('Live smoke sitemap accepts a Fetch Response and detects missing routes', a
   await assert.rejects(verifySitemap(base,[first,second],async()=>new Response(xml([first]))),{message:'Missing from sitemap: '+second.slug});
 });
 
+test('Live smoke waits for a successful Pages deployment of the exact main commit', async () => {
+  const {waitForPages,SITE_URL}=require('../scripts/wait-for-pages.cjs');
+  const sha='a'.repeat(40),newer='b'.repeat(40),repo='fixture/repo';
+  const deployment={id:41,sha,ref:'main',environment:'github-pages'};
+  const success={state:'success',environment_url:SITE_URL};
+  const fixture=({main=sha,deployments=[deployment],statuses=[success]}={})=>{
+    const called=[];
+    return {called,request:async url=>{
+      const parsed=new URL(url);
+      assert.equal(parsed.origin,'https://api.github.com');
+      called.push(parsed.pathname);
+      if(parsed.pathname.endsWith('/main'))return Response.json({object:{sha:main}});
+      if(parsed.pathname.endsWith('/deployments')){
+        assert.equal(parsed.searchParams.get('sha'),sha);
+        assert.equal(parsed.searchParams.get('environment'),'github-pages');
+        return Response.json(deployments);
+      }
+      assert.equal(parsed.pathname,'/repos/fixture/repo/deployments/41/statuses');
+      return Response.json(statuses);
+    }};
+  };
+  const opts={repo,sha,attempts:1,log:()=>{}};
+  assert.equal(await waitForPages({...opts,...fixture()}),true);
+  const old=fixture({main:newer});
+  assert.equal(await waitForPages({...opts,...old}),false);
+  assert.deepEqual(old.called,['/repos/fixture/repo/git/ref/heads/main']);
+  for(const other of [
+    {deployments:[]},
+    {deployments:[{...deployment,sha:newer}]},
+    {deployments:[{...deployment,ref:'other'}]},
+    {deployments:[{...deployment,environment:'preview'}]},
+    {statuses:[{...success,state:'in_progress'}]},
+    {statuses:[{...success,state:'inactive'},success]},
+    {statuses:[{...success,environment_url:'https://example.invalid/'}]}
+  ])await assert.rejects(waitForPages({...opts,...fixture(other)}),/The live site was not tested/);
+});
+
 test('Mobile layout and selected accessibility rules on public tools', async () => withPage(async page => {
   const axe = await fs.readFile(require.resolve('axe-core/axe.min.js'), 'utf8');
   const pages = ['/', ...registry.map(a=>'/'+a.slug+'/')];

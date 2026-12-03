@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const registry=require('../config/apps.json');
 const {demo,steps}=require('./demo.cjs');
-const base='https://brbgn.github.io/AAIAW-Tools/';
+const {SITE_URL:base}=require('./wait-for-pages.cjs');
 async function verifySitemap(site, apps, request=fetch){
   const sitemap=await request(site+'sitemap.xml');
   assert.ok(sitemap.ok,'Missing sitemap (HTTP '+sitemap.status+')');
