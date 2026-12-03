@@ -27,7 +27,7 @@ jobs:
           cat "$RUNNER_TEMP/runtime-advisories.md" | tee -a "$GITHUB_STEP_SUMMARY"
           case "$status" in
             0) ;;
-            1) echo "::warning::Published advisory matches need manual review. See the run summary." ;;
+            10) echo "::warning::Published advisory matches need manual review. See the run summary." ;;
             *) echo "::error::Runtime advisory lookup did not complete; no conclusion can be drawn."
                echo "Runtime advisory lookup did not complete; no conclusion can be drawn." >> "$GITHUB_STEP_SUMMARY"
                exit "$status" ;;

@@ -340,5 +340,37 @@ class RuntimeAdvisoryTests(unittest.TestCase):
                 self.lookup(result)
 
 
+    def test_workflow_distinguishes_matches_from_python_crashes(self):
+        workflow = (Path(__file__).resolve().parents[2] /
+                    ".github/workflows/runtime-advisories.yml").read_text(encoding="utf-8")
+        run = "\n".join(line[10:] for line in workflow.split("        run: |\n", 1)[1].splitlines())
+        with tempfile.TemporaryDirectory() as work:
+            for status, expected, marker in ((0, 0, ""), (10, 0, "::warning::"),
+                                             (1, 1, "::error::"), (2, 2, "::error::")):
+                script = (f'python3() {{ return {status}; }}\n'
+                          f'export RUNNER_TEMP="{work}" GITHUB_STEP_SUMMARY="{work}/summary"\n' + run)
+                result = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", script],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, expected, result)
+                if marker:
+                    self.assertIn(marker, result.stdout)
+                else:
+                    self.assertNotIn("::", result.stdout)
+
+    def test_checker_reserves_match_status_for_completed_lookup(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from unittest.mock import patch
+        from development.scripts import runtime_advisories
+
+        package = ("jszip", "3.10.1")
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            with patch.object(runtime_advisories, "query_inventory", return_value={package: ["CVE-fixture"]}):
+                self.assertEqual(runtime_advisories.main(), 10)
+            with patch.object(runtime_advisories, "query_inventory", return_value={package: []}):
+                self.assertEqual(runtime_advisories.main(), 0)
+            with patch.object(runtime_advisories, "query_inventory", side_effect=ValueError):
+                self.assertEqual(runtime_advisories.main(), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -51,7 +51,7 @@ def main():
     for (name, version), ids in matches.items():
         links = ", ".join(f"[{item}](https://osv.dev/vulnerability/{item})" for item in ids)
         print(f"- `{name}@{version}`: {links or 'No published matches in OSV'}")
-    return 1 if any(matches.values()) else 0
+    return 10 if any(matches.values()) else 0
 
 
 if __name__ == "__main__":
