@@ -1,8 +1,9 @@
 # Can We Cover It? changelog
 
-## Unreleased
+## 0.1.1
 
 - Warn before reloading or leaving an edited plan when the browser supports it, without saving inputs.
+- Use the shared theme and navigation, and make keyboard focus easier to see.
 
 ## 0.1.0 (2026-12-03)
 

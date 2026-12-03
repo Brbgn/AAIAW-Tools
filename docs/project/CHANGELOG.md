@@ -1,5 +1,14 @@
 # AAIAW changelog
 
+## Collection 1.6.0 (online fixes for offline users)
+
+- **Excel Difference Detective 1.2.0:** Add opt-in decimal-comma comparisons and strengthen workbook and CSV intake limits.
+- **SOP Knowledge Kit 1.1.1:** Improve navigation and apply the shared theme to the offline kit without changing the fictional procedures or evidence.
+- **Meeting Intelligence & Action Tracker 1.1.1:** Warn before leaving if edits could not be saved.
+- **Performance Management Studio 1.0.1:** Keep compatible KPI settings after row operations, clear stale results, and explain what backups restore.
+- **Can We Cover It? 0.1.1:** Warn before leaving a modified plan without introducing automatic storage.
+- Standardize light/dark controls, improve keyboard use, pin release workflow actions, and verify bundled runtime provenance. Keep public routes and offline filenames unchanged.
+
 ## Collection 1.5.0 (Performance Management Studio 1.0)
 
 - Remove the Studio preview label and publish app version 1.0.0. Its public path, downloadable HTML filename and embedded AAIAW Core 0.4.2 stay unchanged.

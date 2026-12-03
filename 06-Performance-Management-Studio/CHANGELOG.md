@@ -1,9 +1,10 @@
 # Performance Management Studio changelog
 
-## Unreleased
+## 1.0.1
 
-- Show what working backups restore and which source files, references and recipes they leave out.
 - Keep KPI settings when sorting, filtering or deduplicating rows. Clear old results until the user calculates again.
+- Explain what working backups restore and which source files, references and recipes they leave out.
+- Use the shared light/dark theme and keep the embedded AAIAW Core API at 0.4.2.
 
 ## 1.0.0
 

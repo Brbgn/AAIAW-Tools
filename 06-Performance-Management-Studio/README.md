@@ -1,6 +1,6 @@
 # AAIAW #06: Performance Management Studio
 
-**Version:** 1.0.0 | **Embedded AAIAW Core:** 0.4.2
+**Version:** 1.0.1 | **Embedded AAIAW Core:** 0.4.2
 
 [Open the Studio online](https://brbgn.github.io/AAIAW-Tools/06-Performance-Management-Studio/) · [Download standalone HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Performance-Management-Studio.html)
 
