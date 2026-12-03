@@ -10,9 +10,8 @@ Free browser tools and AI-assisted workflows for managers and operations teams. 
 [![Latest release](https://img.shields.io/github/v/release/Brbgn/AAIAW-Tools)](https://github.com/Brbgn/AAIAW-Tools/releases/latest)
 [![Validation](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml)
 [![Code scanning](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml)
-
-[![Offline downloads](https://img.shields.io/badge/offline-downloads-177245.svg)](docs/GETTING_STARTED.md#use-a-downloaded-copy)
-[![Quality reports](https://img.shields.io/badge/quality-reports-315c91.svg)](docs/QUALITY_REPORTS.md)
+[![Commits in the last month](https://img.shields.io/github/commit-activity/m/Brbgn/AAIAW-Tools/main)](https://github.com/Brbgn/AAIAW-Tools/commits/main/)
+[![Website status](https://img.shields.io/website?url=https%3A%2F%2Fbrbgn.github.io%2FAAIAW-Tools%2F&label=website&up_message=online&down_message=offline)](https://brbgn.github.io/AAIAW-Tools/)
 
 ## Try a fictional example
 
