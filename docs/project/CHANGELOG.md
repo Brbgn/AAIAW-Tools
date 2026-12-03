@@ -9,6 +9,8 @@
 
 ## Repository maintenance (unreleased)
 
+- Add a Meeting Tracker CSV export limited to the records shown by the current search and filters. Keep full-workspace CSV export available.
+
 - Preserve keyboard focus when changing Meeting Tracker filters or saving record and proposal edits. Give each Edit button a distinct accessible name.
 
 - Keep the latest Meeting Tracker notes or AI-response upload when files are selected in quick succession.

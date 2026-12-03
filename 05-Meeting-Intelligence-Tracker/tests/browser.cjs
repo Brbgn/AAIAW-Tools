@@ -202,3 +202,32 @@ test('Meeting: assistive technology can distinguish record and proposal edit con
     assert.equal(await page.getByRole('button',{name:'Edit '+proposal.title+' ('+id+')',exact:true}).count(),1);
   }
 }));
+
+test('Meeting: CSV export can include only the records shown by search and filters', async () => withPage(async page => {
+  await page.goto(getBase()+'/'+meeting+'/');
+  await page.locator('#demo').click();
+  await section(page,'Tracker');
+  await page.locator('#statusfilter').selectOption('Completed');
+  await page.locator('#kindfilter').selectOption('Action');
+  await page.locator('#search').fill('repeat contact');
+  assert.equal(await page.locator('tbody tr:visible').count(),1);
+  const filtered=page.getByRole('button',{name:'Export shown records (CSV)',exact:true});
+  assert.equal(await filtered.count(),1);
+  const visibleDownload=page.waitForEvent('download');
+  await filtered.click({timeout:2000});
+  const visible=await visibleDownload;
+  assert.equal(visible.suggestedFilename(),'action-tracker-filtered.csv');
+  const visibleLines=(await fs.readFile(await visible.path(),'utf8')).split('\r\n');
+  assert.equal(visibleLines.length,2);
+  assert.match(visibleLines[1],/Repeat contact analysis/);
+  assert.doesNotMatch(visibleLines[1],/staffing|onboarding|training/i);
+
+  const fullDownload=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export all records (CSV)',exact:true}).click();
+  const full=await fullDownload;
+  assert.equal(full.suggestedFilename(),'action-tracker.csv');
+  assert.equal((await fs.readFile(await full.path(),'utf8')).split('\r\n').length,5);
+  await page.locator('#search').fill('no matching fictional record');
+  assert.equal(await filtered.isEnabled(),false);
+  assert.equal(await page.getByRole('button',{name:'Export all records (CSV)',exact:true}).isEnabled(),true);
+}));
