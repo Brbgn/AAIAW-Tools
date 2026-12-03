@@ -1,8 +1,18 @@
 # AAIAW Tools | Actual AI at Work
 
+![AAIAW Tools banner](assets/branding/banner.svg)
+
 Free browser tools and AI-assisted workflows for managers and operations teams. Check whether your team can take on more work, reconcile two spreadsheets, or turn meeting notes into actions.
 
 **[Browse and open the tools](https://brbgn.github.io/AAIAW-Tools/)** · [Download for offline use](https://brbgn.github.io/AAIAW-Tools/downloads.html) · [Getting started](docs/GETTING_STARTED.md)
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/Brbgn/AAIAW-Tools)](https://github.com/Brbgn/AAIAW-Tools/releases/latest)
+[![Validation](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml)
+[![Code scanning](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml)
+
+[![Offline downloads](https://img.shields.io/badge/offline-downloads-177245.svg)](docs/GETTING_STARTED.md#use-a-downloaded-copy)
+[![Quality reports](https://img.shields.io/badge/quality-reports-315c91.svg)](docs/QUALITY_REPORTS.md)
 
 ## Try a fictional example
 
@@ -111,11 +121,6 @@ The [documentation index](docs/README.md) organizes user guides, project history
 Each numbered episode folder contains the demonstration, sample data and documentation. The [application registry](development/config/apps.json) is the source of truth for the catalog; the website homepage is `index.html`. Use the [repository map](docs/REPOSITORY_MAP.md) and [application starter](development/templates/application-starter/README.md) when developing new episodes.
 
 ## Maintenance and validation
-
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/Brbgn/AAIAW-Tools)](https://github.com/Brbgn/AAIAW-Tools/releases/latest)
-[![Validation](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml)
-[![Code scanning](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml)
 
 The repository checks cover internal links, Office package integrity, sample workbook totals and meeting example consistency. The browser matrix tests Chromium, Firefox and WebKit, including interactive and offline workflows. Browser dependencies are for development, not for using the published standalone tools.
 
