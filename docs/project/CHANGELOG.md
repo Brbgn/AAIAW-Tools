@@ -1,5 +1,9 @@
 # AAIAW changelog
 
+## Collection 1.6.1 (Studio saved KPI settings)
+
+- **Performance Management Studio 1.0.2:** Preserve valid KPI settings in offline saved projects and JSON backups without recalculating. Restores keep settings without restoring stale results. Incomplete settings get an explanation instead of being silently dropped. Backup format and other tool versions are unchanged.
+
 ## Collection 1.6.0 (online fixes for offline users)
 
 - **Excel Difference Detective 1.2.0:** Add opt-in decimal-comma comparisons and strengthen workbook and CSV intake limits.

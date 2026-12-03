@@ -1,6 +1,6 @@
 # Performance Management Studio changelog
 
-## Unreleased
+## 1.0.2
 
 - Save and restore valid KPI settings even before calculating. Do not save stale results; explain when unfinished settings block saving or backing up.
 
