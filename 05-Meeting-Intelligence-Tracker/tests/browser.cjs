@@ -231,3 +231,39 @@ test('Meeting: CSV export can include only the records shown by search and filte
   assert.equal(await filtered.isEnabled(),false);
   assert.equal(await page.getByRole('button',{name:'Export all records (CSV)',exact:true}).isEnabled(),true);
 }));
+
+test('Meeting: only the latest backup can request a workspace replacement', async () => withPage(async page => {
+  await page.addInitScript(() => {
+    const originalText=File.prototype.text;
+    const pending=new Map();
+    File.prototype.text=function() {
+      if (!this.name.startsWith('queued-backup-')) return originalText.call(this);
+      return new Promise(resolve=>pending.set(this.name,resolve));
+    };
+    window.confirmations=[];
+    window.confirm=message=>{window.confirmations.push(message);return true};
+    window.finishBackup=(name,id)=>pending.get(name)(JSON.stringify({
+      version:1,active:id,spaces:[{id,name:id,items:[],meetings:[],history:[]}]
+    }));
+  });
+  await page.goto(getBase()+'/'+meeting+'/');
+  await createWorkspace(page,'Current fictional workspace');
+  await section(page,'Data');
+  const select=name=>page.locator('#restore').setInputFiles({name,mimeType:'application/json',buffer:Buffer.from('{}')});
+  await select('queued-backup-old.json');
+  await select('queued-backup-latest.json');
+  await page.evaluate(()=>window.finishBackup('queued-backup-latest.json','latest-fictional'));
+  await page.waitForFunction(()=>document.querySelector('#workspace').value==='latest-fictional');
+  await page.evaluate(()=>window.finishBackup('queued-backup-old.json','older-fictional'));
+  assert.equal(await page.locator('#workspace').inputValue(),'latest-fictional');
+  const confirmations=await page.evaluate(()=>window.confirmations);
+  assert.equal(confirmations.length,1);
+  assert.match(confirmations[0],/queued-backup-latest\.json/);
+  assert.match(confirmations[0],/discard any unsaved meeting draft/);
+
+  await select('queued-backup-left-data.json');
+  await section(page,'Dashboard');
+  await page.evaluate(()=>window.finishBackup('queued-backup-left-data.json','not-selected'));
+  assert.equal(await page.locator('#workspace').inputValue(),'latest-fictional');
+  assert.equal((await page.evaluate(()=>window.confirmations)).length,1);
+}));

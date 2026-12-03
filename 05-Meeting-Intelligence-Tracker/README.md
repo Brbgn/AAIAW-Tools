@@ -30,7 +30,7 @@ Select **Try demo** to explore a workspace containing three recorded operations 
 
 Use the exact example notes and dates. Accept the three proposals from Meeting 01 in their supplied order. The later example responses use the resulting IDs. After all three meetings, the tracker contains four records: two completed actions, one open action and one unconfirmed suggestion. The analysis deadline changes once.
 
-The [sample backup](examples/demo-workspace.json) and [sample CSV](examples/sample-action-tracker.csv) represent the state after Meeting 01. Restoring a backup replaces all workspaces, so export existing data first. The response files contain authored examples for practice. No live AI service was used to produce them.
+The [sample backup](examples/demo-workspace.json) and [sample CSV](examples/sample-action-tracker.csv) represent the state after Meeting 01. Restoring a backup replaces all workspaces, so export existing data first. The confirmation names the selected backup file. Selecting another backup or leaving Data while a file is being read cancels the pending restore. The response files contain authored examples for practice. No live AI service was used to produce them.
 
 ## Use the tracker between meetings
 
