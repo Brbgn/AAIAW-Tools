@@ -1,5 +1,10 @@
 # Performance Management Studio changelog
 
+## 1.0.0
+
+- Release Performance Management Studio without the preview label. The public path and offline filename are unchanged.
+- Keep the audited data workflow and export behavior from the previous release, with AAIAW Core pinned at 0.4.2.
+
 ## 0.1.0 (first public preview)
 
 - Integrate AAIAW Core 0.4.2 import, mapping, transformation, validation, analytics, project storage, reporting and workflow capabilities.

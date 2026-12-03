@@ -36,7 +36,7 @@ Compare team capacity, existing commitments and a new request by period. Test mo
 
 ## AAIAW #06: Performance Management Studio
 
-Performance analytics · v0.1.0 · **Early public preview**
+Performance analytics · v1.0.0
 
 Import and map different business reports, validate and combine data, calculate configurable KPIs, and reuse workflows with local dashboards and Excel exports.
 
@@ -87,7 +87,7 @@ These are real screenshots of the fictional demonstrations, captured as part of 
 - Check your organization's IT security and software policies before opening custom apps or using AI tools with work files.
 - Excel Difference Detective processes user-selected files inside the browser and does not intentionally upload workbook contents to a server. It is an educational tool, **not** a security certification or an enterprise reconciliation system.
 - The SOP Knowledge Kit illustrates document governance but does **not** automatically index an organization's Google Drive or SharePoint for AI. Real SOPs need authorized validation, publication, access controls, and version management.
-- Performance Management Studio is an early public educational preview. Local persistence and exported backups are not encrypted by AAIAW; confirm business definitions and review results independently before use.
+- Performance Management Studio stores data only when you choose to save or export it. Persistent browser saves and project backups are not encrypted by AAIAW; confirm business definitions and review results independently before use.
 - Review important AI results independently before operational decisions.
 - Meeting Tracker retains saved workspaces locally; its AI-assisted workflow involves sharing selected content with a separate AI service when you copy a prompt there. Review that service's terms and your workplace permissions before doing so.
 

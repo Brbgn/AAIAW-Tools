@@ -5,6 +5,13 @@ const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {root,withPage,getBase}=require('../../development/tests/browser-harness.cjs');
 const slug='06-Performance-Management-Studio';
+const studio=require('../../development/config/apps.json').find(app=>app.slug===slug);
+const coreVersion=require('../../aaiaw-core/package.json').version;
+test('Episode 06: public branding matches the registry and keeps the embedded Core version',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+slug+'/');
+  await page.getByText('AAIAW Episode #06 · v'+studio.version+' · Core '+coreVersion,{exact:true}).waitFor();
+  assert.equal(await page.getByText(/early public preview/i).count(),0);
+}));
 test('Episode 06: public entry screen, both theme directions, offline workflow and export',()=>withPage(async(page,context)=>{
   await context.setOffline(true);
   await page.goto(pathToFileURL(path.join(root,slug,'index.html')).href);

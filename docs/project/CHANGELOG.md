@@ -1,5 +1,10 @@
 # AAIAW changelog
 
+## Collection 1.5.0 (Performance Management Studio 1.0)
+
+- Remove the Studio preview label and publish app version 1.0.0. Its public path, downloadable HTML filename and embedded AAIAW Core 0.4.2 stay unchanged.
+- Retain the Episode 07 planner, documentation and offline download.
+
 ## Collection 1.4.0 (Episode 07)
 
 - Add Can We Cover It?, an offline aggregate-hours decision planner with per-period shortfalls, what-if changes, and a copyable or downloadable decision brief.

@@ -29,10 +29,15 @@ const sample = studio.match(/<div class="studio-example">[\s\S]*?<\/div>/);
 const engineering = studio.match(/<section aria-labelledby="preview-title">[\s\S]*?<\/section>/);
 if (!sample || !engineering) throw new Error("Public Studio template anchors missing");
 const welcome = '<section class="studio-welcome" aria-labelledby="welcome-title"><h2 id="welcome-title">Start with a fictional example</h2><p>Turn separate business exports into a reusable data workflow. Try an example first, or import your own approved file below. After loading an example, open Workflows and select Preview workflow.</p>' + sample[0] + '<p><a href="#workflow-title">Go to workflow preview</a> · <a href="#import-title">Import a file instead</a></p></section>';
+const studioEntry = JSON.parse(read("../development/config/apps.json"))
+  .find((app) => app.episode === 6 && app.slug === "06-Performance-Management-Studio");
+if (!studioEntry || !/^\d+\.\d+\.\d+$/.test(studioEntry.version)) {
+  throw new Error("Missing or invalid public Studio version in the application registry");
+}
 const publicStudio = studio
   .replace('<title>AAIAW Performance Management Studio | Candidate</title>', '<title>Performance Management Studio | AAIAW #06</title>')
-  .replace('Studio candidate | Core version', 'AAIAW Episode #06 · v0.1.0 · Core')
-  .replace('Engineering candidate · Use fictional data only · No automatic persistence', 'Early public preview · Local processing · No automatic persistence · Use fictional or approved data')
+  .replace('Studio candidate | Core version', `AAIAW Episode #06 · v${studioEntry.version} · Core`)
+  .replace('Engineering candidate · Use fictional data only · No automatic persistence', 'Local processing · No automatic persistence · Use fictional or approved data')
   .replace(sample[0], '')
   .replace(engineering[0], welcome)
   .replace('Universal import preview', 'Import your data')

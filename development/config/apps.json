@@ -43,11 +43,11 @@
     "slug": "06-Performance-Management-Studio",
     "name": "Performance Management Studio",
     "category": "Performance analytics",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "description": "Import and map different business reports, validate and combine data, calculate configurable KPIs, and reuse workflows with local dashboards and Excel exports.",
     "guide": "06-Performance-Management-Studio/README.md",
     "asset": "Performance-Management-Studio.html",
-    "kind": "Standalone HTML (early public preview)",
+    "kind": "Standalone HTML",
     "screenshot": "studio-screenshot.png",
     "tutorial": [
       "Open the Studio and load the fictional contact center example.",
