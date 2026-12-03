@@ -27,7 +27,7 @@
         "text": "6 h"
       }
     ],
-    "baseline": null,
+    "baseline": "v1.6.0",
     "package": "html",
     "smoke": [
       {
@@ -73,7 +73,7 @@
         "selector": "#workflow-chart"
       }
     ],
-    "baseline": null,
+    "baseline": "v1.6.0",
     "package": "html",
     "smoke": [
       {
