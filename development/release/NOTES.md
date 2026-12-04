@@ -1,5 +1,7 @@
-## AAIAW Tools v1.8.1
+## AAIAW Tools v1.8.2
 
-This release updates **How Long Until We Catch Up? (Episode 08, v0.1.1 early public preview)**. Deadline choices show day names next to their numbers, the summary shows unused capacity across the listed days, and the decision brief includes the assumed demand and capacity and says when a queue builds up again after clearing.
+The offline downloads now include the typography fixes already on the AAIAW website. Planner section numbers match their headings, and equivalent fields and controls use consistent, readable sizing. Badges, captions and dense tables keep their own visual hierarchy.
 
-The backlog model is unchanged, as are the previous five app versions, public URLs and download filenames. Use the standalone HTML or extract the Complete Collection ZIP and open its top-level `index.html`. Previous releases remain available. Verify a download against its entry in `SHA256SUMS.txt`.
+Download a fresh standalone HTML file or extract the new Complete Collection ZIP and open its top-level `index.html`. Existing copies do not update automatically. If you have saved Tracker or Studio work, export an approved backup before switching copies.
+
+This is a collection packaging update. App versions, calculations, backup formats, public paths and filenames are unchanged. Earlier releases remain available with their original checksums.
