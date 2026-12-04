@@ -1,12 +1,13 @@
 # AAIAW changelog
 
-## Unreleased
+## Collection 1.7.0 (five offline tool upgrades)
 
 - **SOP Knowledge Kit:** Practice routing fictional expense claims and check each answer against the approved decision and source pack.
 - **Can We Cover It?:** Compare two independent plans against the same team hours and deadline.
 - **Excel Difference Detective:** Optionally match records by two shared columns when one ID repeats.
 - **Meeting Intelligence & Action Tracker:** Stage one quote-backed action proposal from meeting notes without AI, using the existing review and history.
 - **Performance Management Studio:** Reuse a reviewed KPI report on the next export with a report runbook and a separate, local preview.
+- **AAIAW Core 0.5.0:** Add weekly runbook creation and validation without changing the existing project backup format.
 - Make it easier for GitHub visitors to find the tools and try a fictional example.
 - Authenticate the Pages deployment lookup without adding write permissions or changing when live-site alerts are allowed.
 

@@ -1,6 +1,6 @@
 # SOP Knowledge Kit changelog
 
-## Unreleased
+## 1.2.0
 
 - Add a five-case FIN-001 practice exercise with source-backed feedback after each decision.
 

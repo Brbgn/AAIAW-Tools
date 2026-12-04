@@ -1,5 +1,9 @@
 # AAIAW Core changelog
 
+## 0.5.0
+
+- Add weekly report runbook creation and validation for Studio. The runbook format is separate from project backups.
+
 ## 0.4.2 (Episode 06 public preview)
 
 - Fix theme action text in both directions and add a public Studio entry screen.

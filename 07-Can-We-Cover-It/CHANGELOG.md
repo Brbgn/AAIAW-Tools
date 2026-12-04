@@ -1,6 +1,6 @@
 # Can We Cover It? changelog
 
-## Unreleased
+## 0.2.0
 
 - Compare two named plans against the same team hours. See shortfall, extra help and work deferred. Changes linked to a removed period must be fixed explicitly.
 

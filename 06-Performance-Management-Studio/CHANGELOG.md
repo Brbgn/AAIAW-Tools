@@ -1,6 +1,6 @@
 # Performance Management Studio changelog
 
-## Unreleased
+## 1.1.0
 
 - Bundle one reviewed KPI recipe and mapping in a local report runbook. Preview the next export with layout and KPI meaning checks without changing the working project.
 

@@ -1,6 +1,6 @@
 # Meeting Intelligence & Action Tracker | AAIAW #05
 
-Actual AI at Work / 05 · Version 1.1.1
+Actual AI at Work / 05 · Version 1.2.0
 
 Keep a record of commitments across recurring meetings. Use an AI assistant to extract proposals from notes, then review the proposed changes in the tracker before they are recorded.
 
