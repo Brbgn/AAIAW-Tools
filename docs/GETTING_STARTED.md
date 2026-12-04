@@ -8,6 +8,7 @@ Open the [AAIAW tools homepage](https://brbgn.github.io/AAIAW-Tools/) and choose
 | [SOP Knowledge Kit](../04-SOP-Knowledge-Kit/README.md) | Explore the catalog, read the conflicting source pack and inspect the resulting SOP. |
 | [Meeting Tracker](../05-Meeting-Intelligence-Tracker/README.md) | Open Try demo; then practice importing fictional meeting responses. |
 | [Performance Management Studio](../06-Performance-Management-Studio/README.md) | Load a fictional sector example, preview the workflow and compare the KPI results. |
+| [How Long Until We Catch Up?](../08-How-Long-Until-We-Catch-Up/README.md) | Compare two plans that both clear Thursday but miss different numbers of deadlines. |
 | [Can We Cover It?](../07-Can-We-Cover-It/README.md) | Try moving two flexible hours from Thursday to Friday and compare the shortfalls. |
 
 ## Use a downloaded copy

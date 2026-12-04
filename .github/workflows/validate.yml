@@ -63,6 +63,9 @@ jobs:
       - name: Build and verify AAIAW Core once
         if: steps.scope.outputs.scope != 'docs-only'
         run: npm run core:check
+      - name: Verify the generated Episode 08 HTML
+        if: steps.scope.outputs.scope != 'docs-only'
+        run: python3 08-How-Long-Until-We-Catch-Up/build.py --check
       - name: Record verified Core build checksums
         if: steps.scope.outputs.scope != 'docs-only'
         working-directory: aaiaw-core/.build

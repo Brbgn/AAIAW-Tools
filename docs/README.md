@@ -8,6 +8,7 @@ Find the right guide for using, understanding or contributing to Actual AI at Wo
 | --- | --- |
 | [Getting started](GETTING_STARTED.md) | How to open the tools and use fictional examples |
 | [Tutorials](https://brbgn.github.io/AAIAW-Tools/tutorials.html) | Guided walkthroughs |
+| [How Long Until We Catch Up?](../08-How-Long-Until-We-Catch-Up/README.md) | Daily backlog, alternate capacity plans and known deadlines |
 | [Can We Cover It?](../07-Can-We-Cover-It/README.md) | Compare team capacity and try changes before committing to a deadline |
 | [Performance Management Studio](../06-Performance-Management-Studio/README.md) | Report mapping, reusable workflows and KPI analysis |
 | [Meeting Intelligence & Action Tracker](../05-Meeting-Intelligence-Tracker/README.md) | Meeting proposals, review and action tracking |

@@ -81,8 +81,9 @@ def card(a, offline=False):
         links.append(app_link("Download", RELEASE + a["asset"], a))
     style = "tool featured" if featured else "tool"
     label = "Featured · " if featured else ""
+    preview = " · Early public preview" if "early public preview" in a["kind"].lower() else ""
     return (
-        f'<section class="{style}"><div><p class="tag">{label}Episode {a["episode"]:02} · {esc(a["category"])} · v{esc(a["version"])}</p>'
+        f'<section class="{style}"><div><p class="tag">{label}Episode {a["episode"]:02} · {esc(a["category"])} · v{esc(a["version"])}{preview}</p>'
         f'<h2>{esc(a["name"])}</h2><p>{esc(a["description"])}</p></div><div class="links">'
         + "".join(links) + '</div></section>'
     )
