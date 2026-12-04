@@ -299,3 +299,243 @@ test('Meeting: failed browser save guards in-memory work until a later save succ
   await createWorkspace(page,'Storage available again');
   assert.equal(await leaving(),false);
 }));
+
+async function openManual(page,date,notes){
+  await section(page,'New meeting');
+  await page.locator('#date').fill(date);
+  await page.locator('#notes').fill(notes);
+  await page.locator('#manual-details summary').click();
+}
+const submitManual=page=>page.getByRole('button',{name:'Review manual proposal'}).click();
+
+test('Meeting: manual proposal records a new action and its exact quote only after approval',()=>withPage(async(page,context)=>{
+  const {pathToFileURL}=require('node:url');
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(path.join(root,meeting,'index.html')).href);
+  await createWorkspace(page,'Fictional weekly sync');
+  const quote='Lea will review the handover checklist.';
+  await openManual(page,'2026-12-10',quote+'\nNext topic: staffing.');
+  await page.locator('#manual-target').selectOption('new');
+  await page.locator('#manual-title').fill('Review the handover checklist');
+  await page.locator('#manual-owner').fill('Lea');
+  await page.locator('#manual-due').fill('2026-12-12');
+  await page.locator('#manual-state').selectOption('Open');
+  await page.locator('#manual-quote').fill('Incorrect quotation.');
+  await submitManual(page);
+  await page.locator('#manual-status').getByText(/exact, continuous quote/).waitFor();
+  await page.locator('#notes').evaluate((node,n)=>node.setSelectionRange(0,n),quote.length);
+  await page.getByRole('button',{name:'Use selected notes text'}).click();
+  assert.equal(await page.locator('#manual-quote').inputValue(),quote);
+  await submitManual(page);
+  assert.equal(await page.locator('#view h2').evaluate(el=>document.activeElement===el),true);
+  assert.equal(await page.locator('[data-choice]').inputValue(),'Pending');
+  await page.locator('#apply').click();
+  await page.locator('#notice').getByText('Review every proposal first.').waitFor();
+  await section(page,'Tracker');
+  assert.equal(await page.locator('tbody tr').count(),0);
+  await section(page,'Review');
+  assert.equal(await page.locator('#view pre').textContent(),quote);
+  await page.locator('[data-choice]').selectOption('Accept');
+  await page.locator('#apply').click();
+  await page.locator('#notice').getByText(/Meeting recorded/).waitFor();
+  await section(page,'Tracker');
+  assert.match(await page.locator('tbody').textContent(),/Review the handover checklist.*A-001.*Lea.*2026-12-12/);
+  await section(page,'History');
+  await page.locator('#view details summary').click();
+  assert.match(await page.locator('#view details').innerText(),/Source: Manual proposal · A-001/);
+  assert.match(await page.locator('#view details').innerText(),/Evidence: Lea will review the handover checklist/);
+  await section(page,'Data');
+  const exported=page.waitForEvent('download');await page.locator('#backup').click();
+  const backup=JSON.parse(await fs.readFile(await (await exported).path(),'utf8'));
+  assert.equal(backup.version,1);
+  assert.equal(backup.spaces[0].items[0].evidence,quote);
+  assert.equal(backup.spaces[0].meetings[0].date,'2026-12-10');
+  assert.deepEqual(Object.keys(backup.spaces[0].meetings[0].changes[0]).sort(),['status','text']);
+},{viewport:{width:360,height:800}}));
+
+test('Meeting: manual updates reject a changed record and a rejected proposal leaves the tracker untouched',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+meeting+'/');
+  await page.locator('#demo').click();
+  await openManual(page,'2099-12-11','Daniel will reopen the staffing review.');
+  const choose=async()=>{
+    await page.locator('#manual-target').selectOption('action:A-002');
+    await page.locator('#manual-state').selectOption('Open');
+    await page.locator('#manual-quote').fill('Daniel will reopen the staffing review.');
+    await submitManual(page);
+  };
+  await choose();
+  assert.match(await page.locator('#view').textContent(),/Current: Staffing review · Action · Daniel/);
+  await page.locator('[data-choice]').selectOption('Accept');
+  await section(page,'Tracker');
+  await page.getByRole('button',{name:'Edit Staffing review (A-002)',exact:true}).click();
+  await page.locator('#recordowner').fill('Fictional lead');
+  await page.locator('#recordform button[type=submit]').click();
+  await section(page,'Review');
+  await page.locator('#apply').click();
+  await page.locator('#notice').getByText(/Records or notes changed/).waitFor();
+  await submitManual(page);
+  await page.locator('#manual-status').getByText(/changed since you selected it/).waitFor();
+  await choose();
+  await page.locator('[data-choice]').selectOption('Reject');
+  await page.locator('#apply').click();
+  await page.locator('#notice').getByText(/Meeting recorded/).waitFor();
+  await section(page,'Tracker');
+  const row=page.locator('tbody tr').filter({hasText:'A-002'});
+  assert.match(await row.textContent(),/Fictional lead.*Completed/);
+  await section(page,'History');
+  await page.locator('#view details summary').first().click();
+  await page.locator('#view details').first().getByText(/Reject: Staffing review/).waitFor();
+}));
+
+test('Meeting: notes edits invalidate a manual review, but AI draft edits do not replace it',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+meeting+'/');
+  await createWorkspace(page,'Manual evidence');
+  await openManual(page,'2026-12-11','We will review the handover.');
+  await page.locator('#manual-target').selectOption('new');
+  await page.locator('#manual-title').fill('Review the handover');
+  await page.locator('#manual-state').selectOption('Open');
+  await page.locator('#manual-quote').fill('We will review the handover.');
+  await submitManual(page);
+  await page.locator('[data-choice]').selectOption('Accept');
+  await section(page,'New meeting');
+  await page.locator('#response').fill('not JSON');
+  await page.locator('#import').click();
+  await page.locator('#notice').getByText(/Invalid JSON/).waitFor();
+  await page.locator('#prompt').click();
+  const contextCode=(await page.locator('#promptout').inputValue()).match(/"context":"([^"]+)"/)[1];
+  await page.locator('#response').fill(JSON.stringify({context:contextCode,proposals:[]}));
+  page.once('dialog',dialog=>dialog.dismiss());
+  await page.locator('#import').click();
+  assert.equal(await page.locator('#notes').isVisible(),true);
+  await section(page,'Review');
+  assert.equal(await page.locator('[data-choice]').inputValue(),'Accept');
+  await section(page,'New meeting');
+  await page.locator('#notes').fill('This note no longer supports that action.');
+  await section(page,'Review');
+  assert.equal(await page.locator('#apply').isEnabled(),false);
+  assert.equal(await page.locator('[data-choice]').count(),0);
+}));
+
+test('Meeting: manual proposal form fits at phone width in light and dark',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+meeting+'/');
+  await createWorkspace(page,'Narrow view');
+  await openManual(page,'2026-12-11','We will review the handover.');
+  await page.locator('#manual-target').selectOption('new');
+  for(const name of ['light','dark']){
+    const toggle=page.getByRole('button',{name:'Switch to '+name+' theme'});if(await toggle.count())await toggle.click();
+    assert.equal(await page.locator('html').getAttribute('data-aaiaw-theme'),name);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
+    assert.equal(await page.getByRole('button',{name:'Review manual proposal'}).isVisible(),true);
+  }
+},{viewport:{width:360,height:800},colorScheme:'dark'}));
+
+test('Meeting: manual review waits on pending notes, and typing supersedes the older upload',()=>withPage(async page=>{
+  await page.addInitScript(()=>{
+    const read=File.prototype.text;
+    File.prototype.text=function(){
+      if(this.name!=='delayed-notes.txt')return read.call(this);
+      return new Promise(resolve=>{window.finishMeetingNotes=resolve;});
+    };
+  });
+  await page.goto(getBase()+'/'+meeting+'/');
+  await createWorkspace(page,'Source ownership');
+  const quote='Lea will review the handover.';
+  await openManual(page,'2026-12-11',quote);
+  await page.locator('#manual-target').selectOption('new');
+  await page.locator('#manual-title').fill('Review the handover');
+  await page.locator('#manual-state').selectOption('Open');
+  await page.locator('#manual-quote').fill(quote);
+  await page.locator('#textfile').setInputFiles({name:'delayed-notes.txt',mimeType:'text/plain',buffer:Buffer.from('older upload')});
+  await page.waitForFunction(()=>typeof window.finishMeetingNotes==='function');
+  await submitManual(page);
+  await page.locator('#manual-status').getByText(/Wait for the notes file/).waitFor();
+  await page.locator('#notes').fill(quote+'\nAdd the summary to Friday’s agenda.');
+  await submitManual(page);
+  await page.locator('[data-choice]').waitFor();
+  await page.evaluate(()=>window.finishMeetingNotes('Older upload that no longer applies.'));
+  await page.locator('[data-choice]').selectOption('Accept');
+  await page.locator('#apply').click();
+  await page.locator('#notice').getByText(/Meeting recorded/).waitFor();
+  await section(page,'History');
+  await page.locator('#view details summary').click();
+  assert.match(await page.locator('#view details pre').textContent(),/Friday’s agenda/);
+}));
+
+test('Meeting: accepted manual update keeps the target ID, previous title and meeting quote',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+meeting+'/');
+  await page.locator('#demo').click();
+  const quote='Daniel: Rename the staffing review to Weekend staffing review, due 2026-12-12.';
+  await openManual(page,'2026-12-10',quote);
+  await page.locator('#manual-target').selectOption('action:A-002');
+  assert.equal(await page.locator('#manual-owner').inputValue(),'Daniel');
+  await page.locator('#manual-title').fill('Weekend staffing review');
+  await page.locator('#manual-due').fill('2026-12-12');
+  await page.locator('#manual-quote').fill(quote);
+  await submitManual(page);
+  await page.getByRole('button',{name:/Edit proposal 1/}).click();
+  assert.equal(await page.locator('#recordkind').isEnabled(),false);
+  await page.locator('#recordcancel').click();
+  await page.locator('[data-choice]').selectOption('Accept');
+  await page.locator('#apply').click();
+  await page.locator('#notice').getByText(/Meeting recorded/).waitFor();
+  await section(page,'History');
+  await page.locator('#view details summary').first().click();
+  const history=await page.locator('#view details').first().innerText();
+  assert.match(history,/Weekend staffing review.*Manual proposal · A-002.*Previous: Staffing review · Daniel, No deadline, Completed.*Current: Daniel, 2026-12-12, Completed/);
+  assert.ok(history.includes('Evidence: '+quote));
+}));
+
+test('Meeting: a completed upload refreshes visible Review rather than leaving stale controls',()=>withPage(async page=>{
+  await page.addInitScript(()=>{
+    const read=File.prototype.text;
+    const awaiting=new Map();
+    File.prototype.text=function(){
+      if(!this.name.startsWith('pending-review'))return read.call(this);
+      return new Promise(resolve=>awaiting.set(this.name,resolve));
+    };
+    window.reviewFileReady=name=>awaiting.has(name);
+    window.finishReviewFile=(name,value)=>awaiting.get(name)(value);
+  });
+  await page.goto(getBase()+'/'+meeting+'/');
+  await createWorkspace(page,'Async review');
+  const quote='Lea will review the handover.';
+  await openManual(page,'2026-12-11',quote);
+  await page.locator('#manual-target').selectOption('new');
+  await page.locator('#manual-title').fill('Review the handover');
+  await page.locator('#manual-state').selectOption('Open');
+  await page.locator('#manual-quote').fill(quote);
+  await submitManual(page);
+  await page.locator('[data-choice]').selectOption('Accept');
+
+  async function uploadWhileReviewing(id,name,value,message,invalidates){
+    await section(page,'New meeting');
+    await page.locator(id).setInputFiles({name,mimeType:'text/plain',buffer:Buffer.from(value)});
+    await page.waitForFunction(n=>window.reviewFileReady(n),name);
+    await section(page,'Review');
+    await page.locator('[data-choice]').waitFor();
+    await page.evaluate(([n,v])=>window.finishReviewFile(n,v),[name,value]);
+    if(invalidates){
+      await page.locator('#notice').getByText(message).waitFor();
+      assert.equal(await page.locator('[data-choice],[data-edit]').count(),0);
+      assert.equal(await page.locator('#apply').isEnabled(),false);
+    }else{
+      await section(page,'New meeting');
+      await page.waitForFunction(v=>document.getElementById('response')?.value===v,value);
+      await section(page,'Review');
+      assert.equal(await page.locator('[data-choice]').inputValue(),'Accept');
+      assert.equal(await page.locator('#apply').isEnabled(),true);
+    }
+  }
+
+  await uploadWhileReviewing('#jsonfile','pending-review-manual.json','Unrelated response',null,false);
+  await uploadWhileReviewing('#textfile','pending-review-notes.txt','Lea will review a different checklist.',/Meeting notes changed/,true);
+  await section(page,'New meeting');
+  const newQuote=await page.locator('#notes').inputValue();
+  await page.locator('#prompt').click();
+  const contextCode=(await page.locator('#promptout').inputValue()).match(/"context":"([^"]+)"/)[1];
+  await page.locator('#response').fill(JSON.stringify({context:contextCode,proposals:[{
+    op:'new',id:'',title:'Review a different checklist',kind:'Action',owner:'Lea',due:'',status:'Open',evidence:newQuote
+  }]}));
+  await page.locator('#import').click();
+  await uploadWhileReviewing('#jsonfile','pending-review-ai.json','New AI response',/AI response changed/,true);
+}));

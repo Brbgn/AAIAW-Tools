@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Propose a new action or update from an exact meeting quote without asking AI to format a response. Apply it only after review.
+
 ## 1.1.1
 
 - Warn before leaving if record edits could not be saved to browser storage. Export a backup before leaving if storage remains unavailable.

@@ -10,9 +10,9 @@ Keep a record of commitments across recurring meetings. Use an AI assistant to e
 
 1. Select **New workspace** and name the meeting group or project.
 2. Open **New meeting**, choose the meeting date and paste the transcript or notes. A plain text file also works.
-3. Select **Generate AI prompt**, then **Copy AI prompt**. Review the prompt before pasting it into an approved AI service: it includes the notes, current records and a context code. The assistant must return that code with its response.
-4. Copy the assistant's JSON response into the response field or upload it as a JSON file. Select **Validate and review**.
-5. Check each proposal against the notes. Accept, reject or edit it as appropriate. Select **Apply reviewed changes** to record the meeting. If no changes are proposed, the meeting can still be recorded.
+3. For one action, open **Add a proposal without AI**. Choose an existing action or create a new one, enter the proposed details, and paste or select one exact passage from these notes. Select **Review manual proposal**.
+4. To extract several proposals with AI instead, select **Generate AI prompt**, then **Copy AI prompt**. Review the prompt before sharing it with an approved assistant: it contains the notes, current records and a context code. Paste or upload the JSON response, then select **Validate and review**.
+5. In **Review**, check the evidence and accept, reject, or edit the proposal. Select **Apply reviewed changes** to record the meeting. An accepted manual proposal retains the quote and record ID in History. Staging a proposal does not change Tracker, and a rejected proposal does not update the action.
 
 Each new file selection replaces an earlier pending upload for the same field. Typing in the field while a file is being read preserves the newer text.
 
