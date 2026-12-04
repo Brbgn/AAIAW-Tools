@@ -1,6 +1,6 @@
 # How Long Until We Catch Up? | AAIAW #08
 
-**Version 0.1.0 · Early public preview**
+**Version 0.1.1 · Early public preview**
 
 **[Open the planner](https://brbgn.github.io/AAIAW-Tools/08-How-Long-Until-We-Catch-Up/)** · [Download standalone HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/How-Long-Until-We-Catch-Up.html)
 
@@ -13,7 +13,7 @@ Use reasonably comparable whole items, such as tickets of a similar type. If you
 1. Select **Load fictional example**. Sixty items are already waiting. Another 30 arrive Monday and 15 on Tuesday.
 2. On Tuesday both plans still have **55 items** left. Both first reach zero Thursday.
 3. Plan A misses **15 known deadlines** over the four days. Plan B misses **10** by shifting five items of completion capacity from Tuesday to Monday. The plans have the same total capacity.
-4. Read the daily tables and the decision brief. **Newly overdue** counts first misses. **Open overdue** counts unfinished late work, so it can decrease when the backlog is handled.
+4. Read the daily tables and the decision brief. The comparison cards also show how much capacity went unused across the listed days. **Newly overdue** counts first misses. **Open overdue** counts unfinished late work, so it can decrease when the backlog is handled.
 
 Use **Start blank** for a fresh plan. Compare capacity from two plausible scenarios rather than treating estimates as exact. For work planning, include days with arrivals or deadline cutoffs even when nobody will be completing work.
 
@@ -26,7 +26,7 @@ Start with 10 items and no Monday arrivals. On Tuesday, 30 more arrive. Leave de
 | A | 30 | 10 | 20 | 20 |
 | B | 10 | 30 | 0 | 0 |
 
-Both plans have capacity for 40 items on paper. Plan A wastes 20 of that capacity before Tuesday's work is available. If you enter this example, remove the unused third day or give it zero arrivals and capacity.
+Both plans have capacity for 40 items on paper. Plan A has 20 unused items of capacity before Tuesday's work is available. If you enter this example, remove the unused third day or give it zero arrivals and capacity.
 
 ## How deadlines work
 

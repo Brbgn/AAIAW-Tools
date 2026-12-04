@@ -1,5 +1,9 @@
 # AAIAW changelog
 
+## Collection 1.8.1 (backlog preview usability)
+
+- **How Long Until We Catch Up? 0.1.1:** Show day names in deadline choices, total unused capacity in the summary, and demand, capacity and the first reopening day in the decision brief. No change to the queue model or the other five apps.
+
 ## Collection 1.8.0 (backlog planning preview)
 
 - Add **How Long Until We Catch Up? 0.1.0** as an early public preview with an offline queue planner, alternate capacity and known-deadline tracking.

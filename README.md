@@ -29,7 +29,7 @@ The versions below are for the online tools. Offline files come from the [latest
 <!-- BEGIN APP_DETAILS -->
 ## AAIAW #08: How Long Until We Catch Up?
 
-Backlog planning · v0.1.0 · **Early public preview**
+Backlog planning · v0.1.1 · **Early public preview**
 
 Project a daily work queue and compare two capacity plans. See when the backlog first clears and which known deadlines are missed.
 

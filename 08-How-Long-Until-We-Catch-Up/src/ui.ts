@@ -77,13 +77,25 @@
       invalid>=0 ? 'Too many items assigned to '+(invalid===0?'the opening backlog.':'Day '+invalid+' arrivals.') :
       'Known deadline groups: '+format(known)+' of '+format(total)+' items. Unallocated: '+format(total-known)+'.';
   }
+  function dayOption(index:number) {
+    const number='Day '+(index+1), label=draft.days[index].label.trim().slice(0,24);
+    return label && label!==number ? number+' · '+label : number;
+  }
+  function renameOptions(index:number) {
+    // Change display only. Selections keep their original numbered source and due day.
+    const value=String(index+1);
+    for(const select of Array.from(bucketsNode.querySelectorAll<HTMLSelectElement>('select'))){
+      const option=Array.from(select.options).find(o=>o.value===value);
+      if(option)option.textContent=dayOption(index)+(select.id.startsWith('source-')?' arrivals':'');
+    }
+  }
   function renderDays() {
     daysNode.replaceChildren();
     draft.days.forEach((day,i)=>{
       const block=tag('div',undefined,'entry');
       const n=i+1;
       block.append(
-        field('Day '+n+' label',input('label-'+n,day.label,false,v=>{day.label=v;}),'day-label'),
+        field('Day '+n+' label',input('label-'+n,day.label,false,v=>{day.label=v;renameOptions(i);}),'day-label'),
         field('Day '+n+' arrivals',input('arrivals-'+n,day.arrivals,true,v=>{day.arrivals=v;})),
         field('Day '+n+' capacity'+(draft.alternative?' A':''),input('a-'+n,day.a,true,v=>{day.a=v;}))
       );
@@ -97,7 +109,7 @@
     deadlinesNode.hidden=!draft.deadlines;
     bucketsNode.replaceChildren();
     if(!draft.deadlines)return;
-    const labels:[string,string][]=draft.days.map((_,i)=>[String(i+1),'Day '+(i+1)]);
+    const labels:[string,string][]=draft.days.map((_,i)=>[String(i+1),dayOption(i)]);
     const sources:[string,string][]=[['0','Opening backlog'],...labels.map(([key,label])=>[key,label+' arrivals'] as [string,string])];
     const due:[string,string][]=[['0','Already overdue at start'],...labels,['later','After the last day']];
     draft.buckets.forEach((bucket,i)=>{
@@ -124,15 +136,19 @@
       buckets:draft.buckets.map(b=>({source:int(b.source),due:b.due==='later'?'later':int(b.due),count:int(b.count)}))};
   }
   function zero(p:Projection) {return p.firstZero===null?'Not within listed days':p.results[p.firstZero].label;}
+  function reopened(p:Projection) {
+    return p.firstZero===null ? undefined : p.results.slice(p.firstZero+1).find(d=>d.remaining>0);
+  }
+  function unused(p:Projection) {return p.results.reduce((n,d)=>n+d.unused,0);}
   function card(name:string,p:Projection,track:boolean) {
     const outer=tag('article',undefined,'result-card');
     const dl=tag('dl');
-    const metrics=[['First zero backlog',zero(p)],['End backlog',format(p.remaining)]];
+    const metrics=[['First zero backlog',zero(p)],['End backlog',format(p.remaining)],['Unused capacity across days',format(unused(p))]];
     if(track) metrics.push(['Newly overdue (known)',format(p.newlyOverdue)],['Open overdue at end',format(p.openOverdue)],['Undated at end',format(p.unknown)]);
     for(const [label,value] of metrics){const r=tag('div');r.append(tag('dt',label),tag('dd',value));dl.append(r);}
     outer.append(tag('h3',name),dl);
-    if(p.firstZero!==null&&p.results.slice(p.firstZero+1).some(d=>d.remaining>0))
-      outer.append(tag('p','The queue builds up again after it first clears.','small'));
+    const reopening=reopened(p);
+    if(reopening)outer.append(tag('p','The queue builds up again on '+reopening.label+'.','small'));
     return outer;
   }
   function drawChart(a:Projection,b:Projection|undefined,openingCount:number) {
@@ -172,7 +188,10 @@
     wrap.append(table);return wrap;
   }
   function line(name:string,p:Projection,track:boolean){
-    return name+': first end-of-day zero '+zero(p)+'; ends with '+format(p.remaining)+' waiting.'+
+    const reopening=reopened(p);
+    const capacity=p.results.reduce((n,d)=>n+d.capacity,0);
+    return name+': capacity '+format(capacity)+' items; first end-of-day zero '+zero(p)+'; ends with '+format(p.remaining)+' waiting. Unused capacity across days: '+format(unused(p))+' items.'+
+      (reopening?' The queue builds up again on '+reopening.label+'.':'')+
       (track?' Known newly overdue: '+format(p.newlyOverdue)+'; open overdue at end: '+format(p.openOverdue)+'.':'');
   }
   function calculate(focus:boolean) {
@@ -198,6 +217,7 @@
       'Both plans finish with the same backlog. '+(a.newlyOverdue<b.newlyOverdue?'Plan A':'Plan B')+' has '+format(Math.abs(a.newlyOverdue-b.newlyOverdue))+' fewer modeled new misses.':'';
     element('comparison-note').textContent=comparison;element('comparison-note').hidden=!comparison;
     brief.value=['How Long Until We Catch Up? · Queue projection','Horizon: '+plan.days[0].label+' to '+plan.days[plan.days.length-1].label+' ('+plan.days.length+' days).',
+      'Shared demand: '+format(plan.opening)+' opening + '+format(total-plan.opening)+' arrivals = '+format(total)+' items.',
       line('Plan A',a,track),b?line('Plan B',b,track):'',comparison,method,
       'Assumes same-day arrivals before completions, no carryover of unused capacity'+(track?', and earlier known due dates first.':'.'),
       'Decision to confirm: are these arrival and completion assumptions realistic for the listed days?'].filter(Boolean).join('\n');

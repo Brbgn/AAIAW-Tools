@@ -1,7 +1,5 @@
-## AAIAW Tools v1.8.0
+## AAIAW Tools v1.8.1
 
-New in this collection: **How Long Until We Catch Up? (Episode 08, v0.1.0 early public preview)**. Find the first day a queue clears, compare two capacity plans, and test which explicitly known deadlines are missed. The fictional example shows why the same final backlog can hide different deadline outcomes.
+This release updates **How Long Until We Catch Up? (Episode 08, v0.1.1 early public preview)**. Deadline choices show day names next to their numbers, the summary shows unused capacity across the listed days, and the decision brief includes the assumed demand and capacity and says when a queue builds up again after clearing.
 
-The new Tool HTML is standalone and also included in the Complete Collection ZIP. Extract that ZIP and open its top-level `index.html`. Use comparable work items and fictional or approved aggregate counts; the preview does not accept uploads, save plans or forecast beyond the days entered.
-
-The previous five app versions, public URLs, download filenames and backup formats are unchanged. Earlier collection releases remain available. To verify a download, compare its checksum with the matching entry in `SHA256SUMS.txt`.
+The backlog model is unchanged, as are the previous five app versions, public URLs and download filenames. Use the standalone HTML or extract the Complete Collection ZIP and open its top-level `index.html`. Previous releases remain available. Verify a download against its entry in `SHA256SUMS.txt`.
