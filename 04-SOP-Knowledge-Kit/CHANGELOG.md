@@ -1,5 +1,9 @@
 # SOP Knowledge Kit changelog
 
+## Unreleased
+
+- Add a five-case FIN-001 practice exercise with source-backed feedback after each decision.
+
 ## 1.1.1
 
 - Apply the shared light/dark theme and clearer navigation to the catalog, example procedures, source pack and offline launcher.

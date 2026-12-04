@@ -12,6 +12,10 @@ Version 1.1.1. This learning kit uses fictional source records to demonstrate ho
 4. Use the [SOP template](SOP_Template.docx), [AI workflow prompts](AI_SOP_Workflow_Prompts.txt), and [evidence register](Evidence_Register.csv) to practice with fictional or otherwise approved source material.
 5. Review [the example change history](Change_History.csv) to see how ownership, source decisions, and effective dates can be recorded.
 
+### Practice the approval decision
+
+Open the [FIN-001 practice exercise](SOPs/FIN-001.html#practice). Choose a route for five fixed taxi claims, then check the explanation against the linked fictional evidence. The exercise works offline in the extracted kit. It does not accept workplace data or save answers, and it does not change the procedure or templates.
+
 ## Resources and fictional examples
 
 In the extracted kit, keep the folders together. Open the catalog, then follow the source links from each example or the source pack index. The Markdown files are included; no GitHub connection is required.
