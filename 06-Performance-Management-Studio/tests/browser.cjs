@@ -365,6 +365,7 @@ test('Episode 06: weekly report clears stale output on drift, bad input or repla
   const waitGood=()=>status.getByText(/saved layout matches/).waitFor();
   const run=async()=>{await confirm.check();await preview.click();};
   await selectReport();
+  await page.locator('#weekly-status').getByText(/Runbook loaded/).waitFor();
   await select(fictionalWeek);
   await waitGood();
   await run();
@@ -416,6 +417,7 @@ test('Episode 06: weekly report review and results fit both themes at a narrow w
   const runbook=await downloadWeeklyRunbook(page);
   await page.getByRole('link',{name:'Weekly report',exact:true}).click();
   await page.locator('#weekly-runbook').setInputFiles(upload('weekly.json',runbook));
+  await page.locator('#weekly-status').getByText(/Runbook loaded/).waitFor();
   await page.locator('#weekly-file').setInputFiles(upload('weekly.csv',fictionalWeek));
   await page.locator('#weekly-status').getByText(/saved layout matches/).waitFor();
   await page.locator('#weekly-review summary').click();
@@ -436,6 +438,7 @@ test('Episode 06: a restored standard project cannot create a weekly runbook or 
   await page.goto(getBase()+'/'+slug+'/');
   const runbook=await downloadWeeklyRunbook(page);
   await page.locator('#weekly-runbook').setInputFiles(upload('weekly.json',runbook));
+  await page.locator('#weekly-status').getByText(/Runbook loaded/).waitFor();
   await page.locator('#weekly-file').setInputFiles(upload('this-week.csv',fictionalWeek));
   await page.locator('#weekly-status').getByText(/saved layout matches/).waitFor();
   await page.locator('#weekly-confirm').check();
