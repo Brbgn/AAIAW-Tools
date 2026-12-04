@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs=' 'sha256-VSxq3x7+M8INA7hvIA/LKJzOOI97y+t8CASQedfrY4U='; style-src 'self' 'sha256-UAggeqE8fESYAMmQOVePW+5PbYQXNWzyFV4bqVt2Sek=' 'sha256-pjDh44Hs2mngqz3REJMbY35cRFWapWlnObb6L2YhRq0='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs=' 'sha256-unidV8koVT/7fZyHOpdjc42cOE6Eg88KjIlRGdwLybg='; style-src 'self' 'sha256-UAggeqE8fESYAMmQOVePW+5PbYQXNWzyFV4bqVt2Sek=' 'sha256-pjDh44Hs2mngqz3REJMbY35cRFWapWlnObb6L2YhRq0='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="description" content="Project a daily work queue, compare completion plans, and see which known deadlines are at risk. An offline Actual AI at Work tool.">
 <title>How Long Until We Catch Up? | AAIAW #08</title>
 <!-- BEGIN AAIAW APPEARANCE -->
@@ -142,7 +142,7 @@ figure{margin:12px 0 18px}.chart-frame{width:100%;max-width:760px;background:var
 <!-- END AAIAW MASTHEAD -->
 </header>
 <main id="main" tabindex="-1">
-<header><span class="tag">Episode 08 · v0.1.0</span> <span class="pill">Early public preview</span></header>
+<header><span class="tag">Episode 08 · v0.1.1</span> <span class="pill">Early public preview</span></header>
 <section class="hero">
 <h1>How Long Until We Catch Up?</h1>
 <p>Enter the work already waiting, what will arrive, and how much the team can finish. See what carries forward and whether changing capacity helps.</p>
@@ -164,7 +164,7 @@ figure{margin:12px 0 18px}.chart-frame{width:100%;max-width:760px;background:var
 <p class="muted small">If you only have totals, skip this. The queue still projects normally, but totals alone cannot tell you what will be late.</p>
 <label class="switch"><input type="checkbox" id="use-deadlines">Track deadline groups</label>
 <div id="deadlines" hidden>
-<p class="help">For each group, choose where the work comes from and how many items share a due day. Groups use part of the opening backlog or arrivals; they never add extra work. Leave unknown dates unallocated. “After the last day” groups are placed ahead of undated work, but have no modeled miss day.</p>
+<p class="help">For each group, choose where the work comes from and how many items share a due day. Groups use part of the opening backlog or arrivals; they never add extra work. Groups with the same source and due day add together. Leave unknown dates unallocated. “After the last day” groups are placed ahead of undated work, but have no modeled miss day.</p>
 <div class="rowlist" id="buckets"></div>
 <p id="allocation-summary" class="help"></p>
 <button type="button" id="add-bucket">+ Add deadline group</button>
@@ -390,12 +390,25 @@ var CatchUp;
             invalid >= 0 ? 'Too many items assigned to ' + (invalid === 0 ? 'the opening backlog.' : 'Day ' + invalid + ' arrivals.') :
                 'Known deadline groups: ' + format(known) + ' of ' + format(total) + ' items. Unallocated: ' + format(total - known) + '.';
     }
+    function dayOption(index) {
+        const number = 'Day ' + (index + 1), label = draft.days[index].label.trim().slice(0, 24);
+        return label && label !== number ? number + ' · ' + label : number;
+    }
+    function renameOptions(index) {
+        // Change display only. Selections keep their original numbered source and due day.
+        const value = String(index + 1);
+        for (const select of Array.from(bucketsNode.querySelectorAll('select'))) {
+            const option = Array.from(select.options).find(o => o.value === value);
+            if (option)
+                option.textContent = dayOption(index) + (select.id.startsWith('source-') ? ' arrivals' : '');
+        }
+    }
     function renderDays() {
         daysNode.replaceChildren();
         draft.days.forEach((day, i) => {
             const block = tag('div', undefined, 'entry');
             const n = i + 1;
-            block.append(field('Day ' + n + ' label', input('label-' + n, day.label, false, v => { day.label = v; }), 'day-label'), field('Day ' + n + ' arrivals', input('arrivals-' + n, day.arrivals, true, v => { day.arrivals = v; })), field('Day ' + n + ' capacity' + (draft.alternative ? ' A' : ''), input('a-' + n, day.a, true, v => { day.a = v; })));
+            block.append(field('Day ' + n + ' label', input('label-' + n, day.label, false, v => { day.label = v; renameOptions(i); }), 'day-label'), field('Day ' + n + ' arrivals', input('arrivals-' + n, day.arrivals, true, v => { day.arrivals = v; })), field('Day ' + n + ' capacity' + (draft.alternative ? ' A' : ''), input('a-' + n, day.a, true, v => { day.a = v; })));
             if (draft.alternative)
                 block.append(field('Day ' + n + ' capacity B', input('b-' + n, day.b, true, v => { day.b = v; })));
             daysNode.append(block);
@@ -408,7 +421,7 @@ var CatchUp;
         bucketsNode.replaceChildren();
         if (!draft.deadlines)
             return;
-        const labels = draft.days.map((_, i) => [String(i + 1), 'Day ' + (i + 1)]);
+        const labels = draft.days.map((_, i) => [String(i + 1), dayOption(i)]);
         const sources = [['0', 'Opening backlog'], ...labels.map(([key, label]) => [key, label + ' arrivals'])];
         const due = [['0', 'Already overdue at start'], ...labels, ['later', 'After the last day']];
         draft.buckets.forEach((bucket, i) => {
@@ -436,10 +449,14 @@ var CatchUp;
             buckets: draft.buckets.map(b => ({ source: int(b.source), due: b.due === 'later' ? 'later' : int(b.due), count: int(b.count) })) };
     }
     function zero(p) { return p.firstZero === null ? 'Not within listed days' : p.results[p.firstZero].label; }
+    function reopened(p) {
+        return p.firstZero === null ? undefined : p.results.slice(p.firstZero + 1).find(d => d.remaining > 0);
+    }
+    function unused(p) { return p.results.reduce((n, d) => n + d.unused, 0); }
     function card(name, p, track) {
         const outer = tag('article', undefined, 'result-card');
         const dl = tag('dl');
-        const metrics = [['First zero backlog', zero(p)], ['End backlog', format(p.remaining)]];
+        const metrics = [['First zero backlog', zero(p)], ['End backlog', format(p.remaining)], ['Unused capacity across days', format(unused(p))]];
         if (track)
             metrics.push(['Newly overdue (known)', format(p.newlyOverdue)], ['Open overdue at end', format(p.openOverdue)], ['Undated at end', format(p.unknown)]);
         for (const [label, value] of metrics) {
@@ -448,8 +465,9 @@ var CatchUp;
             dl.append(r);
         }
         outer.append(tag('h3', name), dl);
-        if (p.firstZero !== null && p.results.slice(p.firstZero + 1).some(d => d.remaining > 0))
-            outer.append(tag('p', 'The queue builds up again after it first clears.', 'small'));
+        const reopening = reopened(p);
+        if (reopening)
+            outer.append(tag('p', 'The queue builds up again on ' + reopening.label + '.', 'small'));
         return outer;
     }
     function drawChart(a, b, openingCount) {
@@ -510,7 +528,10 @@ var CatchUp;
         return wrap;
     }
     function line(name, p, track) {
-        return name + ': first end-of-day zero ' + zero(p) + '; ends with ' + format(p.remaining) + ' waiting.' +
+        const reopening = reopened(p);
+        const capacity = p.results.reduce((n, d) => n + d.capacity, 0);
+        return name + ': capacity ' + format(capacity) + ' items; first end-of-day zero ' + zero(p) + '; ends with ' + format(p.remaining) + ' waiting. Unused capacity across days: ' + format(unused(p)) + ' items.' +
+            (reopening ? ' The queue builds up again on ' + reopening.label + '.' : '') +
             (track ? ' Known newly overdue: ' + format(p.newlyOverdue) + '; open overdue at end: ' + format(p.openOverdue) + '.' : '');
     }
     function calculate(focus) {
@@ -542,6 +563,7 @@ var CatchUp;
         element('comparison-note').textContent = comparison;
         element('comparison-note').hidden = !comparison;
         brief.value = ['How Long Until We Catch Up? · Queue projection', 'Horizon: ' + plan.days[0].label + ' to ' + plan.days[plan.days.length - 1].label + ' (' + plan.days.length + ' days).',
+            'Shared demand: ' + format(plan.opening) + ' opening + ' + format(total - plan.opening) + ' arrivals = ' + format(total) + ' items.',
             line('Plan A', a, track), b ? line('Plan B', b, track) : '', comparison, method,
             'Assumes same-day arrivals before completions, no carryover of unused capacity' + (track ? ', and earlier known due dates first.' : '.'),
             'Decision to confirm: are these arrival and completion assumptions realistic for the listed days?'].filter(Boolean).join('\n');

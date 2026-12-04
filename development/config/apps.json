@@ -4,7 +4,7 @@
     "slug": "08-How-Long-Until-We-Catch-Up",
     "name": "How Long Until We Catch Up?",
     "category": "Backlog planning",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "Project a daily work queue and compare two capacity plans. See when the backlog first clears and which known deadlines are missed.",
     "guide": "08-How-Long-Until-We-Catch-Up/README.md",
     "asset": "How-Long-Until-We-Catch-Up.html",

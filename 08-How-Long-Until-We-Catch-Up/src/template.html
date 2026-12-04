@@ -29,7 +29,7 @@ figure{margin:12px 0 18px}.chart-frame{width:100%;max-width:760px;background:var
 <body>
 <header><a class="skip-link" href="#main">Skip to content</a></header>
 <main id="main" tabindex="-1">
-<header><span class="tag">Episode 08 · v0.1.0</span> <span class="pill">Early public preview</span></header>
+<header><span class="tag">Episode 08 · v0.1.1</span> <span class="pill">Early public preview</span></header>
 <section class="hero">
 <h1>How Long Until We Catch Up?</h1>
 <p>Enter the work already waiting, what will arrive, and how much the team can finish. See what carries forward and whether changing capacity helps.</p>
@@ -51,7 +51,7 @@ figure{margin:12px 0 18px}.chart-frame{width:100%;max-width:760px;background:var
 <p class="muted small">If you only have totals, skip this. The queue still projects normally, but totals alone cannot tell you what will be late.</p>
 <label class="switch"><input type="checkbox" id="use-deadlines">Track deadline groups</label>
 <div id="deadlines" hidden>
-<p class="help">For each group, choose where the work comes from and how many items share a due day. Groups use part of the opening backlog or arrivals; they never add extra work. Leave unknown dates unallocated. “After the last day” groups are placed ahead of undated work, but have no modeled miss day.</p>
+<p class="help">For each group, choose where the work comes from and how many items share a due day. Groups use part of the opening backlog or arrivals; they never add extra work. Groups with the same source and due day add together. Leave unknown dates unallocated. “After the last day” groups are placed ahead of undated work, but have no modeled miss day.</p>
 <div class="rowlist" id="buckets"></div>
 <p id="allocation-summary" class="help"></p>
 <button type="button" id="add-bucket">+ Add deadline group</button>
