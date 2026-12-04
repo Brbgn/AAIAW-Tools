@@ -484,3 +484,58 @@ test('Meeting: accepted manual update keeps the target ID, previous title and me
   assert.match(history,/Weekend staffing review.*Manual proposal · A-002.*Previous: Staffing review · Daniel, No deadline, Completed.*Current: Daniel, 2026-12-12, Completed/);
   assert.ok(history.includes('Evidence: '+quote));
 }));
+
+test('Meeting: a completed upload refreshes visible Review rather than leaving stale controls',()=>withPage(async page=>{
+  await page.addInitScript(()=>{
+    const read=File.prototype.text;
+    const awaiting=new Map();
+    File.prototype.text=function(){
+      if(!this.name.startsWith('pending-review'))return read.call(this);
+      return new Promise(resolve=>awaiting.set(this.name,resolve));
+    };
+    window.reviewFileReady=name=>awaiting.has(name);
+    window.finishReviewFile=(name,value)=>awaiting.get(name)(value);
+  });
+  await page.goto(getBase()+'/'+meeting+'/');
+  await createWorkspace(page,'Async review');
+  const quote='Lea will review the handover.';
+  await openManual(page,'2026-12-11',quote);
+  await page.locator('#manual-target').selectOption('new');
+  await page.locator('#manual-title').fill('Review the handover');
+  await page.locator('#manual-state').selectOption('Open');
+  await page.locator('#manual-quote').fill(quote);
+  await submitManual(page);
+  await page.locator('[data-choice]').selectOption('Accept');
+
+  async function uploadWhileReviewing(id,name,value,message,invalidates){
+    await section(page,'New meeting');
+    await page.locator(id).setInputFiles({name,mimeType:'text/plain',buffer:Buffer.from(value)});
+    await page.waitForFunction(n=>window.reviewFileReady(n),name);
+    await section(page,'Review');
+    await page.locator('[data-choice]').waitFor();
+    await page.evaluate(([n,v])=>window.finishReviewFile(n,v),[name,value]);
+    if(invalidates){
+      await page.locator('#notice').getByText(message).waitFor();
+      assert.equal(await page.locator('[data-choice],[data-edit]').count(),0);
+      assert.equal(await page.locator('#apply').isEnabled(),false);
+    }else{
+      await section(page,'New meeting');
+      await page.waitForFunction(v=>document.getElementById('response')?.value===v,value);
+      await section(page,'Review');
+      assert.equal(await page.locator('[data-choice]').inputValue(),'Accept');
+      assert.equal(await page.locator('#apply').isEnabled(),true);
+    }
+  }
+
+  await uploadWhileReviewing('#jsonfile','pending-review-manual.json','Unrelated response',null,false);
+  await uploadWhileReviewing('#textfile','pending-review-notes.txt','Lea will review a different checklist.',/Meeting notes changed/,true);
+  await section(page,'New meeting');
+  const newQuote=await page.locator('#notes').inputValue();
+  await page.locator('#prompt').click();
+  const contextCode=(await page.locator('#promptout').inputValue()).match(/"context":"([^"]+)"/)[1];
+  await page.locator('#response').fill(JSON.stringify({context:contextCode,proposals:[{
+    op:'new',id:'',title:'Review a different checklist',kind:'Action',owner:'Lea',due:'',status:'Open',evidence:newQuote
+  }]}));
+  await page.locator('#import').click();
+  await uploadWhileReviewing('#jsonfile','pending-review-ai.json','New AI response',/AI response changed/,true);
+}));
