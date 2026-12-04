@@ -458,6 +458,10 @@ test('Weekly runbook round trips reviewed settings and rejects other schemas and
   assert.equal(value.value.kind,'aaiaw-weekly-report');
   const headerless = {...profile,headerRow:0};
   assert.equal(core.createWeeklyRunbook(headerless,recipe).diagnostics[0].code,'weekly.headers');
+  for (const [headers,observedHeader] of [[['ID',' id '],'ID'],[['','Count'],'']]) {
+    const ambiguous = {...profile,headerSignature:headers,mappings:[{...profile.mappings[0],observedHeader}]};
+    assert.equal(core.decodeWeeklyRunbook(JSON.stringify({...value.value,profile:ambiguous})).diagnostics[0].code,'weekly.headers');
+  }
   const encoded = JSON.stringify(value.value);
   assert.equal(JSON.stringify(core.decodeWeeklyRunbook(encoded).value),encoded);
   assert.doesNotMatch(encoded, /001/);

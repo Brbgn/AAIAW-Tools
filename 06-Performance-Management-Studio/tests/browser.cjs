@@ -320,7 +320,7 @@ test('Episode 06: offline weekly runbook exports exact KPI counts without touchi
   await page.locator('#weekly-status').getByText(/Runbook loaded/).waitFor();
   await page.locator('#weekly-file').setInputFiles(upload('weekly.csv',fictionalWeek));
   await page.locator('#weekly-status').getByText(/saved layout matches/).waitFor();
-  await page.locator('#weekly-metrics').getByText(/Customer satisfaction: Positive ÷ Surveys/).waitFor();
+  await page.locator('#weekly-metrics').getByText(/Customer satisfaction: sum[(]Positive[)] ÷ sum[(]Surveys[)] × 100/).waitFor();
   assert.equal(await page.locator('#weekly-preview').isEnabled(),false);
   assert.equal(await page.locator('#weekly-result table').count(),0);
   assert.equal(await page.locator('#weekly-export').isVisible(),false);
@@ -384,11 +384,23 @@ test('Episode 06: weekly report clears stale output on drift, bad input or repla
   await select(fictionalWeek);
   await waitGood(); await run();
   await status.getByText(/Preview complete/).waitFor();
-  await select(fictionalWeek.replace('002,A','001,A'));
+  await select(fictionalWeek.replace('001,A,9,10','001,A,5,10'));
   await waitGood();
   assert.equal(await confirm.isChecked(),false);
   assert.equal(await page.locator('#weekly-result table').count(),0);
   await run();
+  await status.getByText(/Preview complete/).waitFor();
+  await page.locator('#weekly-result').getByRole('cell',{name:'50.00',exact:true}).first().waitFor();
+  const aRows=await page.locator('#weekly-result table tbody tr').allTextContents();
+  assert.match(aRows[0],/A.*Customer satisfaction.*50[.]00/);
+  assert.doesNotMatch(aRows.join(' '),/83[.]33/);
+  await select(fictionalWeek.replace('001,A,9,10','001,A,9,0').replace('002,A,1,2','002,A,1,0'));
+  await waitGood(); await run();
+  await status.getByText(/denominator/i).waitFor();
+  assert.equal(await page.locator('#weekly-export').isVisible(),false);
+  assert.equal(await preview.isEnabled(),false);
+  await select(fictionalWeek.replace('002,A','001,A'));
+  await waitGood(); await run();
   await status.getByText(/unique keys/).waitFor();
   assert.equal(await page.locator('#weekly-export').isVisible(),false);
   assert.equal(await preview.isEnabled(),false);
@@ -487,4 +499,19 @@ test('Episode 06: an XLSX weekly runbook only accepts the saved worksheet',()=>w
   await page.locator('#weekly-confirm').check();
   await page.locator('#weekly-preview').click();
   await page.getByRole('region',{name:'Weekly metric results'}).getByRole('cell',{name:'83.33',exact:true}).waitFor();
+}));
+
+
+test('Episode 06: weekly report refuses ambiguous mapped headings without changing standard Studio',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+slug+'/');
+  const runbook=JSON.parse(await downloadWeeklyRunbook(page));
+  for (const header of ['positive','']) {
+    const profile={...runbook.profile,headerSignature:[...runbook.profile.headerSignature],mappings:runbook.profile.mappings.map(m=>({...m}))};
+    profile.headerSignature[3]=header;
+    profile.mappings[3].observedHeader=header;
+    await page.locator('#weekly-runbook').setInputFiles(upload('ambiguous.json',JSON.stringify({...runbook,profile})));
+    await page.locator('#weekly-status').getByText(/unique, nonblank heading/).waitFor();
+    assert.equal(await page.locator('#weekly-file').isEnabled(),false);
+    assert.equal(await page.locator('#apply-workflow').isEnabled(),true);
+  }
 }));

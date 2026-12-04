@@ -15,6 +15,15 @@ namespace AAIAWCore {
       if (profile.value.format !== "json" && profile.value.headerRow === 0) {
         return failure("weekly.headers", "Report runbooks require named headings. Review and confirm the header row in Import.");
       }
+      const heading = (name: string) => name.trim().toLowerCase();
+      const names = new Map<string, number>();
+      for (const header of profile.value.headerSignature) {
+        const name = heading(header);
+        names.set(name, (names.get(name) ?? 0) + 1);
+      }
+      if (profile.value.mappings.some(m => !heading(m.observedHeader) || names.get(heading(m.observedHeader)) !== 1)) {
+        return failure("weekly.headers", "Each mapped column needs a unique, nonblank heading. Rename ambiguous columns and review the mapping in Import.");
+      }
       const recipe = decodeWorkflowRecipe(JSON.stringify(recipeInput));
       if (recipe.status !== "ok") return recipe;
       if (!recipe.value.analysis || recipe.value.outputId === "reference" ||

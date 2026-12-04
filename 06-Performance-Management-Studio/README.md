@@ -18,7 +18,7 @@ The hosted Studio shows section links as their panels become available. Open a f
 
 ### Run this week’s report (current site)
 
-1. In **Workflows**, preview a recipe with KPIs on the freshly mapped input with named headings. Restored projects do not qualify; open and confirm the original export instead. If you have applied manual transformations, reset them and preview again; put any repeatable transformations in the recipe. A recipe that needs a pinned reference cannot be saved as a weekly runbook.
+1. In **Workflows**, preview a recipe with KPIs on the freshly mapped input whose mapped headings are unique and nonblank. Restored projects do not qualify; open and confirm the original export instead. If you have applied manual transformations, reset them and preview again; put any repeatable transformations in the recipe. A recipe that needs a pinned reference cannot be saved as a weekly runbook.
 2. Select **Download report runbook**. This configuration file includes one mapping and one recipe, not source rows. It can contain confidential headings and filter values; save it only in an approved location.
 3. Next week, open **Weekly report** and choose the runbook and the new export. The saved format, worksheet, header row, ordered headings, delimiter and Excel date system still apply. If the layout changed, review a new mapping in **Import** and create a fresh runbook rather than guessing.
 4. Review the mappings, KPI meanings, reporting period and row grain. Matching headers do not tell you whether the definition of a numerator or denominator changed. Confirm the inputs, select **Preview weekly report**, and optionally export the metric rows and counts to Excel.

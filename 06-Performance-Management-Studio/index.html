@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Upjbd5AYiLixwNQJ1noIEwB7EhqBC02EEpduYUW0E3I=' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs='; style-src 'sha256-X44VuQ41j8HZrjdmcQ1TUMwlh6U0hm8PcdiGtBwa/Q4=' 'sha256-UAggeqE8fESYAMmQOVePW+5PbYQXNWzyFV4bqVt2Sek='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zaRbzanEqqmDGHtxqlOnAIVnTem2GNr8DtOlRmogLXs=' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs='; style-src 'sha256-X44VuQ41j8HZrjdmcQ1TUMwlh6U0hm8PcdiGtBwa/Q4=' 'sha256-UAggeqE8fESYAMmQOVePW+5PbYQXNWzyFV4bqVt2Sek='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Performance Management Studio | AAIAW #06</title>
 <!-- BEGIN AAIAW APPEARANCE -->
 <style id="aaiaw-appearance-style">:root {
@@ -374,7 +374,7 @@ main > section { border-radius: 9px; }
 <button type="button" id="workflow-metric-export" disabled>Export workflow metrics Excel</button>
 <div class="studio-example weekly-save">
 <h3>Reuse this report next week</h3>
-<p>Preview a KPI recipe on freshly mapped data with named headings and no reference join. Then download its runbook. This is not available for restored projects or manually transformed inputs. It includes headings, mapping rules, and recipe settings such as filter values, but not imported rows. Save it only to an approved location.</p>
+<p>Preview a KPI recipe on freshly mapped data with unique, nonblank mapped headings and no reference join. Then download its runbook. This is not available for restored projects or manually transformed inputs. It includes headings, mapping rules, and recipe settings such as filter values, but not imported rows. Save it only to an approved location.</p>
 <button type="button" id="weekly-save" disabled>Download report runbook</button>
 </div>
 </section>
@@ -2915,6 +2915,15 @@ var AAIAWCore;
             if (profile.value.format !== "json" && profile.value.headerRow === 0) {
                 return AAIAWCore.failure("weekly.headers", "Report runbooks require named headings. Review and confirm the header row in Import.");
             }
+            const heading = (name) => name.trim().toLowerCase();
+            const names = new Map();
+            for (const header of profile.value.headerSignature) {
+                const name = heading(header);
+                names.set(name, (names.get(name) ?? 0) + 1);
+            }
+            if (profile.value.mappings.some(m => !heading(m.observedHeader) || names.get(heading(m.observedHeader)) !== 1)) {
+                return AAIAWCore.failure("weekly.headers", "Each mapped column needs a unique, nonblank heading. Rename ambiguous columns and review the mapping in Import.");
+            }
             const recipe = AAIAWCore.decodeWorkflowRecipe(JSON.stringify(recipeInput));
             if (recipe.status !== "ok")
                 return recipe;
@@ -4360,8 +4369,10 @@ const AAIAWStoragePreview = (() => {
             if (!d || typeof d !== "object")
                 continue;
             const item = document.createElement("li");
-            const aggregation = d.aggregation === "ratio" ? [header(d.numeratorField), header(d.denominatorField)].filter(Boolean).join(" ÷ ")
-                : [short(d.aggregation), header(d.valueField)].filter(Boolean).join(" ");
+            const numerator = header(d.numeratorField), denominator = header(d.denominatorField);
+            const aggregation = d.aggregation === "ratio" && numerator && denominator ?
+                "sum(" + numerator + ") ÷ sum(" + denominator + ")" + (d.ratioScale === 100 ? " × 100" : "") :
+                [short(d.aggregation), header(d.valueField)].filter(Boolean).join(" ");
             const grain = Array.isArray(d.grain) ? d.grain.map(header).filter(Boolean).join(", ") : "";
             item.textContent = (short(d.name) || "Unnamed KPI") + (aggregation ? ": " + aggregation : "") +
                 (short(d.unit) ? " (" + short(d.unit) + ")" : "") +

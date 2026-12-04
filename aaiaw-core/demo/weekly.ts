@@ -51,8 +51,10 @@
     for (const d of analysis.definitions) {
       if (!d || typeof d !== "object") continue;
       const item = document.createElement("li");
-      const aggregation = d.aggregation === "ratio" ? [header(d.numeratorField), header(d.denominatorField)].filter(Boolean).join(" ÷ ")
-        : [short(d.aggregation), header(d.valueField)].filter(Boolean).join(" ");
+      const numerator = header(d.numeratorField), denominator = header(d.denominatorField);
+      const aggregation = d.aggregation === "ratio" && numerator && denominator ?
+        "sum(" + numerator + ") ÷ sum(" + denominator + ")" + (d.ratioScale === 100 ? " × 100" : "") :
+        [short(d.aggregation), header(d.valueField)].filter(Boolean).join(" ");
       const grain = Array.isArray(d.grain) ? d.grain.map(header).filter(Boolean).join(", ") : "";
       item.textContent = (short(d.name) || "Unnamed KPI") + (aggregation ? ": " + aggregation : "") +
         (short(d.unit) ? " (" + short(d.unit) + ")" : "") +
