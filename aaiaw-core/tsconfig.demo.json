@@ -19,12 +19,14 @@
     "src/export-xlsx.ts",
     "src/ui.ts",
     "src/workflow.ts",
+    "src/weekly-runbook.ts",
     "demo/workflow.ts",
     "demo/dashboard.ts",
     "demo/analytics.ts",
     "demo/transform.ts",
     "demo/mapping.ts",
     "demo/storage.ts",
+    "demo/weekly.ts",
     "demo/boot.ts"
   ]
 }

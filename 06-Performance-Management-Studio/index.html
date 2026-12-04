@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/X159ahfPaP29IKxuAfR2uD4p26bU9ScJsBDpsomr04=' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs='; style-src 'sha256-adwGmxBSgSOO1nDTJ0GSuV1dpL5aiDxRjyXyNO2XgvQ=' 'sha256-UAggeqE8fESYAMmQOVePW+5PbYQXNWzyFV4bqVt2Sek='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Upjbd5AYiLixwNQJ1noIEwB7EhqBC02EEpduYUW0E3I=' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs='; style-src 'sha256-X44VuQ41j8HZrjdmcQ1TUMwlh6U0hm8PcdiGtBwa/Q4=' 'sha256-UAggeqE8fESYAMmQOVePW+5PbYQXNWzyFV4bqVt2Sek='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Performance Management Studio | AAIAW #06</title>
 <!-- BEGIN AAIAW APPEARANCE -->
 <style id="aaiaw-appearance-style">:root {
@@ -225,6 +225,24 @@ main > section { border-radius: 9px; }
   #workflow-report table { min-width: 0; }
   #workflow-report :is(th,td) { min-width: 0; overflow-wrap: anywhere; }
 }
+
+.weekly-save, #weekly-review { margin-top:16px; }
+.weekly-inputs { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px 16px; }
+.weekly-inputs > div { min-width:0; }
+#weekly-review h3 { margin-top:0; }
+#weekly-review pre { max-height:16rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere; }
+#weekly-review summary { cursor:pointer;color:var(--core-blue); }
+#weekly-review label { margin-bottom:8px; }
+#weekly-review input[type=checkbox] { margin-left:0; }
+#weekly-panel .preview:not(:empty) { margin-top:12px; }
+#weekly-panel .weekly-clear { font-size:.875rem;padding:5px 8px; }
+
+#weekly-panel .preview table { width:max-content; }
+#weekly-panel .preview caption { text-align:left;padding:4px 0; }
+#weekly-panel .preview :is(th,td) { min-width:4.5rem; }
+@media (max-width:480px) {
+  #weekly-result :is(th,td):nth-child(2) { width:8rem;max-width:8rem; }
+}
 </style>
 </head>
 <body>
@@ -237,7 +255,7 @@ main > section { border-radius: 9px; }
 <p class="aa-template-note">This is the Core HTML template. Build the project to open the working demo.</p>
 <p>AAIAW Episode #06 · v1.0.2 · Core <span id="version">Loading</span></p>
 <p class="studio-note">Local processing · No automatic persistence · Use fictional or approved data</p>
-<nav class="studio-nav" aria-label="Studio sections"><a href="#import-title">Import</a><a href="#mapping-title" hidden>Map</a><a href="#transform-title" hidden>Transform</a><a href="#analytics-title" hidden>KPIs</a><a href="#workflow-title">Workflows</a><a href="#dashboard-title" hidden>Dashboard</a><a href="#storage-title">Projects</a></nav>
+<nav class="studio-nav" aria-label="Studio sections"><a href="#import-title">Import</a><a href="#mapping-title" hidden>Map</a><a href="#transform-title" hidden>Transform</a><a href="#analytics-title" hidden>KPIs</a><a href="#workflow-title">Workflows</a><a href="#weekly-title">Weekly report</a><a href="#dashboard-title" hidden>Dashboard</a><a href="#storage-title">Projects</a></nav>
 <section class="studio-welcome" aria-labelledby="welcome-title"><h2 id="welcome-title">Start with a fictional example</h2><p>Choose a contact center, sales, or logistics example. Load it, then use Preview workflow to see the metrics the Studio calculates.</p><div class="studio-example">
 <label for="studio-example">Fictional Studio example</label><select id="studio-example"><option value="contact">Contact center</option><option value="sales">Sales</option><option value="logistics">Logistics</option></select>
 <button type="button" id="load-studio-example">Load fictional example</button>
@@ -354,6 +372,38 @@ main > section { border-radius: 9px; }
 <button type="button" id="apply-workflow" disabled>Apply reviewed workflow result</button>
 <button type="button" id="workflow-export" disabled>Export workflow CSV</button>
 <button type="button" id="workflow-metric-export" disabled>Export workflow metrics Excel</button>
+<div class="studio-example weekly-save">
+<h3>Reuse this report next week</h3>
+<p>Preview a KPI recipe on freshly mapped data with named headings and no reference join. Then download its runbook. This is not available for restored projects or manually transformed inputs. It includes headings, mapping rules, and recipe settings such as filter values, but not imported rows. Save it only to an approved location.</p>
+<button type="button" id="weekly-save" disabled>Download report runbook</button>
+</div>
+</section>
+<section id="weekly-panel" aria-labelledby="weekly-title">
+<h2 id="weekly-title">Run this week’s report</h2>
+<p>Reuse a report runbook with one new export. This preview is separate from your working project and does not apply or save anything.</p>
+<div class="weekly-inputs">
+<div><label for="weekly-runbook">1. Report runbook (JSON)</label><input id="weekly-runbook" type="file" accept=".json"></div>
+<div><label for="weekly-file">2. This week’s export</label><input id="weekly-file" type="file" accept=".csv,.tsv,.json,.xlsx" disabled>
+<button type="button" class="weekly-clear" id="weekly-clear" hidden>Clear export</button></div>
+</div>
+<div id="weekly-review" class="studio-example" hidden>
+<h3>3. Review the report inputs</h3>
+<p id="weekly-config"></p>
+<p id="weekly-source-summary" hidden></p>
+<p id="weekly-grouping"></p>
+<ul id="weekly-metrics"></ul>
+<details><summary>Review column mappings and recipe settings</summary><pre id="weekly-details" tabindex="0" role="region" aria-label="Saved mapping and recipe details"></pre></details>
+<p id="weekly-meaning">Matching headings do not prove that the data means the same thing. Check the reporting period, units, row grain, and what each numerator and denominator counts.</p>
+<label><input id="weekly-confirm" type="checkbox" aria-describedby="weekly-meaning" disabled> I checked that this export matches the report definitions.</label>
+<button type="button" id="weekly-preview" disabled>Preview weekly report</button>
+<button type="button" id="weekly-cancel" disabled hidden>Cancel preview</button>
+</div>
+<p id="weekly-status" role="status">Choose a saved runbook to start.</p><p id="weekly-create-link"><a href="#workflow-title">Create a runbook in Workflows</a></p>
+<div id="weekly-result" class="preview"></div>
+<button type="button" id="weekly-export" disabled hidden>Export weekly metrics Excel</button>
+<div id="weekly-chart" class="preview"></div>
+<div id="weekly-scores" class="preview"></div>
+<div id="weekly-trace" class="preview"></div>
 </section>
 <section id="storage-panel" aria-labelledby="storage-title">
 <h2 id="storage-title">Projects and privacy</h2>
@@ -2853,6 +2903,52 @@ var AAIAWCore;
     }
     AAIAWCore.runWorkflow = runWorkflow;
 })(AAIAWCore || (AAIAWCore = {}));
+/** A single-input report configuration, not a project snapshot or a data file. */
+var AAIAWCore;
+(function (AAIAWCore) {
+    AAIAWCore.WEEKLY_RUNBOOK_MAX_BYTES = 2 * 1024 * 1024;
+    function createWeeklyRunbook(profileInput, recipeInput) {
+        try {
+            const profile = AAIAWCore.decodeImportProfile(JSON.stringify(profileInput));
+            if (profile.status !== "ok")
+                return profile;
+            if (profile.value.format !== "json" && profile.value.headerRow === 0) {
+                return AAIAWCore.failure("weekly.headers", "Report runbooks require named headings. Review and confirm the header row in Import.");
+            }
+            const recipe = AAIAWCore.decodeWorkflowRecipe(JSON.stringify(recipeInput));
+            if (recipe.status !== "ok")
+                return recipe;
+            if (!recipe.value.analysis || recipe.value.outputId === "reference" ||
+                recipe.value.steps.some(step => step.operation === "join" || step.inputIds.includes("reference"))) {
+                return AAIAWCore.failure("weekly.scope", "A report runbook requires a KPI recipe with one input and no reference steps.");
+            }
+            return AAIAWCore.success({ kind: "aaiaw-weekly-report", schemaVersion: 1, profile: profile.value, recipe: recipe.value });
+        }
+        catch {
+            return AAIAWCore.failure("weekly.json", "Could not read the runbook configuration.");
+        }
+    }
+    AAIAWCore.createWeeklyRunbook = createWeeklyRunbook;
+    function decodeWeeklyRunbook(text) {
+        if (text.length > AAIAWCore.WEEKLY_RUNBOOK_MAX_BYTES)
+            return AAIAWCore.failure("weekly.size", "The report runbook is too large.");
+        let input;
+        try {
+            input = JSON.parse(text);
+        }
+        catch {
+            return AAIAWCore.failure("weekly.json", "The report runbook is not valid JSON.");
+        }
+        if (!input || typeof input !== "object" || Array.isArray(input) ||
+            !("kind" in input) || input.kind !== "aaiaw-weekly-report" ||
+            !("schemaVersion" in input) || input.schemaVersion !== 1 ||
+            !("profile" in input) || !("recipe" in input) || Object.keys(input).length !== 4) {
+            return AAIAWCore.failure("weekly.schema", "Choose a Studio report runbook (schema 1), not a profile, recipe, or project backup.");
+        }
+        return createWeeklyRunbook(input.profile, input.recipe);
+    }
+    AAIAWCore.decodeWeeklyRunbook = decodeWeeklyRunbook;
+})(AAIAWCore || (AAIAWCore = {}));
 /** Studio workflow panel and fictional, cross-industry examples. */
 const AAIAWWorkflowPreview = (() => {
     function el(id, tag) {
@@ -2864,6 +2960,7 @@ const AAIAWWorkflowPreview = (() => {
     const recipe = el("workflow-json", "textarea"), status = el("workflow-status", "p"), trace = el("workflow-trace", "div"), report = el("workflow-report", "div"), chart = el("workflow-chart", "div"), scores = el("workflow-scores", "div"), run = el("preview-workflow", "button"), apply = el("apply-workflow", "button"), cancel = el("cancel-workflow", "button"), exportButton = el("workflow-export", "button"), metricExport = el("workflow-metric-export", "button"), sample = el("studio-example", "select"), operation = el("workflow-operation", "select"), columns = el("workflow-columns", "input"), rule = el("workflow-rule", "input"), argument = el("workflow-argument", "input"), context = el("workflow-context", "p");
     let dataset, pending, controller, revision = 0;
     let metricReport;
+    const saveWeekly = el("weekly-save", "button");
     const empty = () => ({ schemaVersion: 1, steps: [], outputId: "input" });
     function invalidate() {
         revision++;
@@ -2877,6 +2974,7 @@ const AAIAWWorkflowPreview = (() => {
         scores.replaceChildren();
         AAIAWCore.setPreviewKeyboardRegion(chart);
         apply.disabled = true;
+        saveWeekly.disabled = true;
         cancel.disabled = true;
         exportButton.disabled = true;
         metricExport.disabled = true;
@@ -2895,6 +2993,21 @@ const AAIAWWorkflowPreview = (() => {
     }
     function decoded() { const r = AAIAWCore.decodeWorkflowRecipe(recipe.value); if (r.status !== "ok")
         status.textContent = r.diagnostics.map(d => d.message).join(" "); return r; }
+    function weeklyRunbook() {
+        const profile = AAIAWMappingPreview.getProfile();
+        if (!profile || !pending?.analysis || !AAIAWTransformPreview.isOriginalMappedInput())
+            return;
+        const r = AAIAWCore.decodeWorkflowRecipe(recipe.value);
+        if (r.status !== "ok")
+            return;
+        const checked = AAIAWCore.createWeeklyRunbook(profile, r.value);
+        return checked.status === "ok" ? checked.value : undefined;
+    }
+    saveWeekly.addEventListener("click", () => {
+        const value = weeklyRunbook();
+        if (value)
+            AAIAWCore.downloadLocalFile(JSON.stringify(value), "application/json", "aaiaw-report-runbook.json");
+    });
     function addStep() {
         const r = decoded();
         if (r.status !== "ok")
@@ -2990,7 +3103,7 @@ const AAIAWWorkflowPreview = (() => {
         source.dispatchEvent(new Event("change"));
         AAIAWTransformPreview.clearReference();
         AAIAWMappingPreview.showProfile(profile.value);
-        AAIAWTransformPreview.setDataset(normalized.value);
+        AAIAWTransformPreview.setDataset(normalized.value, true);
         setRecipe({ schemaVersion: 1, steps: [{ operation: "validate", inputIds: ["input"], outputId: "checked", parameters: { required: example.ids, uniqueKeys: ["record_id"], strict: true } }], outputId: "checked",
             analysis: { definitions: example.definitions, options: { groupBy: ["team"], independentRowsConfirmed: false, missingGroupPolicy: "error" }, cap: 100 } });
         status.textContent = example.label + " loaded with an explicit fictional mapping and example KPI recipe. Review, then preview.";
@@ -3020,6 +3133,7 @@ const AAIAWWorkflowPreview = (() => {
         pending = r.value;
         apply.disabled = false;
         exportButton.disabled = false;
+        saveWeekly.disabled = !weeklyRunbook();
         AAIAWCore.renderReportTable(trace, { name: "Workflow steps", headers: ["Step", "Operation", "Input rows", "Output rows", "Notices"], rows: r.value.trace.map(s => [s.step, s.operation, s.inputRows, s.outputRows, s.notices.map(n => n.message).join(" ")]) }, 12);
         const data = AAIAWCore.datasetReport(r.value.dataset);
         if (data.status === "ok")
@@ -3486,7 +3600,7 @@ const AAIAWTransformPreview = (() => {
         return found;
     }
     const panel = el("transform-panel", "section"), column = el("transform-column", "select"), operator = el("filter-op", "select"), value = el("filter-value", "input"), sort = el("sort-direction", "select"), status = el("transform-status", "p"), summary = el("quality-report", "div"), preview = el("transform-preview", "div"), selected = el("selected-columns", "div"), required = el("required-key", "input"), rightKey = el("right-key", "select"), pinnedLabel = el("pinned-label", "p"), joinMode = el("join-mode", "select"), cardinality = el("join-cardinality", "select"), exportButton = el("export-csv", "button"), excelButton = el("export-xlsx", "button");
-    let initial, current, pinned, serial = 0;
+    let initial, current, pinned, serial = 0, fromConfirmedMapping = false;
     function showError(result) { status.textContent = result.diagnostics.map(d => d.message).join(" "); }
     function options(select, columns, previous) {
         select.replaceChildren();
@@ -3571,7 +3685,8 @@ const AAIAWTransformPreview = (() => {
         render(keepKpiSettings);
         status.textContent = current.rows.length + " rows · " + current.columns.length + " fields. " + result.diagnostics.map(d => d.message).join(" ");
     }
-    function setDataset(dataset) {
+    function setDataset(dataset, confirmedMapping = false) {
+        fromConfirmedMapping = !!dataset && confirmedMapping;
         initial = dataset ? { ...dataset, id: "preview-" + (++serial) } : undefined;
         current = initial;
         render();
@@ -3690,7 +3805,7 @@ const AAIAWTransformPreview = (() => {
         AAIAWCore.downloadLocalFile(result.value, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "aaiaw-normalized-data.xlsx");
         status.textContent = "Excel export prepared. " + result.diagnostics.map(d => d.message).join(" ");
     });
-    return { setDataset, getDataset: () => current, getReference: () => pinned, clearReference, applyWorkflow: (dataset) => commit(AAIAWCore.success(dataset)) };
+    return { setDataset, getDataset: () => current, isOriginalMappedInput: () => fromConfirmedMapping && initial === current, getReference: () => pinned, clearReference, applyWorkflow: (dataset) => commit(AAIAWCore.success(dataset)) };
 })();
 /** Mapping demonstration UI; presets are application examples, not Core assumptions. */
 const AAIAWMappingPreview = (() => {
@@ -3909,7 +4024,7 @@ const AAIAWMappingPreview = (() => {
         profileText.value = JSON.stringify(accepted, null, 2);
         download.disabled = false;
         renderDataset(normalized.value, normalized.diagnostics);
-        AAIAWTransformPreview.setDataset(normalized.value);
+        AAIAWTransformPreview.setDataset(normalized.value, true);
     }
     function loadProfile() {
         invalidate();
@@ -4196,6 +4311,290 @@ const AAIAWStoragePreview = (() => {
         status.textContent = "Backup restored into memory. Save explicitly under a new ID, or load a saved project before replacing it.";
     }));
     sync();
+})();
+/** Isolated preview: never replaces the working dataset, recipe or project. */
+(() => {
+    function control(id, tag) {
+        const node = document.getElementById("weekly-" + id);
+        if (!node || node.tagName.toLowerCase() !== tag)
+            throw new Error("Missing weekly report control: " + id);
+        return node;
+    }
+    const runbookFile = control("runbook", "input"), source = control("file", "input"), clearSource = control("clear", "button"), sourceSummary = control("source-summary", "p"), review = control("review", "div"), config = control("config", "p"), grouping = control("grouping", "p"), metrics = control("metrics", "ul"), details = control("details", "pre"), confirm = control("confirm", "input"), preview = control("preview", "button"), cancel = control("cancel", "button"), status = control("status", "p"), createLink = control("create-link", "p"), trace = control("trace", "div"), results = control("result", "div"), chart = control("chart", "div"), scores = control("scores", "div"), exportButton = control("export", "button");
+    let runbook, table;
+    let report, revision = 0, controller;
+    function clearResults() {
+        revision++;
+        controller?.abort();
+        controller = undefined;
+        report = undefined;
+        for (const region of [trace, results, chart, scores]) {
+            region.replaceChildren();
+            AAIAWCore.setPreviewKeyboardRegion(region);
+        }
+        exportButton.hidden = exportButton.disabled = true;
+        cancel.hidden = cancel.disabled = true;
+    }
+    function updateButtons() {
+        confirm.disabled = !table || !!controller;
+        preview.disabled = !(runbook && table && confirm.checked) || !!controller;
+    }
+    function explain(result) {
+        return result.diagnostics.map(item => item.message).join(" ");
+    }
+    function describe(value) {
+        const p = value.profile;
+        config.textContent = p.format.toUpperCase() + (p.format === "xlsx" ? ", worksheet " + p.sheet : "") +
+            (p.format === "json" ? ", object keys" : p.headerRow ? ", header row " + p.headerRow : ", no header row") +
+            " · " + p.mappings.length + " mapped field" + (p.mappings.length === 1 ? "" : "s") +
+            " · " + value.recipe.steps.length + " workflow step" + (value.recipe.steps.length === 1 ? "" : "s");
+        metrics.replaceChildren();
+        // Imported recipes are deeply checked against the actual output schema during preview.
+        const short = (v) => typeof v === "string" ? v.slice(0, 100) : "";
+        const header = (v) => short(v) && (p.mappings.find(m => m.targetFieldId === v)?.observedHeader || short(v));
+        const analysis = value.recipe.analysis;
+        const groupBy = Array.isArray(analysis.options.groupBy) ? analysis.options.groupBy.map(header).filter(Boolean).join(", ") : "";
+        grouping.textContent = "Group by: " + (groupBy || "no groups specified") +
+            (value.recipe.steps.length ? " · Check the workflow steps below before confirming." : "");
+        for (const d of analysis.definitions) {
+            if (!d || typeof d !== "object")
+                continue;
+            const item = document.createElement("li");
+            const aggregation = d.aggregation === "ratio" ? [header(d.numeratorField), header(d.denominatorField)].filter(Boolean).join(" ÷ ")
+                : [short(d.aggregation), header(d.valueField)].filter(Boolean).join(" ");
+            const grain = Array.isArray(d.grain) ? d.grain.map(header).filter(Boolean).join(", ") : "";
+            item.textContent = (short(d.name) || "Unnamed KPI") + (aggregation ? ": " + aggregation : "") +
+                (short(d.unit) ? " (" + short(d.unit) + ")" : "") +
+                (grain ? " · Row grain: " + grain : "") +
+                (d.expression ? " · Review the expression below." : "");
+            metrics.append(item);
+        }
+        details.textContent = JSON.stringify({ mappings: p.mappings, recipe: value.recipe }, null, 2);
+    }
+    runbookFile.addEventListener("change", async () => {
+        clearResults();
+        runbook = table = undefined;
+        confirm.checked = false;
+        source.value = "";
+        sourceSummary.hidden = clearSource.hidden = true;
+        source.disabled = review.hidden = true;
+        createLink.hidden = false;
+        metrics.replaceChildren();
+        details.textContent = "";
+        updateButtons();
+        const current = revision, file = runbookFile.files?.[0];
+        if (!file) {
+            status.textContent = "Choose a saved runbook to start.";
+            return;
+        }
+        if (file.size > AAIAWCore.WEEKLY_RUNBOOK_MAX_BYTES) {
+            status.textContent = "The report runbook is too large.";
+            return;
+        }
+        status.textContent = "Reading the report runbook…";
+        try {
+            const text = await file.text();
+            if (current !== revision)
+                return;
+            const decoded = AAIAWCore.decodeWeeklyRunbook(text);
+            if (decoded.status !== "ok") {
+                status.textContent = explain(decoded);
+                return;
+            }
+            runbook = decoded.value;
+            describe(runbook);
+            source.disabled = review.hidden = false;
+            createLink.hidden = true;
+            status.textContent = "Runbook loaded. Choose this week’s export.";
+        }
+        catch {
+            if (current === revision)
+                status.textContent = "Could not read the report runbook.";
+        }
+    });
+    async function checkSource() {
+        clearResults();
+        table = undefined;
+        confirm.checked = false;
+        updateButtons();
+        const file = source.files?.[0], saved = runbook;
+        sourceSummary.hidden = true;
+        clearSource.hidden = !file;
+        if (!saved || !file) {
+            status.textContent = "Choose this week’s export.";
+            return;
+        }
+        const current = revision, active = new AbortController();
+        controller = active;
+        status.textContent = "Checking the export against the saved mapping…";
+        try {
+            const p = saved.profile;
+            const inspected = await AAIAWCore.inspectFile(file, { signal: active.signal, ...(p.delimiter ? { delimiter: p.delimiter } : {}) });
+            if (current !== revision)
+                return;
+            if (inspected.status !== "ok") {
+                status.textContent = explain(inspected);
+                return;
+            }
+            const session = inspected.value, sheets = session.sheets.filter(sheet => sheet.name === p.sheet);
+            if (session.format !== p.format || sheets.length !== 1) {
+                status.textContent = "The file format or worksheet changed. Use the original format and worksheet, or review the mapping in Import.";
+                return;
+            }
+            const read = await session.readSelection(sheets[0].id, active.signal);
+            if (current !== revision)
+                return;
+            if (read.status !== "ok") {
+                status.textContent = explain(read);
+                return;
+            }
+            const checked = AAIAWCore.checkProfileDrift(read.value, p);
+            if (checked.status !== "ok") {
+                status.textContent = explain(checked);
+                return;
+            }
+            table = read.value;
+            sourceSummary.textContent = file.name + " · " + table.rows.length + " raw rows";
+            sourceSummary.hidden = false;
+            status.textContent = "The saved layout matches. Review the report inputs before previewing." +
+                (checked.diagnostics.length ? " " + explain(checked) : "") +
+                (sheets[0].hidden ? " The saved worksheet is hidden in this workbook." : "");
+        }
+        catch {
+            if (current === revision)
+                status.textContent = "Could not check the export. Try opening the file in Import.";
+        }
+        finally {
+            if (current === revision) {
+                controller = undefined;
+                updateButtons();
+            }
+        }
+    }
+    source.addEventListener("change", () => void checkSource());
+    clearSource.addEventListener("click", () => {
+        source.value = "";
+        void checkSource();
+        source.focus();
+    });
+    confirm.addEventListener("change", () => {
+        if (!confirm.checked) {
+            clearResults();
+            status.textContent = "Confirm the report inputs before previewing.";
+        }
+        updateButtons();
+    });
+    preview.addEventListener("click", async () => {
+        if (!runbook || !table || !confirm.checked || controller)
+            return;
+        clearResults();
+        const current = revision, active = new AbortController();
+        controller = active;
+        updateButtons();
+        cancel.hidden = cancel.disabled = false;
+        status.textContent = "Running the weekly preview. No project data will change.";
+        try {
+            const normalized = AAIAWCore.applyImportProfile(table, runbook.profile, "weekly-input");
+            if (normalized.status !== "ok") {
+                status.textContent = explain(normalized);
+                return;
+            }
+            const result = await AAIAWCore.runWorkflow(JSON.stringify(runbook.recipe), normalized.value, undefined, {
+                signal: active.signal, yieldBetweenSteps: () => new Promise(resolve => setTimeout(resolve, 0))
+            });
+            if (current !== revision)
+                return;
+            if (result.status !== "ok") {
+                status.textContent = result.status === "cancelled" ? "Preview cancelled. Nothing was changed." : explain(result);
+                return;
+            }
+            const value = result.value;
+            if (!value.analysis || !value.configuration) {
+                status.textContent = "The recipe did not produce a KPI report.";
+                return;
+            }
+            const definitions = value.configuration.definitions;
+            const built = AAIAWCore.analysisReport(value.analysis, definitions);
+            if (built.status !== "ok") {
+                status.textContent = explain(built);
+                return;
+            }
+            const precision = new Map(definitions.map(item => [item.id, item.precision]));
+            const valueColumn = built.value.headers.indexOf("Value"), metricColumn = built.value.headers.indexOf("Metric ID");
+            const displayColumns = ["Group", "Metric", "Value", "Unit", "Numerator", "Denominator", "Status"];
+            const indices = displayColumns.map(name => built.value.headers.indexOf(name));
+            const displayRows = built.value.rows.map(row => indices.map(index => {
+                const cell = row[index] ?? null;
+                return index === valueColumn && typeof cell === "number" ? cell.toFixed(precision.get(String(row[metricColumn])) ?? 2) : cell;
+            }));
+            AAIAWCore.setPreviewKeyboardRegion(results, "Weekly metric results");
+            AAIAWCore.renderReportTable(results, { name: "Weekly metrics", headers: displayColumns, rows: displayRows });
+            if (value.trace.length) {
+                AAIAWCore.setPreviewKeyboardRegion(trace, "Weekly report workflow steps");
+                AAIAWCore.renderReportTable(trace, { name: "Workflow steps", headers: ["Step", "Operation", "Input rows", "Output rows", "Notices"],
+                    rows: value.trace.map(s => [s.step, s.operation, s.inputRows, s.outputRows, s.notices.map(n => n.message).join(" ")]) }, 12);
+            }
+            const model = AAIAWCore.metricChart(value.analysis, definitions[0]);
+            if (model.status === "ok") {
+                AAIAWCore.setPreviewKeyboardRegion(chart, "Weekly metric chart");
+                AAIAWCore.renderMetricChart(chart, model.value);
+                const chartValues = chart.querySelector(".preview");
+                if (chartValues)
+                    AAIAWCore.setPreviewKeyboardRegion(chartValues, "Weekly chart values");
+            }
+            if (value.scores) {
+                const labels = new Map(value.analysis.groups.map(g => [g.key, g.labels.map(String).join(" / ") || "All rows"]));
+                AAIAWCore.setPreviewKeyboardRegion(scores, "Weekly weighted scores");
+                AAIAWCore.renderReportTable(scores, { name: "Weighted scorecard (%)", headers: ["Group", "Score"],
+                    rows: value.scores.map(s => [labels.get(s.key) ?? "All rows", s.score]) });
+            }
+            report = built.value;
+            exportButton.hidden = exportButton.disabled = false;
+            status.textContent = "Preview complete: " + value.dataset.rows.length + " output rows. Nothing was applied or saved. " +
+                [explain(normalized), explain(result)].filter(Boolean).join(" ");
+        }
+        catch {
+            if (current === revision) {
+                clearResults();
+                confirm.checked = false;
+                updateButtons();
+                status.textContent = "The report preview could not finish. Nothing was changed.";
+            }
+        }
+        finally {
+            if (current === revision) {
+                controller = undefined;
+                cancel.hidden = cancel.disabled = true;
+                confirm.checked = false;
+                updateButtons();
+            }
+        }
+    });
+    cancel.addEventListener("click", () => controller?.abort());
+    exportButton.addEventListener("click", async () => {
+        if (!report)
+            return;
+        const current = revision;
+        exportButton.disabled = true;
+        try {
+            const result = await AAIAWCore.exportReportXlsx(report);
+            if (current !== revision)
+                return;
+            if (result.status !== "ok") {
+                status.textContent = explain(result);
+                return;
+            }
+            AAIAWCore.downloadLocalFile(result.value, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "aaiaw-weekly-metrics.xlsx");
+        }
+        catch {
+            if (current === revision)
+                status.textContent = "Could not prepare the Excel report.";
+        }
+        finally {
+            if (current === revision)
+                exportButton.disabled = false;
+        }
+    });
 })();
 /** Fictional foundation smoke demo, not a production Studio. */
 (() => {

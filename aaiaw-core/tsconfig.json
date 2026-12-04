@@ -31,6 +31,7 @@
     "src/reports.ts",
     "src/export-xlsx.ts",
     "src/ui.ts",
-    "src/workflow.ts"
+    "src/workflow.ts",
+    "src/weekly-runbook.ts"
   ]
 }

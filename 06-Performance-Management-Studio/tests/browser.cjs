@@ -105,15 +105,15 @@ test('Episode 06: section navigation only links to available panels',()=>withPag
   await page.goto(getBase()+'/'+slug+'/');
   const nav=page.getByRole('navigation',{name:'Studio sections'});
   const labels=()=>nav.getByRole('link').allTextContents();
-  assert.deepEqual(await labels(),['Import','Workflows','Projects']);
+  assert.deepEqual(await labels(),['Import','Workflows','Weekly report','Projects']);
   await page.getByRole('button',{name:'Load fictional example'}).click();
-  assert.deepEqual(await labels(),['Import','Transform','KPIs','Workflows','Projects']);
+  assert.deepEqual(await labels(),['Import','Transform','KPIs','Workflows','Weekly report','Projects']);
   await nav.getByRole('link',{name:'Transform',exact:true}).click();
   assert.equal(new URL(page.url()).hash,'#transform-title');
   await page.locator('#metric-grain').selectOption('record_id');
   await page.getByRole('button',{name:'Calculate metrics',exact:true}).click();
   await nav.getByRole('link',{name:'Dashboard',exact:true}).waitFor();
-  assert.deepEqual(await labels(),['Import','Transform','KPIs','Workflows','Dashboard','Projects']);
+  assert.deepEqual(await labels(),['Import','Transform','KPIs','Workflows','Weekly report','Dashboard','Projects']);
   await page.getByLabel('Metric name',{exact:true}).fill('Changed fictional metric');
   assert.equal(await nav.getByRole('link',{name:'Dashboard',exact:true}).count(),0);
 
@@ -121,11 +121,11 @@ test('Episode 06: section navigation only links to available panels',()=>withPag
     name:'fictional.csv',mimeType:'text/csv',buffer:Buffer.from('Agent ID;Positive;Surveys\n001;9;10\n002;1;2\n')
   });
   await nav.getByRole('link',{name:'Map',exact:true}).waitFor();
-  assert.deepEqual(await labels(),['Import','Map','Workflows','Projects']);
+  assert.deepEqual(await labels(),['Import','Map','Workflows','Weekly report','Projects']);
   await page.locator('#header-row').fill('1');
   await page.locator('#header-row').dispatchEvent('change');
   await page.getByRole('button',{name:'Confirm and normalize',exact:true}).click();
-  assert.deepEqual(await labels(),['Import','Map','Transform','KPIs','Workflows','Projects']);
+  assert.deepEqual(await labels(),['Import','Map','Transform','KPIs','Workflows','Weekly report','Projects']);
 
   const hiddenTargets=await nav.getByRole('link').evaluateAll(links=>links.filter(link=>{
     const target=document.getElementById(new URL(link.href).hash.slice(1));
@@ -291,4 +291,200 @@ test('Episode 06: incomplete KPI settings block save and backup with an explanat
   assert.equal(await metric.inputValue(),'');
   assert.equal(confirmations,0);
   assert.equal(downloads,0);
+}));
+
+const fictionalWeek = 'Agent ID,Team,Positive,Surveys,Contacts,Hours\n001,A,9,10,20,4\n002,A,1,2,18,6\n003,B,6,10,10,2\n004,B,4,10,12,4';
+const upload = (name, data) => ({name,mimeType:'application/octet-stream',buffer:Buffer.from(data)});
+
+async function downloadWeeklyRunbook(page) {
+  await page.getByRole('button',{name:'Load fictional example'}).click();
+  assert.equal(await page.locator('#weekly-save').isEnabled(),false);
+  await page.getByRole('button',{name:'Preview workflow',exact:true}).click();
+  await page.locator('#workflow-status').getByText(/Preview complete/).waitFor();
+  const download=page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download report runbook'}).click();
+  const file=await download;
+  assert.equal(file.suggestedFilename(),'aaiaw-report-runbook.json');
+  return require('node:fs/promises').readFile(await file.path(),'utf8');
+}
+
+test('Episode 06: offline weekly runbook exports exact KPI counts without touching the working project',()=>withPage(async(page,context)=>{
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(path.join(root,slug,'index.html')).href);
+  const runbook=await downloadWeeklyRunbook(page);
+  assert.deepEqual(Object.keys(JSON.parse(runbook)).sort(),['kind','profile','recipe','schemaVersion']);
+  assert.doesNotMatch(runbook, /fictional_sample|001|data:application/);
+  const priorRecipe=await page.locator('#workflow-json').inputValue();
+  const priorData=await page.locator('#transform-preview').textContent();
+  await page.locator('#weekly-runbook').setInputFiles(upload('weekly.json',runbook));
+  await page.locator('#weekly-status').getByText(/Runbook loaded/).waitFor();
+  await page.locator('#weekly-file').setInputFiles(upload('weekly.csv',fictionalWeek));
+  await page.locator('#weekly-status').getByText(/saved layout matches/).waitFor();
+  await page.locator('#weekly-metrics').getByText(/Customer satisfaction: Positive ÷ Surveys/).waitFor();
+  assert.equal(await page.locator('#weekly-preview').isEnabled(),false);
+  assert.equal(await page.locator('#weekly-result table').count(),0);
+  assert.equal(await page.locator('#weekly-export').isVisible(),false);
+  await page.locator('#weekly-confirm').focus();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.locator('#weekly-preview').evaluate(el=>document.activeElement===el),true);
+  await page.keyboard.press('Enter');
+  await page.locator('#weekly-status').getByText(/Preview complete: 4 output rows/).waitFor();
+  const results=page.getByRole('region',{name:'Weekly metric results'});
+  const row=results.getByRole('row').filter({hasText:'Customer satisfaction'}).filter({hasText:'83.33'});
+  assert.equal(await row.getByRole('cell',{name:'83.33',exact:true}).count(),1);
+  assert.equal(await page.locator('#workflow-json').inputValue(),priorRecipe);
+  assert.equal(await page.locator('#transform-preview').textContent(),priorData);
+  assert.match(await page.locator('#storage-mode').textContent(),/Storage disabled/);
+  const exported=page.waitForEvent('download');
+  await page.locator('#weekly-export').click();
+  const file=await exported;
+  assert.equal(file.suggestedFilename(),'aaiaw-weekly-metrics.xlsx');
+  const bytes=await require('node:fs/promises').readFile(await file.path());
+  const workbook=await page.evaluate(async data=>{
+    const opened=await AAIAWCore.inspectFile(new File([Uint8Array.from(data)],'weekly.xlsx'));
+    if(opened.status!=='ok')throw Error('Cannot open output workbook');
+    const table=await opened.value.readSelection(opened.value.sheets[0].id);
+    if(table.status!=='ok')throw Error('Cannot read output sheet');
+    const headers=table.value.rows[0].cells.map(cell=>String(cell.raw));
+    const rows=table.value.rows.slice(1).map(row=>Object.fromEntries(headers.map((h,i)=>[h,row.cells[i]?.raw])));
+    const row=rows.find(row=>row.Group==='A'&&row['Metric ID']==='csat');
+    return [Number(row.Value),Number(row.Numerator),Number(row.Denominator),Number(row.Included)];
+  },Array.from(bytes));
+  assert.ok(Math.abs(workbook[0] - 10/12*100)<1e-8);
+  assert.deepEqual(workbook.slice(1),[10,12,2]);
+},{viewport:{width:360,height:800}}));
+
+test('Episode 06: weekly report clears stale output on drift, bad input or replacement',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+slug+'/');
+  const runbook=await downloadWeeklyRunbook(page);
+  const status=page.locator('#weekly-status'),source=page.locator('#weekly-file');
+  const confirm=page.locator('#weekly-confirm'),preview=page.locator('#weekly-preview');
+  const selectReport=()=>page.locator('#weekly-runbook').setInputFiles(upload('weekly.json',runbook));
+  const select=data=>source.setInputFiles(upload('same-name.csv',data));
+  const waitGood=()=>status.getByText(/saved layout matches/).waitFor();
+  const run=async()=>{await confirm.check();await preview.click();};
+  await selectReport();
+  await select(fictionalWeek);
+  await waitGood();
+  await run();
+  await status.getByText(/Preview complete/).waitFor();
+  for (const data of [
+    fictionalWeek.replace('Surveys','Sent'),
+    fictionalWeek.replace('Positive,Surveys','Surveys,Positive'),
+    fictionalWeek.replace('Hours','Hours,Added')])
+  {
+    await select(data);
+    await status.getByText(/Column headers or their order changed/).waitFor();
+    assert.equal(await page.locator('#weekly-export').isVisible(),false);
+    assert.equal(await page.locator('#weekly-result table').count(),0);
+    assert.equal(await confirm.isChecked(),false);
+    assert.equal(await preview.isEnabled(),false);
+  }
+  await select(fictionalWeek);
+  await waitGood(); await run();
+  await status.getByText(/Preview complete/).waitFor();
+  await select(fictionalWeek.replace('002,A','001,A'));
+  await waitGood();
+  assert.equal(await confirm.isChecked(),false);
+  assert.equal(await page.locator('#weekly-result table').count(),0);
+  await run();
+  await status.getByText(/unique keys/).waitFor();
+  assert.equal(await page.locator('#weekly-export').isVisible(),false);
+  assert.equal(await preview.isEnabled(),false);
+  await page.locator('#weekly-runbook').setInputFiles(upload('bad.json','{}'));
+  await status.getByText(/Choose a Studio report runbook/).waitFor();
+  assert.equal(await source.isEnabled(),false);
+  assert.equal(await page.locator('#weekly-review').isVisible(),false);
+  assert.equal(await page.locator('#weekly-result table').count(),0);
+}));
+
+test('Episode 06: weekly report review and results fit both themes at a narrow width',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+slug+'/');
+  const runbook=await downloadWeeklyRunbook(page);
+  await page.getByRole('link',{name:'Weekly report',exact:true}).click();
+  await page.locator('#weekly-runbook').setInputFiles(upload('weekly.json',runbook));
+  await page.locator('#weekly-file').setInputFiles(upload('weekly.csv',fictionalWeek));
+  await page.locator('#weekly-status').getByText(/saved layout matches/).waitFor();
+  await page.locator('#weekly-review summary').click();
+  await page.locator('#weekly-confirm').check();
+  await page.locator('#weekly-preview').click();
+  await page.locator('#weekly-status').getByText(/Preview complete/).waitFor();
+  for(const theme of ['light','dark']){
+    const toggle=page.getByRole('button',{name:'Switch to '+theme+' theme'});
+    if(await toggle.count()) await toggle.click();
+    assert.equal(await page.locator('html').getAttribute('data-aaiaw-theme'),theme);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+    assert.ok(await page.locator('#weekly-result').evaluate(el=>el.scrollWidth>el.clientWidth));
+    assert.equal(await page.locator('#weekly-result').getAttribute('tabindex'),'0');
+  }
+},{viewport:{width:360,height:800},colorScheme:'dark'}));
+
+test('Episode 06: a restored standard project cannot create a weekly runbook or invalidate an independent preview',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+slug+'/');
+  const runbook=await downloadWeeklyRunbook(page);
+  await page.locator('#weekly-runbook').setInputFiles(upload('weekly.json',runbook));
+  await page.locator('#weekly-file').setInputFiles(upload('this-week.csv',fictionalWeek));
+  await page.locator('#weekly-status').getByText(/saved layout matches/).waitFor();
+  await page.locator('#weekly-confirm').check();
+  await page.locator('#weekly-preview').click();
+  await page.locator('#weekly-status').getByText(/Preview complete/).waitFor();
+
+  // Save a transformed dataset, with its original mapping metadata, through the real backup flow.
+  await page.locator('#transform-column').selectOption('team');
+  await page.locator('#filter-value').fill('A');
+  await page.locator('#apply-filter').click();
+  await page.locator('#transform-status').getByText(/2 rows/).waitFor();
+  const backupStarted=page.waitForEvent('download');
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('#download-backup').click();
+  const backup=await backupStarted;
+  await page.locator('#backup-file').setInputFiles(await backup.path());
+  await page.locator('#backup-preview').getByText(/Validated backup/).waitFor();
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('#restore-backup').click();
+  await page.locator('#storage-status').getByText(/Backup restored into memory/).waitFor();
+  assert.equal(await page.locator('#weekly-export').isVisible(),true);
+  assert.match(await page.locator('#weekly-status').textContent(),/4 output rows/);
+
+  await page.locator('#workflow-file').setInputFiles(upload('recipe.json',JSON.stringify(JSON.parse(runbook).recipe)));
+  await page.locator('#workflow-status').getByText(/Recipe loaded for review/).waitFor();
+  await page.locator('#preview-workflow').click();
+  await page.locator('#workflow-status').getByText(/Preview complete: 2 output rows/).waitFor();
+  assert.equal(await page.locator('#weekly-save').isEnabled(),false);
+}));
+
+test('Episode 06: an XLSX weekly runbook only accepts the saved worksheet',()=>withPage(async(page,context)=>{
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(path.join(root,slug,'index.html')).href);
+  const csvRunbook=JSON.parse(await downloadWeeklyRunbook(page));
+  const fixture=await page.evaluate(async ({runbook,csv})=>{
+    const make=async name=>{
+      const parsed=AAIAWCore.parseDelimited(csv,'fictional.csv','csv',',');
+      const rows=parsed.value.rows.map(row=>row.cells.map((cell,i)=>row.sourceRow>1&&i>1?Number(cell.raw):cell.raw));
+      const x=await AAIAWCore.exportReportXlsx({name,headers:rows[0],rows:rows.slice(1)});
+      if(x.status!=='ok')throw Error('Could not build sample XLSX');
+      const zip=await JSZip.loadAsync(x.value);
+      const workbook=await zip.file('xl/workbook.xml').async('string');
+      zip.file('xl/workbook.xml',workbook.replace('name="Report"','name="'+name+'"'));
+      return zip.generateAsync({type:'uint8array'});
+    };
+    const exact=await make('Weekly data'), wrong=await make('Other worksheet');
+    const opened=await AAIAWCore.inspectFile(new File([exact],'weekly.xlsx'));
+    const table=await opened.value.readSelection(opened.value.sheets[0].id);
+    const profile=AAIAWCore.createImportProfile(table.value,1,runbook.profile.mappings.map(m=>({id:m.targetFieldId,label:m.observedHeader,required:true})),runbook.profile.mappings);
+    if(profile.status!=='ok')throw Error('Could not create fixture mapping');
+    return {exact:Array.from(exact),wrong:Array.from(wrong),runbook:JSON.stringify({...runbook,profile:profile.value})};
+  },{runbook:csvRunbook,csv:fictionalWeek});
+  await page.locator('#weekly-runbook').setInputFiles(upload('weekly.json',fixture.runbook));
+  await page.locator('#weekly-status').getByText(/Runbook loaded/).waitFor();
+  await page.locator('#weekly-file').setInputFiles(upload('weekly.xlsx',fixture.wrong));
+  await page.locator('#weekly-status').getByText(/file format or worksheet changed/).waitFor();
+  assert.equal(await page.locator('#weekly-confirm').isEnabled(),false);
+  await page.locator('#weekly-file').setInputFiles(upload('weekly.xlsx',fixture.exact));
+  await page.locator('#weekly-status').getByText(/saved layout matches/).waitFor();
+  await page.locator('#weekly-config').getByText(/worksheet Weekly data/).waitFor();
+  await page.locator('#weekly-confirm').check();
+  await page.locator('#weekly-preview').click();
+  await page.getByRole('region',{name:'Weekly metric results'}).getByRole('cell',{name:'83.33',exact:true}).waitFor();
 }));

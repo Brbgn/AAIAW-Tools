@@ -109,3 +109,21 @@ main > section { border-radius: 9px; }
   #workflow-report table { min-width: 0; }
   #workflow-report :is(th,td) { min-width: 0; overflow-wrap: anywhere; }
 }
+
+.weekly-save, #weekly-review { margin-top:16px; }
+.weekly-inputs { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px 16px; }
+.weekly-inputs > div { min-width:0; }
+#weekly-review h3 { margin-top:0; }
+#weekly-review pre { max-height:16rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere; }
+#weekly-review summary { cursor:pointer;color:var(--core-blue); }
+#weekly-review label { margin-bottom:8px; }
+#weekly-review input[type=checkbox] { margin-left:0; }
+#weekly-panel .preview:not(:empty) { margin-top:12px; }
+#weekly-panel .weekly-clear { font-size:.875rem;padding:5px 8px; }
+
+#weekly-panel .preview table { width:max-content; }
+#weekly-panel .preview caption { text-align:left;padding:4px 0; }
+#weekly-panel .preview :is(th,td) { min-width:4.5rem; }
+@media (max-width:480px) {
+  #weekly-result :is(th,td):nth-child(2) { width:8rem;max-width:8rem; }
+}

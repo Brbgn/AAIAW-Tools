@@ -9,7 +9,7 @@ const AAIAWTransformPreview=(()=>{
     summary=el("quality-report","div"),preview=el("transform-preview","div"),selected=el("selected-columns","div"),
     required=el("required-key","input"),rightKey=el("right-key","select"),pinnedLabel=el("pinned-label","p"),
     joinMode=el("join-mode","select"),cardinality=el("join-cardinality","select"),exportButton=el("export-csv","button"),excelButton=el("export-xlsx","button");
-  let initial:AAIAWCore.Dataset|undefined,current:AAIAWCore.Dataset|undefined,pinned:AAIAWCore.Dataset|undefined,serial=0;
+  let initial:AAIAWCore.Dataset|undefined,current:AAIAWCore.Dataset|undefined,pinned:AAIAWCore.Dataset|undefined,serial=0,fromConfirmedMapping=false;
   function showError(result:AAIAWCore.Result<unknown>){status.textContent=result.diagnostics.map(d=>d.message).join(" ");}
   function options(select:HTMLSelectElement,columns:readonly AAIAWCore.Column[],previous:string){
     select.replaceChildren();
@@ -50,7 +50,8 @@ const AAIAWTransformPreview=(()=>{
     if(result.status!=="ok"){showError(result);return;}
     current=result.value;render(keepKpiSettings);status.textContent=current.rows.length+" rows · "+current.columns.length+" fields. "+result.diagnostics.map(d=>d.message).join(" ");
   }
-  function setDataset(dataset?:AAIAWCore.Dataset){
+  function setDataset(dataset?:AAIAWCore.Dataset,confirmedMapping=false){
+    fromConfirmedMapping=!!dataset&&confirmedMapping;
     initial=dataset?{...dataset,id:"preview-"+(++serial)}:undefined;current=initial;render();
     status.textContent=current?current.rows.length+" rows ready for processing.":"";
   }
@@ -115,5 +116,5 @@ const AAIAWTransformPreview=(()=>{
     AAIAWCore.downloadLocalFile(result.value,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","aaiaw-normalized-data.xlsx");
     status.textContent="Excel export prepared. "+result.diagnostics.map(d=>d.message).join(" ");
   });
-  return {setDataset,getDataset:()=>current,getReference:()=>pinned,clearReference,applyWorkflow:(dataset:AAIAWCore.Dataset)=>commit(AAIAWCore.success(dataset))};
+  return {setDataset,getDataset:()=>current,isOriginalMappedInput:()=>fromConfirmedMapping&&initial===current,getReference:()=>pinned,clearReference,applyWorkflow:(dataset:AAIAWCore.Dataset)=>commit(AAIAWCore.success(dataset))};
 })();

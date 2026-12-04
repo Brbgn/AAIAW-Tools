@@ -1,5 +1,9 @@
 # Performance Management Studio changelog
 
+## Unreleased
+
+- Bundle one reviewed KPI recipe and mapping in a local report runbook. Preview the next export with layout and KPI meaning checks without changing the working project.
+
 ## 1.0.2
 
 - Save and restore valid KPI settings even before calculating. Do not save stale results; explain when unfinished settings block saving or backing up.

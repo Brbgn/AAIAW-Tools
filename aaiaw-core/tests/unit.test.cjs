@@ -446,3 +446,33 @@ test('Public episode artifact exactly matches pinned Core build',()=>{
   execFileSync(process.execPath,[path.join(root,'scripts/build-demo.mjs')]);
   assert.equal(read('.build/public-studio.html'),generated);
 });
+
+test('Weekly runbook round trips reviewed settings and rejects other schemas and reference inputs', () => {
+  const raw = core.parseDelimited('ID,Count\n001,10', 'example.csv', 'csv', ',').value;
+  const profile = core.createImportProfile(raw, 1, [{id:'record_id',label:'ID',required:true}], [
+    {sourceColumnId:'column-1',observedHeader:'ID',targetFieldId:'record_id',type:'text'}
+  ]).value;
+  const recipe = {schemaVersion:1,steps:[],outputId:'input',analysis:{definitions:[{id:'visits'}],options:{},cap:100}};
+  const value = core.createWeeklyRunbook(profile, recipe);
+  assert.equal(value.status,'ok');
+  assert.equal(value.value.kind,'aaiaw-weekly-report');
+  const headerless = {...profile,headerRow:0};
+  assert.equal(core.createWeeklyRunbook(headerless,recipe).diagnostics[0].code,'weekly.headers');
+  const encoded = JSON.stringify(value.value);
+  assert.equal(JSON.stringify(core.decodeWeeklyRunbook(encoded).value),encoded);
+  assert.doesNotMatch(encoded, /001/);
+  const unsupported=[
+    ['{','weekly.json'],
+    [' '.repeat(core.WEEKLY_RUNBOOK_MAX_BYTES+1),'weekly.size'],
+    [JSON.stringify(profile),'weekly.schema'],
+    [JSON.stringify({...value.value,schemaVersion:2}),'weekly.schema'],
+    [JSON.stringify({...value.value,rows:[]}),'weekly.schema']
+  ];
+  for (const [data,code] of unsupported) assert.equal(core.decodeWeeklyRunbook(data).diagnostics[0].code,code);
+  for (const changed of [
+    {...recipe,outputId:'reference'},
+    {...recipe,outputId:'checked',steps:[{operation:'validate',inputIds:['reference'],outputId:'checked',parameters:{required:[],uniqueKeys:[],strict:true}}]},
+    {...recipe,steps:[{operation:'join',inputIds:['input','reference'],outputId:'joined',parameters:{leftKey:'record_id',rightKey:'record_id',mode:'inner',cardinality:'one-to-one'}}]},
+    {schemaVersion:1,steps:[],outputId:'input'}
+  ]) assert.equal(core.createWeeklyRunbook(profile,changed).diagnostics[0].code,'weekly.scope');
+});
