@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZiQVNyIUKRF17jEYCHWMge4xYn5So7v0gCihx0PxfG8=' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs='; style-src 'sha256-X44VuQ41j8HZrjdmcQ1TUMwlh6U0hm8PcdiGtBwa/Q4=' 'sha256-UAggeqE8fESYAMmQOVePW+5PbYQXNWzyFV4bqVt2Sek='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZiQVNyIUKRF17jEYCHWMge4xYn5So7v0gCihx0PxfG8=' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs='; style-src 'sha256-Aax6FPnVyRaDElPIKqsLtGACzr3euWy8bSSeD7QRgsc=' 'sha256-A2BeKLQgJ07idCcxG16Iyo20+4OoCnWgdSmY0UM6nIg='; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Performance Management Studio | AAIAW #06</title>
 <!-- BEGIN AAIAW APPEARANCE -->
 <style id="aaiaw-appearance-style">:root {
   --aa-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --aa-field-label-size:.84rem; --aa-comparison-heading-size:1.125rem;
   --aa-bg:#0a192d; --aa-surface:#112941; --aa-raised:#183451; --aa-hover:#234561;
   --aa-ink:#f1f7ff; --aa-muted:#bbd0e5; --aa-subtle:#99b2ca;
   --aa-border:#466681; --aa-focus:#9acaff; --aa-link:#9acaff;
@@ -36,6 +37,13 @@
   outline:3px solid var(--aa-focus); outline-offset:3px;
 }
 :root[data-aaiaw-theme] :is(button,input,select,textarea) { font-family:var(--aa-font); }
+/* Text-entry size is independent of the smaller label surrounding a field. */
+:root[data-aaiaw-theme] :is(input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="date"], input[type="file"], select, textarea) {
+  font-size:1rem;
+}
+input[type="file"]::file-selector-button { font:inherit; }
+/* A numbered prefix is part of the heading, not a caption or badge. */
+:is(h2,h3) > .aa-step-number { font:inherit; color:var(--aa-accent); margin-inline-end:.25em; }
 .aa-masthead { display:block; border-bottom:1px solid var(--aa-border); background:var(--aa-bg); }
 .aa-masthead-inner {
   box-sizing:border-box; width:min(calc(100% - 2rem),69rem); min-height:60px; padding-block:8px;
@@ -137,7 +145,8 @@ th, td { padding: 6px 10px; text-align: left; border: 1px solid #375573; max-wid
 .mapping-hint { color: #bbd0e5; font-size: .9rem; overflow-wrap: anywhere; }
 #mapping-panel button { margin: 8px 8px 4px 0; }
 #mapping-panel button:disabled { opacity: .5; cursor: not-allowed; }
-textarea { display: block; width: 100%; max-width: 100%; font: 14px/1.5 monospace; color: #f1f7ff; background: #0a192d; border: 1px solid #375573; border-radius: 6px; padding: 8px; }
+textarea { display: block; width: 100%; max-width: 100%; font: 1rem/1.5 var(--aa-font); color: #f1f7ff; background: #0a192d; border: 1px solid #375573; border-radius: 6px; padding: 8px; }
+#profile-json, #workflow-json { font-family:ui-monospace, SFMono-Regular, Consolas, monospace; }
 #mapping-status { overflow-wrap: anywhere; }
 
 #transform-panel button { margin: 8px 8px 4px 0; }

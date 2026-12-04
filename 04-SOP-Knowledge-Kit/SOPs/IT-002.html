@@ -2,6 +2,7 @@
 <!-- BEGIN AAIAW APPEARANCE -->
 <style id="aaiaw-appearance-style">:root {
   --aa-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --aa-field-label-size:.84rem; --aa-comparison-heading-size:1.125rem;
   --aa-bg:#0a192d; --aa-surface:#112941; --aa-raised:#183451; --aa-hover:#234561;
   --aa-ink:#f1f7ff; --aa-muted:#bbd0e5; --aa-subtle:#99b2ca;
   --aa-border:#466681; --aa-focus:#9acaff; --aa-link:#9acaff;
@@ -30,6 +31,13 @@
   outline:3px solid var(--aa-focus); outline-offset:3px;
 }
 :root[data-aaiaw-theme] :is(button,input,select,textarea) { font-family:var(--aa-font); }
+/* Text-entry size is independent of the smaller label surrounding a field. */
+:root[data-aaiaw-theme] :is(input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="date"], input[type="file"], select, textarea) {
+  font-size:1rem;
+}
+input[type="file"]::file-selector-button { font:inherit; }
+/* A numbered prefix is part of the heading, not a caption or badge. */
+:is(h2,h3) > .aa-step-number { font:inherit; color:var(--aa-accent); margin-inline-end:.25em; }
 .aa-masthead { display:block; border-bottom:1px solid var(--aa-border); background:var(--aa-bg); }
 .aa-masthead-inner {
   box-sizing:border-box; width:min(calc(100% - 2rem),69rem); min-height:60px; padding-block:8px;

@@ -254,3 +254,51 @@ test('Theme preference leaves Meeting Tracker workspace data untouched and print
   assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(255, 255, 255)');
   assert.equal(await page.locator('#brief').isVisible(),true);
 }, {colorScheme:'dark'}));
+
+test('Shared typesetting: numbered section prefixes inherit the heading and form values stay readable', async () => withPage(async page => {
+  const size = locator => locator.evaluate(el => getComputedStyle(el).fontSize);
+  const routes = new Map(registry.map(app => [app.episode, getBase()+'/'+app.slug+'/']));
+  for (const width of [360, 1440]) {
+    await page.setViewportSize({width,height:900});
+    for (const episode of [7, 8]) {
+      await page.goto(routes.get(episode));
+      for (const theme of ['dark','light']) {
+        await page.emulateMedia({colorScheme:theme});
+        await page.locator('html[data-aaiaw-theme="'+theme+'"]').waitFor({state:'attached'});
+        const markers = await page.locator('h2 > .aa-step-number').evaluateAll(nodes => nodes.map(el => {
+          const vars = node => {const css=getComputedStyle(node); return [css.fontFamily, css.fontSize, css.fontWeight, css.lineHeight];};
+          return [vars(el), vars(el.parentElement), /^\s/.test(el.nextSibling?.textContent ?? '')];
+        }));
+        assert.equal(markers.length,3);
+        for (const [prefix,heading,spaced] of markers) {
+          assert.deepEqual(prefix,heading);
+          assert.equal(spaced,true,'number and heading need a real word separator');
+        }
+        assert.equal(await size(page.locator(episode===7?'#b-0-label':'#opening')), '16px');
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),true);
+      }
+    }
+  }
+  await page.goto(routes.get(3));
+  assert.equal(await size(page.locator('#search')),'16px');
+  await page.goto(routes.get(5));
+  assert.equal(await size(page.locator('#workspace')),'16px');
+  await page.goto(routes.get(6));
+  assert.equal(await size(page.locator('#workflow-json')),'16px');
+  assert.match(await page.locator('#workflow-json').evaluate(el=>getComputedStyle(el).fontFamily),/monospace/);
+  const fileTypography=await page.locator('#source-file').evaluate(el=>{
+    const input=getComputedStyle(el),button=getComputedStyle(el,'::file-selector-button');
+    return [input.fontSize,button.fontSize,input.fontFamily,button.fontFamily];
+  });
+  assert.equal(fileTypography[0],'16px');
+  if (fileTypography[1]) {
+    assert.equal(fileTypography[0],fileTypography[1]);
+    assert.equal(fileTypography[2],fileTypography[3]);
+  }
+  await page.goto(routes.get(8));
+  await page.locator('#load-example').click();
+  assert.equal(await size(page.locator('#due-1')),'16px');
+  assert.equal(await size(page.locator('#brief')),'16px');
+  assert.equal(await size(page.locator('.result-card h3').first()),'18px');
+  assert.equal(await page.getByRole('heading',{name:'02 Add known deadlines',exact:true}).count(),1);
+}));
