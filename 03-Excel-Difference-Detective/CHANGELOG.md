@@ -1,5 +1,9 @@
 # Excel Difference Detective changelog
 
+## Unreleased
+
+- Optionally match on two shared columns when one ID repeats, preserving exact key text and the default single-column report.
+
 ## 1.2.0
 
 - Compare equivalent decimal-comma values in selected CSV columns without changing record IDs or the original values in reports.

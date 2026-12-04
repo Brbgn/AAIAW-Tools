@@ -194,3 +194,186 @@ test('Excel: canonical episode path and sample resources', async () => withPage(
   await page.locator('#resultsArea').waitFor();
   await counts(page,[6,4,8,11]);
 }));
+
+const encodeCSV=rows=>rows.map(row=>row.map(cell=>'"'+String(cell).replace(/"/g,'""')+'"').join(',')).join('\n');
+async function usePairKey(page,first,second){
+  const firstKey=page.locator('#keyField'),toggle=page.locator('#useSecondKey');
+  await page.waitForFunction(()=>!document.getElementById('keyField').disabled);
+  await firstKey.selectOption(first);
+  await toggle.check();
+  await page.locator('#secondKeyField').selectOption(second);
+}
+
+test('Excel: offline two-column keys preserve exact strings, handle reordered data and export reversible tuples',()=>withPage(async(page,context)=>{
+  await context.route(/^https?:\/\//,route=>route.abort());
+  await page.goto(pathToFileURL(path.join(root,excel,'index.html')).href);
+  await context.setOffline(true);
+  const oldRows=[['K','Jan',10],['K','Feb',20],['A|B','C',1],['A','B|C',2],['001','Dec',3],['1','Dec',4],
+    ['a','Dec',5],['A','Dec',6],['X Y','Dec',7],['X  Y','Dec',8],['=reference','north,\n"Q"',30],['Shift','Jan',40]];
+  const newRows=oldRows.map(([id,month,amount])=>[month==='Jan'&&id==='Shift'?'Feb':month,
+    ['K','A|B','=reference','X Y','X  Y'].includes(id)&&month!=='Feb'?amount+1:amount,id]).reverse();
+  await setPair(page,csvFile('old.csv',encodeCSV([['Employee ID','Month','Amount'],...oldRows])),
+    csvFile('new.csv',encodeCSV([[' month ','AMOUNT','EMPLOYEE  ID'],...newRows])));
+  await ready(page);
+  assert.equal(await page.locator('#useSecondKey').isChecked(),false);
+  assert.equal(await page.locator('#secondKeyField').isVisible(),false);
+  await usePairKey(page,'Employee ID','Month');
+  await compare(page);
+  await counts(page,[1,1,5,5]);
+  await page.locator('#details').getByText(/Unchanged across compared fields: 6/).waitFor();
+  await page.locator('#details').getByText(/Matched on “Employee ID” \+ “Month”/).waitFor();
+  assert.equal(await page.getByLabel('First ID column',{exact:true}).inputValue(),'Employee ID');
+  const spaced=await page.locator('#rowsBody tr').evaluateAll(rows=>rows
+    .map(row=>row.querySelector('.key-part-value')).filter(node=>node?.textContent?.startsWith('X'))
+    .map(node=>({text:node.innerText,whiteSpace:getComputedStyle(node).whiteSpace})));
+  assert.deepEqual(spaced.sort((a,b)=>a.text.length-b.text.length),[
+    {text:'X Y',whiteSpace:'pre-wrap'},{text:'X  Y',whiteSpace:'pre-wrap'}
+  ]);
+  await page.locator('#search').fill('north');
+
+  assert.equal(await page.locator('#rowsBody tr').count(),1);
+  assert.match(await page.locator('#rowsBody tr').textContent(),/Employee ID: =referenceMonth: north/);
+
+  const downloaded=page.waitForEvent('download');await page.locator('#exportBtn').click();
+  const file=await downloaded;
+  const rows=JSON.parse(execFileSync('python3',['-c',
+    'import csv,json,sys; print(json.dumps(list(csv.reader(open(sys.argv[1],encoding="utf-8-sig",newline="")))))',
+    await file.path()],{encoding:'utf8'}));
+  assert.deepEqual(rows[0],['Type','Record ID','Field','Original value','Updated value']);
+  assert.deepEqual(JSON.parse(rows[1][4]),['Employee ID','Month']);
+  const report=rows.slice(2).map(([type,key,field,before,after])=>[type,JSON.parse(key),field,before,after]);
+  const changed=Object.fromEntries(report.filter(row=>row[0]==='changed').map(row=>[JSON.stringify(row[1]),row.slice(2)]));
+  assert.deepEqual(changed,{
+    [JSON.stringify(['=reference','north,\n"Q"'])]:['AMOUNT','30','31'],
+    [JSON.stringify(['A|B','C'])]:['AMOUNT','1','2'],
+    [JSON.stringify(['K','Jan'])]:['AMOUNT','10','11'],
+    [JSON.stringify(['X Y','Dec'])]:['AMOUNT','7','8'],
+    [JSON.stringify(['X  Y','Dec'])]:['AMOUNT','8','9']
+  });
+
+  const rawIds=[['001','Jan',10],['1','Jan',20]], flipped=[['1','Jan',21],['001','Jan',10]];
+  await setPair(page,csvFile('raw.csv',encodeCSV([['ID','Month','Amount'],...rawIds])),
+    csvFile('raw-new.csv',encodeCSV([['ID','Month','Amount'],...flipped])));
+  await usePairKey(page,'ID','Month');
+  await compare(page);
+  await counts(page,[0,0,1,1]);
+  await page.locator('#rowsBody').getByText('ID: 1',{exact:true}).waitFor();
+},{viewport:{width:360,height:800}}));
+
+test('Excel: two-column matching flags blanks and duplicate pairs, not duplicate individual values',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+excel+'/');
+  const valid='ID,Period,Amount\nA,Jan,1\nA,Feb,2\nB,Jan,3';
+  const next=csvFile('updated.csv',valid);
+  await setPair(page,csvFile('original.csv',valid),next);
+  await usePairKey(page,'ID','Period');
+  await compare(page);
+  await counts(page,[0,0,0,0]);
+  for(const [text,expected] of [
+    ['ID,Period,Amount\nA,Jan,1\nA,Jan,2',/duplicate two-column key.*rows 2 and 3/],
+    ['ID,Period,Amount\nA,   ,1',/row 2.*blank or unavailable.*Period/],
+    ['ID,Period,Amount\n,Jan,1',/row 2.*blank or unavailable.*ID/]
+  ]){
+    await page.locator('#oldFile').setInputFiles(csvFile('bad.csv',text));
+    await usePairKey(page,'ID','Period');
+    await page.locator('#compareBtn').click();
+    await page.locator('#status').getByText(expected).waitFor();
+    assert.equal(await page.locator('#resultsArea').isVisible(),false);
+  }
+  const keyOnly=csvFile('keys.csv','ID,Period\nA,Jan\nA,Feb');
+  await setPair(page,keyOnly,keyOnly);
+  await usePairKey(page,'ID','Period');
+  await compare(page);
+  await counts(page,[0,0,0,0]);
+  await page.locator('#details').getByText(/Unchanged across compared fields: 0.*Unverified matching records: 2/).waitFor();
+  assert.equal(await page.locator('#rowsBody tr').count(),2);
+}));
+
+test('Excel: two-column options prevent stale exports, comparisons and numeric settings',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+excel+'/');
+  const sample=csvFile('keys.csv','ID,Period,Amount\nA,01,100');
+  await setPair(page,sample,sample);await compare(page);
+  await page.getByText('CSV number formats',{exact:true}).click();
+  const original=page.getByRole('group',{name:'Original CSV'});
+  await original.getByRole('checkbox',{name:'Period',exact:true}).check();
+  await original.getByRole('checkbox',{name:'Amount',exact:true}).check();
+  await page.locator('#useSecondKey').check();
+  assert.equal(await page.locator('#compareBtn').isDisabled(),true);
+  assert.equal(await page.locator('#exportBtn').isVisible(),false);
+  assert.deepEqual(await page.locator('#secondKeyField option').evaluateAll(options=>options.map(x=>x.value)),['','Period','Amount']);
+  await page.locator('#secondKeyField').selectOption('Period');
+  assert.equal(await original.getByRole('checkbox',{name:'Period',exact:true}).count(),0);
+  assert.equal(await original.getByRole('checkbox',{name:'Amount',exact:true}).isChecked(),true);
+  await compare(page);
+  await page.locator('#keyField').selectOption('Period');
+  assert.equal(await page.locator('#secondKeyField').inputValue(),'');
+  assert.equal(await page.locator('#compareBtn').isDisabled(),true);
+  await page.locator('#keyField').selectOption('ID');
+  await page.locator('#useSecondKey').uncheck();
+  assert.equal(await original.getByRole('checkbox',{name:'Period',exact:true}).isChecked(),false);
+  await usePairKey(page,'ID','Period');
+  await compare(page);
+  await page.locator('#newFile').setInputFiles(csvFile('keys.csv','ID\nA'));
+  await page.locator('#status').getByText(/need two matching columns/).waitFor();
+  assert.equal(await page.locator('#useSecondKey').isChecked(),true);
+  assert.equal(await page.locator('#compareBtn').isDisabled(),true);
+  assert.equal(await page.locator('#exportBtn').isVisible(),false);
+  await page.locator('#useSecondKey').uncheck();
+  await compare(page);
+  await page.locator('#demoBtn').click();
+  assert.equal(await page.locator('#useSecondKey').isChecked(),false);
+  await counts(page,[6,4,8,11]);
+  await page.locator('#details').getByText(/Unchanged across compared fields: 63/).waitFor();
+}));
+
+test('Excel: two-column XLSX keys reject errors and unavailable formulas without interpreting display zeros',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+excel+'/');
+  const book=async mode=>({
+    name:'keys.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer:Buffer.from(await page.evaluate(async mode=>{
+      const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+      const zip=new JSZip();
+      zip.file('xl/workbook.xml','<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets><sheet name="Projects" r:id="r1"/></sheets></workbook>');
+      zip.file('xl/_rels/workbook.xml.rels','<Relationships><Relationship Id="r1" Type="'+rel+'/worksheet" Target="worksheets/sheet1.xml"/></Relationships>');
+      zip.file('xl/styles.xml','<styleSheet xmlns="'+ns+'"><numFmts count="1"><numFmt numFmtId="164" formatCode="000"/></numFmts><cellXfs count="2"><xf numFmtId="0"/><xf numFmtId="164" applyNumberFormat="1"/></cellXfs></styleSheet>');
+      const text=(ref,value)=>'<c r="'+ref+'" t="inlineStr"><is><t>'+value+'</t></is></c>';
+      const error='<c r="B2" t="e"><f>NA()</f><v>#N/A</v></c>';
+      const unavailable='<c r="B2"><f>1+1</f></c>';
+      zip.file('xl/worksheets/sheet1.xml','<worksheet xmlns="'+ns+'"><sheetData>'+
+        '<row r="1">'+text('A1','ID')+text('B1','Period')+text('C1','Amount')+'</row>'+
+        '<row r="2">'+text('A2','001')+(mode==='error'?error:mode==='formula'?unavailable:text('B2','#N/A'))+'<c r="C2"><v>10</v></c></row>'+
+        '<row r="3"><c r="A3" s="1"><v>1</v></c>'+text('B3','#N/A')+'<c r="C3"><v>20</v></c></row></sheetData></worksheet>');
+      return Array.from(await zip.generateAsync({type:'uint8array'}));
+    },mode))
+  });
+  const next=csvFile('next.csv','ID,Period,Amount\n1,#N/A,21\n001,#N/A,10');
+  await setPair(page,await book('valid'),next);
+  await usePairKey(page,'ID','Period');await compare(page);
+  await counts(page,[0,0,1,1]);
+  assert.match(await page.locator('#rowsBody tr').textContent(),/ID: 1Period: #N\/AAmount2021/);
+  for(const mode of ['error','formula']){
+    await page.locator('#oldFile').setInputFiles(await book(mode));
+    await usePairKey(page,'ID','Period');
+    await page.locator('#compareBtn').click();
+    await page.locator('#status').getByText(/row 2.*unavailable value in "Period"/).waitFor();
+    assert.equal(await page.locator('#resultsArea').isVisible(),false);
+  }
+}));
+
+test('Excel: a spreadsheet error is never a single-column record ID',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+excel+'/');
+  const actual=await page.evaluate(async()=>{
+    const zip=new JSZip();
+    zip.file('xl/workbook.xml','<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Projects" r:id="r1"/></sheets></workbook>');
+    zip.file('xl/_rels/workbook.xml.rels','<Relationships><Relationship Id="r1" Type="x/worksheet" Target="worksheets/sheet1.xml"/></Relationships>');
+    zip.file('xl/worksheets/sheet1.xml','<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>ID</t></is></c><c r="C1" t="inlineStr"><is><t>Value</t></is></c></row><row r="2"><c r="A2" t="e"><f>NA()</f><v>#N/A</v></c><c r="C2"><v>10</v></c></row></sheetData></worksheet>');
+    return Array.from(await zip.generateAsync({type:'uint8array'}));
+  });
+  const literal=csvFile('text.csv','ID,Value\n#N/A,10');
+  await setPair(page,literal,literal);await compare(page);
+  await counts(page,[0,0,0,0]);
+  await page.locator('#oldFile').setInputFiles({name:'invalid.xlsx',mimeType:'application/octet-stream',buffer:Buffer.from(actual)});
+  await ready(page);
+  await page.locator('#compareBtn').click();
+  await page.locator('#status').getByText(/unavailable ID values, including row 2/).waitFor();
+  assert.equal(await page.locator('#resultsArea').isVisible(),false);
+}));
