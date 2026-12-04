@@ -150,7 +150,7 @@ const AAIAWMappingPreview=(()=>{
     if(normalized.status!=="ok") {fail(normalized);return;}
     accepted=profile.value;profileText.value=JSON.stringify(accepted,null,2);download.disabled=false;
     renderDataset(normalized.value,normalized.diagnostics);
-    AAIAWTransformPreview.setDataset(normalized.value);
+    AAIAWTransformPreview.setDataset(normalized.value,true);
   }
   function loadProfile() {
     invalidate();

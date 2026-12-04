@@ -126,7 +126,7 @@
 <p class="aa-template-note">This is the Core HTML template. Build the project to open the working demo.</p>
 <p>Data pipeline preview | Version <span id="version">Loading</span></p>
 <p class="studio-note">Engineering candidate · Use fictional data only · No automatic persistence</p>
-<nav class="studio-nav" aria-label="Studio sections"><a href="#import-title">Import</a><a href="#mapping-title" hidden>Map</a><a href="#transform-title" hidden>Transform</a><a href="#analytics-title" hidden>KPIs</a><a href="#workflow-title">Workflows</a><a href="#dashboard-title" hidden>Dashboard</a><a href="#storage-title">Projects</a></nav>
+<nav class="studio-nav" aria-label="Studio sections"><a href="#import-title">Import</a><a href="#mapping-title" hidden>Map</a><a href="#transform-title" hidden>Transform</a><a href="#analytics-title" hidden>KPIs</a><a href="#workflow-title">Workflows</a><a href="#weekly-title">Weekly report</a><a href="#dashboard-title" hidden>Dashboard</a><a href="#storage-title">Projects</a></nav>
 <section aria-labelledby="preview-title">
 <h2 id="preview-title">Standalone build check</h2>
 <p>Run the foundation check to verify this local build. Then try importing a fictional CSV, TSV, JSON or XLSX file. Files stay in memory unless you save a project or download a backup.</p>
@@ -248,6 +248,38 @@
 <button type="button" id="apply-workflow" disabled>Apply reviewed workflow result</button>
 <button type="button" id="workflow-export" disabled>Export workflow CSV</button>
 <button type="button" id="workflow-metric-export" disabled>Export workflow metrics Excel</button>
+<div class="studio-example weekly-save">
+<h3>Reuse this report next week</h3>
+<p>Preview a KPI recipe on freshly mapped data with unique, nonblank mapped headings and no reference join. Then download its runbook. This is not available for restored projects or manually transformed inputs. It includes headings, mapping rules, and recipe settings such as filter values, but not imported rows. Save it only to an approved location.</p>
+<button type="button" id="weekly-save" disabled>Download report runbook</button>
+</div>
+</section>
+<section id="weekly-panel" aria-labelledby="weekly-title">
+<h2 id="weekly-title">Run this week’s report</h2>
+<p>Reuse a report runbook with one new export. This preview is separate from your working project and does not apply or save anything.</p>
+<div class="weekly-inputs">
+<div><label for="weekly-runbook">1. Report runbook (JSON)</label><input id="weekly-runbook" type="file" accept=".json"></div>
+<div><label for="weekly-file">2. This week’s export</label><input id="weekly-file" type="file" accept=".csv,.tsv,.json,.xlsx" disabled>
+<button type="button" class="weekly-clear" id="weekly-clear" hidden>Clear export</button></div>
+</div>
+<div id="weekly-review" class="studio-example" hidden>
+<h3>3. Review the report inputs</h3>
+<p id="weekly-config"></p>
+<p id="weekly-source-summary" hidden></p>
+<p id="weekly-grouping"></p>
+<ul id="weekly-metrics"></ul>
+<details><summary>Review column mappings and recipe settings</summary><pre id="weekly-details" tabindex="0" role="region" aria-label="Saved mapping and recipe details"></pre></details>
+<p id="weekly-meaning">Matching headings do not prove that the data means the same thing. Check the reporting period, units, row grain, and what each numerator and denominator counts.</p>
+<label><input id="weekly-confirm" type="checkbox" aria-describedby="weekly-meaning" disabled> I checked that this export matches the report definitions.</label>
+<button type="button" id="weekly-preview" disabled>Preview weekly report</button>
+<button type="button" id="weekly-cancel" disabled hidden>Cancel preview</button>
+</div>
+<p id="weekly-status" role="status">Choose a saved runbook to start.</p><p id="weekly-create-link"><a href="#workflow-title">Create a runbook in Workflows</a></p>
+<div id="weekly-result" class="preview"></div>
+<button type="button" id="weekly-export" disabled hidden>Export weekly metrics Excel</button>
+<div id="weekly-chart" class="preview"></div>
+<div id="weekly-scores" class="preview"></div>
+<div id="weekly-trace" class="preview"></div>
 </section>
 <section id="storage-panel" aria-labelledby="storage-title">
 <h2 id="storage-title">Projects and privacy</h2>

@@ -11,12 +11,13 @@ const AAIAWWorkflowPreview=(()=>{
     rule=el("workflow-rule","input"),argument=el("workflow-argument","input"),context=el("workflow-context","p");
   let dataset:AAIAWCore.Dataset|undefined,pending:AAIAWCore.WorkflowRun|undefined,controller:AbortController|undefined,revision=0;
   let metricReport:AAIAWCore.ReportTable|undefined;
+  const saveWeekly=el("weekly-save","button");
   const empty=():AAIAWCore.WorkflowRecipe=>({schemaVersion:1,steps:[],outputId:"input"});
   function invalidate(){
     revision++;controller?.abort();controller=undefined;pending=undefined;metricReport=undefined;
     trace.replaceChildren();report.replaceChildren();chart.replaceChildren();scores.replaceChildren();
     AAIAWCore.setPreviewKeyboardRegion(chart);
-    apply.disabled=true;cancel.disabled=true;exportButton.disabled=true;metricExport.disabled=true;run.disabled=!dataset;
+    apply.disabled=true;saveWeekly.disabled=true;cancel.disabled=true;exportButton.disabled=true;metricExport.disabled=true;run.disabled=!dataset;
   }
   function setDataset(value?:AAIAWCore.Dataset){
     dataset=value;invalidate();context.textContent=value?"Working input: "+value.rows.length+" rows · "+value.columns.map(c=>c.id).join(", "):"Import and confirm data, or load a fictional example.";
@@ -26,6 +27,18 @@ const AAIAWWorkflowPreview=(()=>{
     invalidate();recipe.value=JSON.stringify(value,null,2);status.textContent="Recipe ready for review.";
   }
   function decoded(){const r=AAIAWCore.decodeWorkflowRecipe(recipe.value);if(r.status!=="ok")status.textContent=r.diagnostics.map(d=>d.message).join(" ");return r;}
+  function weeklyRunbook(){
+    const profile=AAIAWMappingPreview.getProfile();
+    if(!profile||!pending?.analysis||!AAIAWTransformPreview.isOriginalMappedInput())return;
+    const r=AAIAWCore.decodeWorkflowRecipe(recipe.value);
+    if(r.status!=="ok")return;
+    const checked=AAIAWCore.createWeeklyRunbook(profile,r.value);
+    return checked.status==="ok"?checked.value:undefined;
+  }
+  saveWeekly.addEventListener("click",()=>{
+    const value=weeklyRunbook();
+    if(value)AAIAWCore.downloadLocalFile(JSON.stringify(value),"application/json","aaiaw-report-runbook.json");
+  });
   function addStep(){
     const r=decoded();if(r.status!=="ok")return;
     if(r.value.steps.length>=AAIAWCore.WORKFLOW_LIMITS.steps){status.textContent="Recipe is limited to 12 steps.";return;}
@@ -84,7 +97,7 @@ const AAIAWWorkflowPreview=(()=>{
     const source=el("source-file","input");source.value="";source.dispatchEvent(new Event("change"));
     AAIAWTransformPreview.clearReference();
     AAIAWMappingPreview.showProfile(profile.value);
-    AAIAWTransformPreview.setDataset(normalized.value);
+    AAIAWTransformPreview.setDataset(normalized.value,true);
     setRecipe({schemaVersion:1,steps:[{operation:"validate",inputIds:["input"],outputId:"checked",parameters:{required:example.ids,uniqueKeys:["record_id"],strict:true}}],outputId:"checked",
       analysis:{definitions:example.definitions,options:{groupBy:["team"],independentRowsConfirmed:false,missingGroupPolicy:"error"},cap:100}});
     status.textContent=example.label+" loaded with an explicit fictional mapping and example KPI recipe. Review, then preview.";
@@ -99,6 +112,7 @@ const AAIAWWorkflowPreview=(()=>{
     controller=undefined;run.disabled=false;cancel.disabled=true;
     if(r.status!=="ok"){status.textContent=r.status==="cancelled"?"Workflow cancelled. Nothing applied.":r.diagnostics.map(d=>d.message).join(" ");return;}
     pending=r.value;apply.disabled=false;exportButton.disabled=false;
+    saveWeekly.disabled=!weeklyRunbook();
     AAIAWCore.renderReportTable(trace,{name:"Workflow steps",headers:["Step","Operation","Input rows","Output rows","Notices"],rows:r.value.trace.map(s=>[s.step,s.operation,s.inputRows,s.outputRows,s.notices.map(n=>n.message).join(" ")])},12);
     const data=AAIAWCore.datasetReport(r.value.dataset);
     if(data.status==="ok")AAIAWCore.renderReportTable(report,data.value,20);
