@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Can We Cover It?:** Compare two independent plans against the same team hours and deadline.
 - **Excel Difference Detective:** Optionally match records by two shared columns when one ID repeats.
 - **Meeting Intelligence & Action Tracker:** Stage one quote-backed action proposal from meeting notes without AI, using the existing review and history.
 - **Performance Management Studio:** Reuse a reviewed KPI report on the next export with a report runbook and a separate, local preview.

@@ -1,5 +1,9 @@
 # Can We Cover It? changelog
 
+## Unreleased
+
+- Compare two named plans against the same team hours. See shortfall, extra help and work deferred. Changes linked to a removed period must be fixed explicitly.
+
 ## 0.1.1
 
 - Warn before reloading or leaving an edited plan when the browser supports it, without saving inputs.
