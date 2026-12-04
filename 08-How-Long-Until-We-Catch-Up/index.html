@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs=' 'sha256-DOfqNR1+CR5wLcYezibT1HOxGL+GiqwN3hM3igU3n/Y='; style-src 'self' 'sha256-UAggeqE8fESYAMmQOVePW+5PbYQXNWzyFV4bqVt2Sek=' 'sha256-pjDh44Hs2mngqz3REJMbY35cRFWapWlnObb6L2YhRq0='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs=' 'sha256-VSxq3x7+M8INA7hvIA/LKJzOOI97y+t8CASQedfrY4U='; style-src 'self' 'sha256-UAggeqE8fESYAMmQOVePW+5PbYQXNWzyFV4bqVt2Sek=' 'sha256-pjDh44Hs2mngqz3REJMbY35cRFWapWlnObb6L2YhRq0='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="description" content="Project a daily work queue, compare completion plans, and see which known deadlines are at risk. An offline Actual AI at Work tool.">
 <title>How Long Until We Catch Up? | AAIAW #08</title>
 <!-- BEGIN AAIAW APPEARANCE -->
@@ -530,7 +530,7 @@ var CatchUp;
         const track = plan.deadlines && plan.buckets.length > 0;
         const mode = track ? 'Known deadlines only' : 'Backlog only';
         const method = track ?
-            format(total - a.unknownTotal) + ' of ' + format(total) + ' items have due information; ' + format(a.unknownTotal) + ' are undated. ' + format(a.priorOverdue) + ' already overdue at the start.' :
+            format(total - a.unknownTotal) + ' of ' + format(total) + ' items have due information; ' + format(a.unknownTotal) + ' are undated. ' + format(a.priorOverdue) + ' already overdue at the start.' + (a.unknownTotal ? ' The model handles undated work last; it may be urgent in the real queue.' : '') :
             'No deadline outcome is estimated. Unknown due dates do not mean work is on time.';
         element('results-mode').textContent = mode;
         element('method').textContent = method;

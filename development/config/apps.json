@@ -40,7 +40,7 @@
       },
       {
         "action": "assertText",
-        "selector": "#cards article:nth-child(2) dd:nth-of-type(1)",
+        "selector": "#cards article:nth-child(2) dl > div:first-child > dd",
         "text": "Thu"
       }
     ]

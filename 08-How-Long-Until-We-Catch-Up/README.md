@@ -17,6 +17,17 @@ Use reasonably comparable whole items, such as tickets of a similar type. If you
 
 Use **Start blank** for a fresh plan. Compare capacity from two plausible scenarios rather than treating estimates as exact. For work planning, include days with arrivals or deadline cutoffs even when nobody will be completing work.
 
+## Try it with totals only
+
+Start with 10 items and no Monday arrivals. On Tuesday, 30 more arrive. Leave deadlines off and compare two days:
+
+| Plan | Monday capacity | Tuesday capacity | Unused capacity | Tuesday backlog |
+| --- | ---: | ---: | ---: | ---: |
+| A | 30 | 10 | 20 | 20 |
+| B | 10 | 30 | 0 | 0 |
+
+Both plans have capacity for 40 items on paper. Plan A wastes 20 of that capacity before Tuesday's work is available. If you enter this example, remove the unused third day or give it zero arrivals and capacity.
+
 ## How deadlines work
 
 - Add groups for the opening backlog or arrivals on a listed day. Specify a due day and only the number of items you know are due then. Groups allocate existing work, not additional arrivals. Unallocated items have unknown deadlines.

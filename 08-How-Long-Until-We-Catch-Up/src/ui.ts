@@ -188,7 +188,7 @@
     const track=plan.deadlines && plan.buckets.length>0;
     const mode=track?'Known deadlines only':'Backlog only';
     const method=track?
-      format(total-a.unknownTotal)+' of '+format(total)+' items have due information; '+format(a.unknownTotal)+' are undated. '+format(a.priorOverdue)+' already overdue at the start.':
+      format(total-a.unknownTotal)+' of '+format(total)+' items have due information; '+format(a.unknownTotal)+' are undated. '+format(a.priorOverdue)+' already overdue at the start.' + (a.unknownTotal?' The model handles undated work last; it may be urgent in the real queue.':''):
       'No deadline outcome is estimated. Unknown due dates do not mean work is on time.';
     element('results-mode').textContent=mode;element('method').textContent=method;
     element('cards').replaceChildren(card('Plan A',a,track),...(b?[card('Plan B',b,track)]:[]));

@@ -86,3 +86,22 @@ test('Episode 08: mobile comparison, table focus, theme and safe literal day lab
     assert.equal(await page.getByRole('table').count(),2);
   }
 }));
+test('Episode 08: clipboard fallback and horizon changes keep inputs safe',()=>withPage(async page=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(new Error('Unavailable'))}}));
+  await launch(page);
+  await page.getByRole('button',{name:'Load fictional example',exact:true}).click();
+  await page.getByRole('button',{name:'Copy brief',exact:true}).click();
+  assert.match(await page.locator('#copy-status').textContent(),/Copy unavailable/);
+  assert.equal(await page.locator('#brief').evaluate(el=>document.activeElement===el && el.selectionEnd===el.value.length),true);
+  await page.locator('#due-4').selectOption('later');
+  page.once('dialog',d=>d.dismiss());
+  await page.getByRole('button',{name:'+ Add day',exact:true}).click();
+  assert.equal(await page.locator('#label-5').count(),0);
+  assert.equal(await page.locator('#due-4').inputValue(),'later');
+  page.once('dialog',d=>d.accept());
+  await page.getByRole('button',{name:'+ Add day',exact:true}).click();
+  assert.equal(await page.locator('#label-5').count(),1);
+  assert.equal(await page.locator('#due-4').inputValue(),'later');
+  assert.match(await page.locator('#status').textContent(),/Review deadlines/);
+  assert.equal(await page.locator('#results').isVisible(),false);
+}));
