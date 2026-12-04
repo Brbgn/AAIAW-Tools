@@ -211,7 +211,7 @@ test('Excel: offline two-column keys preserve exact strings, handle reordered da
   const oldRows=[['K','Jan',10],['K','Feb',20],['A|B','C',1],['A','B|C',2],['001','Dec',3],['1','Dec',4],
     ['a','Dec',5],['A','Dec',6],['X Y','Dec',7],['X  Y','Dec',8],['=reference','north,\n"Q"',30],['Shift','Jan',40]];
   const newRows=oldRows.map(([id,month,amount])=>[month==='Jan'&&id==='Shift'?'Feb':month,
-    ['K','A|B','=reference'].includes(id)&&month!=='Feb'?amount+1:amount,id]).reverse();
+    ['K','A|B','=reference','X Y','X  Y'].includes(id)&&month!=='Feb'?amount+1:amount,id]).reverse();
   await setPair(page,csvFile('old.csv',encodeCSV([['Employee ID','Month','Amount'],...oldRows])),
     csvFile('new.csv',encodeCSV([[' month ','AMOUNT','EMPLOYEE  ID'],...newRows])));
   await ready(page);
@@ -219,10 +219,18 @@ test('Excel: offline two-column keys preserve exact strings, handle reordered da
   assert.equal(await page.locator('#secondKeyField').isVisible(),false);
   await usePairKey(page,'Employee ID','Month');
   await compare(page);
-  await counts(page,[1,1,3,3]);
-  await page.locator('#details').getByText(/Unchanged across compared fields: 8/).waitFor();
+  await counts(page,[1,1,5,5]);
+  await page.locator('#details').getByText(/Unchanged across compared fields: 6/).waitFor();
   await page.locator('#details').getByText(/Matched on “Employee ID” \+ “Month”/).waitFor();
+  assert.equal(await page.getByLabel('First ID column',{exact:true}).inputValue(),'Employee ID');
+  const spaced=await page.locator('#rowsBody tr').evaluateAll(rows=>rows
+    .map(row=>row.querySelector('.key-part-value')).filter(node=>node?.textContent?.startsWith('X'))
+    .map(node=>({text:node.innerText,whiteSpace:getComputedStyle(node).whiteSpace})));
+  assert.deepEqual(spaced.sort((a,b)=>a.text.length-b.text.length),[
+    {text:'X Y',whiteSpace:'pre-wrap'},{text:'X  Y',whiteSpace:'pre-wrap'}
+  ]);
   await page.locator('#search').fill('north');
+
   assert.equal(await page.locator('#rowsBody tr').count(),1);
   assert.match(await page.locator('#rowsBody tr').textContent(),/Employee ID: =referenceMonth: north/);
 
@@ -238,7 +246,9 @@ test('Excel: offline two-column keys preserve exact strings, handle reordered da
   assert.deepEqual(changed,{
     [JSON.stringify(['=reference','north,\n"Q"'])]:['AMOUNT','30','31'],
     [JSON.stringify(['A|B','C'])]:['AMOUNT','1','2'],
-    [JSON.stringify(['K','Jan'])]:['AMOUNT','10','11']
+    [JSON.stringify(['K','Jan'])]:['AMOUNT','10','11'],
+    [JSON.stringify(['X Y','Dec'])]:['AMOUNT','7','8'],
+    [JSON.stringify(['X  Y','Dec'])]:['AMOUNT','8','9']
   });
 
   const rawIds=[['001','Jan',10],['1','Jan',20]], flipped=[['1','Jan',21],['001','Jan',10]];

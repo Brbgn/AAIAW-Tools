@@ -200,7 +200,7 @@ body{background:var(--aa-bg)}.hero{padding-block:26px 20px}.hero h1{font-size:cl
 .selector-grid .compare-cell{align-self:end;justify-self:end}
 @media(max-width:850px){.selector-grid .match-options{grid-column:1/-1}.selector-grid .compare-cell{grid-column:1/-1;justify-self:stretch}.selector-grid .compare-cell .btn{width:100%}}
 @media(max-width:640px){.selector-grid{grid-template-columns:minmax(0,1fr)}}
-.match-toggle{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:650}.match-toggle input{width:18px;height:18px;margin:0;accent-color:var(--aa-action)}.match-toggle input:focus-visible{outline:2px solid var(--aa-link);outline-offset:3px}.match-options .field{max-width:28rem;margin-top:8px}.match-options p{font-size:.875rem;margin:6px 0;color:var(--muted)}.key-parts{display:grid;gap:4px}.key-parts small{color:var(--muted);font:inherit;font-weight:650}.key-parts span{overflow-wrap:anywhere}
+.match-toggle{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:650}.match-toggle input{width:18px;height:18px;margin:0;accent-color:var(--aa-action)}.match-toggle input:focus-visible{outline:2px solid var(--aa-link);outline-offset:3px}.match-options .field{max-width:28rem;margin-top:8px}.match-options p{font-size:.875rem;margin:6px 0;color:var(--muted)}.key-parts{display:grid;gap:4px}.key-parts small{color:var(--muted);font:inherit;font-weight:650}.key-parts span{overflow-wrap:anywhere}.key-part-value{white-space:pre-wrap}
 .csv-formats{margin-top:14px;padding:10px 12px;border:1px solid var(--aa-border);border-radius:8px}
 .csv-formats summary{cursor:pointer;font-size:.9rem;font-weight:650}
 .csv-formats p{margin:8px 0;color:var(--muted);font-size:.875rem}
@@ -224,7 +224,7 @@ body{background:var(--aa-bg)}.hero{padding-block:26px 20px}.hero h1{font-size:cl
 <label class="drop" id="oldDrop"><input id="oldFile" type="file" accept=".xlsx,.csv" aria-label="Choose original file"/><div><span class="upicon">1</span><strong id="oldName">Original file</strong><small id="oldDescription">Drop an .xlsx or .csv file here<br/>or click to browse</small></div></label>
 <label class="drop" id="newDrop"><input id="newFile" type="file" accept=".xlsx,.csv" aria-label="Choose updated file"/><div><span class="upicon">2</span><strong id="newName">Updated file</strong><small id="newDescription">Drop an .xlsx or .csv file here<br/>or click to browse</small></div></label>
 </div>
-<div class="selector-grid"><div class="field"><label for="oldSheet">Original sheet</label><select id="oldSheet" disabled><option>Choose a file first</option></select></div><div class="field"><label for="newSheet">Updated sheet</label><select id="newSheet" disabled><option>Choose a file first</option></select></div><div class="field"><label for="keyField">Unique ID column</label><select id="keyField" disabled><option>Choose files first</option></select></div>
+<div class="selector-grid"><div class="field"><label for="oldSheet">Original sheet</label><select id="oldSheet" disabled><option>Choose a file first</option></select></div><div class="field"><label for="newSheet">Updated sheet</label><select id="newSheet" disabled><option>Choose a file first</option></select></div><div class="field"><label id="keyFieldLabel" for="keyField">Unique ID column</label><select id="keyField" disabled><option>Choose files first</option></select></div>
 <div class="match-options">
 <label class="match-toggle"><input id="useSecondKey" type="checkbox" disabled> Match using two columns</label>
 <div class="field" id="secondKeyGroup" hidden>
@@ -512,6 +512,7 @@ function updateKeys(reading=false){
  }
  toggle.disabled=reading||(!toggle.checked&&available.length===0);
  $('secondKeyGroup').hidden=!toggle.checked;
+ $('keyFieldLabel').textContent=toggle.checked?'First ID column':'Unique ID column';
  secondary.disabled=reading||!available.length||!toggle.checked;
  $('compareBtn').disabled=reading||!a?.rows||!b?.rows||!primary.value||(toggle.checked&&!secondary.value);
  renderCSVFormats();
@@ -709,7 +710,7 @@ function snapshotPreview(raw){
 
 function renderRecordKey(row){
  if(!row.keyParts)return escaped(row.key);
- return '<div class="key-parts">'+row.keyParts.map((part,index)=>'<span><small>'+escaped(state.keyLabels[index])+':</small> '+escaped(part)+'</span>').join('')+'</div>';
+ return '<div class="key-parts">'+row.keyParts.map((part,index)=>'<span><small>'+escaped(state.keyLabels[index])+':</small> <span class="key-part-value">'+escaped(part)+'</span></span>').join('')+'</div>';
 }
 function render(){
  const all=getFiltered(),part=all.slice(0,state.show);
