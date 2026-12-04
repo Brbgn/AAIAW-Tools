@@ -1,6 +1,6 @@
 # AAIAW changelog
 
-## Unreleased
+## Collection 1.8.2 (offline typography refresh)
 
 - Align planner section numbers with their headings and standardize text-entry sizes across the tools.
 
