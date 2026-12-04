@@ -195,6 +195,12 @@ body{background:var(--aa-bg)}.hero{padding-block:26px 20px}.hero h1{font-size:cl
 
 .btn.primary,.tab.active{background:var(--aa-action);color:var(--aa-action-text);border-color:var(--aa-action)}
 .btn.primary:hover:not(:disabled){background:var(--aa-action);text-decoration:underline}
+.selector-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+.selector-grid .match-options{grid-column:1/3;min-width:0}
+.selector-grid .compare-cell{align-self:end;justify-self:end}
+@media(max-width:850px){.selector-grid .match-options{grid-column:1/-1}.selector-grid .compare-cell{grid-column:1/-1;justify-self:stretch}.selector-grid .compare-cell .btn{width:100%}}
+@media(max-width:640px){.selector-grid{grid-template-columns:minmax(0,1fr)}}
+.match-toggle{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:650}.match-toggle input{width:18px;height:18px;margin:0;accent-color:var(--aa-action)}.match-toggle input:focus-visible{outline:2px solid var(--aa-link);outline-offset:3px}.match-options .field{max-width:28rem;margin-top:8px}.match-options p{font-size:.875rem;margin:6px 0;color:var(--muted)}.key-parts{display:grid;gap:4px}.key-parts small{color:var(--muted);font:inherit;font-weight:650}.key-parts span{overflow-wrap:anywhere}
 .csv-formats{margin-top:14px;padding:10px 12px;border:1px solid var(--aa-border);border-radius:8px}
 .csv-formats summary{cursor:pointer;font-size:.9rem;font-weight:650}
 .csv-formats p{margin:8px 0;color:var(--muted);font-size:.875rem}
@@ -218,7 +224,14 @@ body{background:var(--aa-bg)}.hero{padding-block:26px 20px}.hero h1{font-size:cl
 <label class="drop" id="oldDrop"><input id="oldFile" type="file" accept=".xlsx,.csv" aria-label="Choose original file"/><div><span class="upicon">1</span><strong id="oldName">Original file</strong><small id="oldDescription">Drop an .xlsx or .csv file here<br/>or click to browse</small></div></label>
 <label class="drop" id="newDrop"><input id="newFile" type="file" accept=".xlsx,.csv" aria-label="Choose updated file"/><div><span class="upicon">2</span><strong id="newName">Updated file</strong><small id="newDescription">Drop an .xlsx or .csv file here<br/>or click to browse</small></div></label>
 </div>
-<div class="selector-grid"><div class="field"><label for="oldSheet">Original sheet</label><select id="oldSheet" disabled><option>Choose a file first</option></select></div><div class="field"><label for="newSheet">Updated sheet</label><select id="newSheet" disabled><option>Choose a file first</option></select></div><div class="field"><label for="keyField">Unique ID column</label><select id="keyField" disabled><option>Choose files first</option></select></div><div class="compare-cell"><button id="compareBtn" class="btn primary" type="button" disabled>Compare files →</button></div></div>
+<div class="selector-grid"><div class="field"><label for="oldSheet">Original sheet</label><select id="oldSheet" disabled><option>Choose a file first</option></select></div><div class="field"><label for="newSheet">Updated sheet</label><select id="newSheet" disabled><option>Choose a file first</option></select></div><div class="field"><label for="keyField">Unique ID column</label><select id="keyField" disabled><option>Choose files first</option></select></div>
+<div class="match-options">
+<label class="match-toggle"><input id="useSecondKey" type="checkbox" disabled> Match using two columns</label>
+<div class="field" id="secondKeyGroup" hidden>
+<label for="secondKeyField">Second ID column</label>
+<select id="secondKeyField" aria-describedby="secondKeyHelp" disabled><option value="">Choose a second column</option></select>
+<p id="secondKeyHelp">Use this when an ID repeats, for example across months or locations. Both values together must identify one row in each file.</p>
+</div></div><div class="compare-cell"><button id="compareBtn" class="btn primary" type="button" disabled>Compare files →</button></div></div>
 <details id="csvFormats" class="csv-formats" hidden>
 <summary>CSV number formats <span id="csvFormatCount"></span></summary>
 <p>Choose only numeric columns that use a comma for decimals, such as 1,20 or 1.234,50. Leave dot-decimal columns and text unchecked. A value like 1.234 without a comma stays text in a selected column.</p>
@@ -231,8 +244,8 @@ body{background:var(--aa-bg)}.hero{padding-block:26px 20px}.hero h1{font-size:cl
 <div class="summary"><div class="metric green"><div class="value" id="addedCount">0</div><div class="caption">Added records</div></div><div class="metric rose"><div class="value" id="removedCount">0</div><div class="caption">Removed records</div></div><div class="metric gold"><div class="value" id="modifiedCount">0</div><div class="caption">Changed records</div></div><div class="metric blue"><div class="value" id="cellsCount">0</div><div class="caption">Changed fields</div></div></div>
 <div class="panel results"><div class="topline"><h2>Difference report</h2><span id="tableMeta" class="hint">Select a category to review changes</span></div>
 <div class="toolrow"><div class="tabrow"><button class="tab active" data-filter="all" aria-pressed="true">All results</button><button class="tab" data-filter="changed" aria-pressed="false">Changed</button><button class="tab" data-filter="added" aria-pressed="false">Added</button><button class="tab" data-filter="removed" aria-pressed="false">Removed</button><button class="tab" data-filter="unverified" aria-pressed="false">Unverified</button></div><div class="searchrow"><input id="search" type="search" placeholder="Find an ID, field, or value" aria-label="Search results"/><button class="btn" type="button" id="exportBtn">↓ Export CSV</button></div></div>
-<p class="hint table-hint">Scroll the table horizontally to see every column.</p><div class="table-wrap" tabindex="0" aria-label="Comparison results, horizontally scrollable"><table><thead><tr><th>Type</th><th>Record ID</th><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody id="rowsBody"></tbody></table><div class="empty hidden" id="empty">No matching report entries found.</div></div><div class="lower"><span id="resultShown"></span><button id="moreBtn" class="btn ghost hidden">Show more</button></div><div class="details" id="details"></div><div id="warnings"></div></div></section>
-<section class="panel" id="introInfo"><h2 style="margin-top:0">What the comparison checks</h2><p class="description">The tool matches records using a unique ID, so changing row order has no effect. It detects additions, removals and changed field values. Correct missing or duplicate IDs before comparing.</p><p class="description" style="margin-bottom:0">Try the fictional sample data first. The original contains 75 project records, and the updated version includes changes you can review.</p></section>
+<p class="hint table-hint">Scroll the table horizontally to see every column.</p><div class="table-wrap" tabindex="0" aria-label="Comparison results, horizontally scrollable"><table><thead><tr><th>Type</th><th id="reportKeyHeading">Record ID</th><th>Field</th><th>Before</th><th>After</th></tr></thead><tbody id="rowsBody"></tbody></table><div class="empty hidden" id="empty">No matching report entries found.</div></div><div class="lower"><span id="resultShown"></span><button id="moreBtn" class="btn ghost hidden">Show more</button></div><div class="details" id="details"></div><div id="warnings"></div></div></section>
+<section class="panel" id="introInfo"><h2 style="margin-top:0">What the comparison checks</h2><p class="description">The tool matches records using one unique ID or a pair of columns, so changing row order has no effect. It detects additions, removals and changed field values. Correct missing or duplicate IDs before comparing.</p><p class="description" style="margin-bottom:0">Try the fictional sample data first. The original contains 75 project records, and the updated version includes changes you can review.</p></section>
 <div class="foot"><strong>Important:</strong> Use this tool to assist your review and retain the required financial controls. It compares stored cell values. Formatting, charts, workbook formulas and macros are outside its comparison scope. Dates stored as Excel serial numbers remain numeric. Formulas with unavailable cached results are flagged as unverified. Review all findings before using them in operational decisions. For shared workbooks, follow your organization's security and retention policies.</div>
 </main>
 <script>
@@ -255,12 +268,13 @@ window.AAIAW_DEMO={"headers": ["Record ID", "Department", "Project", "Owner", "S
 'use strict';
 const $=id=>document.getElementById(id);
 const csvDecimal={old:new Set(),new:new Set()};
-const state={old:null,new:null,changes:[],totals:null,filter:'all',show:150,warnings:[]};
+const state={old:null,new:null,changes:[],totals:null,filter:'all',show:150,warnings:[],keyLabels:[]};
 const fileRequests={old:0,new:0};
 const MAX_ROWS=125000,MAX_COLUMNS=201,MAX_FILE_BYTES=25*1024*1024,MAX_XML_BYTES=32*1024*1024;
 const MAX_ZIP_ENTRIES=2000,MAX_SHEETS=100,MAX_CELLS=500000,MAX_TEXT_CHARS=10*1024*1024,MAX_FIELD_CHARS=262144;
 let sheetRequest=0;
 const UNAVAILABLE_FORMULA=Object.freeze({unavailableFormula:true});
+const spreadsheetErrors=new WeakMap();
 const excelExt=/\.xlsx$/i;const csvExt=/\.csv$/i;
 function setStatus(s,kind=''){const el=$('status');el.textContent=s;el.className='statusline '+kind}
 function clean(v){return v===UNAVAILABLE_FORMULA?'Formula result unavailable':String(v??'')}
@@ -382,6 +396,10 @@ async function loadXlsx(file){
        textChars+=value.length;
        if(value.length>MAX_FIELD_CHARS||textChars>MAX_TEXT_CHARS)throw Error(name+': expanded cell text exceeds the supported size.');
       }
+      if(kind==='e'){
+       let columns=spreadsheetErrors.get(row);if(!columns)spreadsheetErrors.set(row,columns=new Set());
+       columns.add(cidx);
+      }
       row[cidx]=value;
      }
      output[rowidx]=row;
@@ -463,28 +481,60 @@ function alignSelectors(){
  else{opts(nw,[],null);nw.innerHTML='<option>Choose a file first</option>'}
  updateKeys();
 }
-function updateKeys(){
+function commonHeaders(a,b){
+ const incoming=new Set(getHeaders(b).map(norm));
+ return getHeaders(a).filter(header=>incoming.has(norm(header)));
+}
+function selectedKeys(){
+ const first=$('keyField').value;
+ return $('useSecondKey').checked?[first,$('secondKeyField').value]:[first];
+}
+function resetSecondKey(resetMode=false){
+ if(resetMode)$('useSecondKey').checked=false;
+ $('secondKeyField').value='';
+ $('secondKeyGroup').hidden=!$('useSecondKey').checked;
+}
+function updateKeys(reading=false){
  const a=sheetByName(state.old,$('oldSheet').value),b=sheetByName(state.new,$('newSheet').value);
- const ah=getHeaders(a),bh=new Set(getHeaders(b).map(norm));const common=ah.filter(x=>bh.has(norm(x)));
- const prev=$('keyField').value;
- const guess=common.find(h=>/(^|\s)(record |employee |order |ticket |project )?id$/.test(norm(h)))||common.find(h=>/\bid\b/.test(norm(h)))||common[0];
- opts($('keyField'),common,common.includes(prev)?prev:guess);if(!common.length)$('keyField').innerHTML='<option>No matching headers</option>';
- $('compareBtn').disabled=!a?.rows||!b?.rows||!common.length;
+ const common=reading?[]:commonHeaders(a,b);
+ const primary=$('keyField'),secondary=$('secondKeyField'),toggle=$('useSecondKey');
+ const prev=primary.value,second=secondary.value;
+ const guess=common.find(h=>/(^|\s)(record |employee |order |ticket |project )?id$/.test(norm(h)))||common.find(h=>/id/.test(norm(h)))||common[0];
+ if(!reading){
+  opts(primary,common,common.includes(prev)?prev:guess);
+  if(!common.length)primary.innerHTML='<option value="">No matching headers</option>';
+ }else primary.disabled=true;
+ const available=common.filter(header=>norm(header)!==norm(primary.value));
+ if(!reading){
+  opts(secondary,available,available.includes(second)?second:undefined);
+  const placeholder=new Option('Choose a second column','');secondary.add(placeholder,0);
+  secondary.value=available.includes(second)?second:'';
+ }
+ toggle.disabled=reading||(!toggle.checked&&available.length===0);
+ $('secondKeyGroup').hidden=!toggle.checked;
+ secondary.disabled=reading||!available.length||!toggle.checked;
+ $('compareBtn').disabled=reading||!a?.rows||!b?.rows||!primary.value||(toggle.checked&&!secondary.value);
  renderCSVFormats();
+}
+function keyChanged(){
+ updateKeys();invalidateResults();
+ setStatus($('useSecondKey').checked&&!$('secondKeyField').value?
+  ($('secondKeyField').disabled?'The selected sheets need two matching columns, or turn off two-column matching.':'Choose an explicit second ID column, or turn off two-column matching.')
+  :'Match columns changed. Compare files again.');
 }
 function updateCSVFormatCount(){
  const count=csvDecimal.old.size+csvDecimal.new.size;
  $('csvFormatCount').textContent=count?'('+count+' selected)':'';
 }
 function renderCSVFormats(){
- const panel=$('csvFormats'),fields=$('csvFormatFields'),key=norm($('keyField').value);
+ const panel=$('csvFormats'),fields=$('csvFormatFields'),keys=new Set(selectedKeys().map(norm));
  const a=sheetByName(state.old,$('oldSheet').value),b=sheetByName(state.new,$('newSheet').value);
  const names=(sheet)=>new Map(getHeaders(sheet).map(h=>[norm(h),h]));
- const old=names(a),updated=names(b),common=[...old.keys()].filter(h=>updated.has(h)&&h!==key);
+ const old=names(a),updated=names(b),common=[...old.keys()].filter(h=>updated.has(h)&&!keys.has(h));
  fields.replaceChildren();
  panel.hidden=!common.length||(!state.old?.isCSV&&!state.new?.isCSV);
  for(const [side,headers,title] of [['old',old,'Original CSV'],['new',updated,'Updated CSV']]){
-  csvDecimal[side].delete(key);
+  for(const key of keys)csvDecimal[side].delete(key);
   if(panel.hidden||!state[side]?.isCSV)continue;
   const group=document.createElement('fieldset'),legend=document.createElement('legend'),choices=document.createElement('div');
   legend.textContent=title;choices.className='csv-format-choices';group.append(legend,choices);
@@ -506,7 +556,7 @@ function resetCSVFormats(){
 }
 function showFile(side){let f=state[side];$(side+'Name').textContent=f?f.name:(side==='old'?'Original file':'Updated file');$(side+'Description').innerHTML=f?'<span class="loaded">✓ Ready to compare</span><br/><span class="filemeta">'+f.sheets.length+' sheet(s) available</span>':'Drop an .xlsx or .csv file here<br/>or click to browse'}
 function invalidateResults(){
- state.changes=[];state.totals=null;state.warnings=[];state.filter='all';state.show=150;
+ state.changes=[];state.totals=null;state.warnings=[];state.filter='all';state.show=150;state.keyLabels=[];
  $('resultsArea').classList.add('hidden');$('introInfo').classList.remove('hidden');
 }
 async function ensureSheet(sheet){if(!sheet||sheet.rows)return;if(!sheet.loading)sheet.loading=sheet.load().finally(()=>{sheet.loading=null});await sheet.loading}
@@ -516,23 +566,32 @@ async function prepareSelected(){
   sheet.selected=sheet===selected;
   if(!sheet.selected){sheet.rows=null;sheet.warnings=[]}
  }
- $('compareBtn').disabled=true;$('keyField').disabled=true;$('csvFormats').hidden=true;setStatus('Reading selected worksheets…');
- try{await Promise.all([ensureSheet(a),ensureSheet(b)]);if(request!==sheetRequest)return;updateKeys();setStatus(a&&b?($('compareBtn').disabled?'No matching headers found. Check both header rows.':'Choose your ID column and compare.'):'Select the other file to continue.',a&&b&&$('compareBtn').disabled?'error':'success')}
+ updateKeys(true);$('csvFormats').hidden=true;setStatus('Reading selected worksheets…');
+ try{
+  await Promise.all([ensureSheet(a),ensureSheet(b)]);if(request!==sheetRequest)return;
+  updateKeys();
+  if(!a||!b)setStatus('Select the other file to continue.');
+  else if($('keyField').disabled)setStatus('No matching headers found. Check both header rows.','error');
+  else if($('useSecondKey').checked&&$('compareBtn').disabled)setStatus($('secondKeyField').disabled?
+   'The selected sheets need two matching columns, or turn off two-column matching.':'Choose the second ID column again for these sheets.');
+  else setStatus('Choose your ID column and compare.','success');
+ }
  catch(e){if(request!==sheetRequest)return;$('compareBtn').disabled=true;$('keyField').disabled=true;setStatus(e.message||'Could not read the selected sheet.','error')}
 }
-function selectionChanged(){resetCSVFormats();invalidateResults();prepareSelected()}
+function selectionChanged(){resetSecondKey();resetCSVFormats();invalidateResults();prepareSelected()}
 async function setFile(side,file){
  if(!file)return;const request=++fileRequests[side];sheetRequest++;
  for(const sheet of state[side]?.sheets||[])if(sheet.load){sheet.selected=false;sheet.rows=null;sheet.warnings=[]}
- state[side]=null;resetCSVFormats();invalidateResults();showFile(side);alignSelectors();setStatus('Reading '+file.name+'…');
+ state[side]=null;resetSecondKey();resetCSVFormats();invalidateResults();showFile(side);alignSelectors();setStatus('Reading '+file.name+'…');
  try{
   const loaded=await loadFile(file);if(request!==fileRequests[side])return;
   state[side]=loaded;showFile(side);alignSelectors();await prepareSelected();
  }catch(e){if(request!==fileRequests[side])return;setStatus(e.message||'Could not read the file.','error');}
 }
 
-function loadDemo(){resetCSVFormats();fileRequests.old++;fileRequests.new++;sheetRequest++;for(const file of [state.old,state.new])for(const sheet of file?.sheets||[])if(sheet.load){sheet.selected=false;sheet.rows=null;sheet.warnings=[]}invalidateResults();$('oldFile').value='';$('newFile').value='';const data=window.AAIAW_DEMO;state.old={name:'Project_Tracker_Original.xlsx (demo)',sheets:[{name:'Projects',rows:[data.headers,...data.original]}],warnings:[]};state.new={name:'Project_Tracker_Updated.xlsx (demo)',sheets:[{name:'Projects',rows:[data.headers,...data.updated]}],warnings:[]};showFile('old');showFile('new');$('oldSheet').value='Projects';$('newSheet').value='Projects';alignSelectors();$('keyField').value='Record ID';compare()}
-function readDataset(sheet,keyName,filename){
+function loadDemo(){resetSecondKey(true);resetCSVFormats();fileRequests.old++;fileRequests.new++;sheetRequest++;for(const file of [state.old,state.new])for(const sheet of file?.sheets||[])if(sheet.load){sheet.selected=false;sheet.rows=null;sheet.warnings=[]}invalidateResults();$('oldFile').value='';$('newFile').value='';const data=window.AAIAW_DEMO;state.old={name:'Project_Tracker_Original.xlsx (demo)',sheets:[{name:'Projects',rows:[data.headers,...data.original]}],warnings:[]};state.new={name:'Project_Tracker_Updated.xlsx (demo)',sheets:[{name:'Projects',rows:[data.headers,...data.updated]}],warnings:[]};showFile('old');showFile('new');$('oldSheet').value='Projects';$('newSheet').value='Projects';alignSelectors();$('keyField').value='Record ID';compare()}
+function readDataset(sheet,keyNames,filename){
+ const pair=keyNames.length===2,firstRows=pair?new Map():null;
  if(!sheet?.rows)throw Error('Please select and load both sheets.');
  const headers=sheet.rows[0]||[],byNorm=new Map(),originalNames=new Map(),namedIndices=new Set();
  for(let i=0;i<headers.length;i++){
@@ -541,19 +600,36 @@ function readDataset(sheet,keyName,filename){
   if(byNorm.has(normalized))throw Error(`${filename}: duplicate column header "${header}".`);
   byNorm.set(normalized,i);originalNames.set(normalized,header);namedIndices.add(i);
  }
- const keyCol=byNorm.get(norm(keyName));if(keyCol===undefined)throw Error(`${filename}: missing ID column "${keyName}".`);
+ const keyCols=keyNames.map(name=>{
+  const col=byNorm.get(norm(name));
+  if(col===undefined)throw Error(filename+': missing ID column "'+name+'".');
+  if(spreadsheetErrors.get(headers)?.has(col))throw Error(filename+': the header for "'+name+'" is a spreadsheet error.');
+  return col;
+ });
+ const [first,second]=keyCols;
  const rows=new Map(),blanks=[],dupes=[];let comparisonCells=0;
  sheet.rows.slice(1).forEach((row,i)=>{
   if(!row||!row.some(x=>clean(x).trim()!==''))return;
   const physicalRow=i+2;
   for(let col=0;col<row.length;col++)if(!namedIndices.has(col)&&clean(row[col]).trim()!=='')throw Error(`${filename}: row ${physicalRow} contains data under a blank or missing column header (column ${col+1}).`);
-  const idValue=row[keyCol],id=clean(idValue).trim();
-  if(!id||idValue===UNAVAILABLE_FORMULA){blanks.push(physicalRow);return}
-  if(rows.has(id)){dupes.push(id);return}
+  const idValue=row[first],id=clean(idValue).trim();
+  let key=id;
+  if(pair){
+   const parts=[id,clean(row[second]).trim()],errors=spreadsheetErrors.get(row);
+   for(const [i,col] of keyCols.entries()){
+    if(!parts[i]||row[col]===UNAVAILABLE_FORMULA||errors?.has(col))throw Error(filename+': row '+physicalRow+' has a blank or unavailable value in "'+keyNames[i]+'". Both key columns need valid values.');
+   }
+   key=JSON.stringify(parts);
+   if(rows.has(key))throw Error(filename+': duplicate two-column key '+(key.length<=160?key+' ':'')+'at rows '+firstRows.get(key)+' and '+physicalRow+'. The selected values must identify one row per file.');
+   firstRows.set(key,physicalRow);
+  }else{
+   if(!id||idValue===UNAVAILABLE_FORMULA||spreadsheetErrors.get(row)?.has(first)){blanks.push(physicalRow);return}
+   if(rows.has(id)){dupes.push(id);return}
+  }
   comparisonCells+=byNorm.size;
   if(comparisonCells>MAX_CELLS)throw Error(filename+': selected data exceeds the 500,000 comparison cell limit. Split it or remove unnecessary columns.');
   const values=Object.create(null);for(const [name,index] of byNorm)values[name]=row[index]??'';
-  rows.set(id,values);
+  rows.set(key,values);
  });
  if(blanks.length)throw Error(`${filename}: ${blanks.length} row(s) have blank IDs or unavailable ID values, including row ${blanks[0]}. Correct the data before comparing.`);
  if(dupes.length)throw Error(`${filename}: duplicate IDs detected (${dupes.slice(0,3).join(', ')}). Fix the key column before comparing.`);
@@ -585,57 +661,69 @@ function recordSnapshot(values){return JSON.stringify(Object.fromEntries(Object.
 function compare(){
  try{
   const oldSheet=sheetByName(state.old,$('oldSheet').value),newSheet=sheetByName(state.new,$('newSheet').value);
-  const old=readDataset(oldSheet,$('keyField').value,state.old.name),updated=readDataset(newSheet,$('keyField').value,state.new.name);
-  const keyName=norm($('keyField').value),oldH=[...old.headers.keys()],newH=[...updated.headers.keys()];
-  const common=oldH.filter(x=>updated.headers.has(x)&&x!==keyName),missingFromNew=oldH.filter(x=>!updated.headers.has(x)),missingFromOld=newH.filter(x=>!old.headers.has(x));
+  const keyLabels=selectedKeys(),keyNames=new Set(keyLabels.map(norm));
+  if(keyLabels.some(name=>!norm(name))||keyNames.size!==keyLabels.length)throw Error('Choose a different matching column for each part of the key.');
+  const old=readDataset(oldSheet,keyLabels,state.old.name),updated=readDataset(newSheet,keyLabels,state.new.name);
+  const oldH=[...old.headers.keys()],newH=[...updated.headers.keys()];
+  const common=oldH.filter(x=>updated.headers.has(x)&&!keyNames.has(x)),missingFromNew=oldH.filter(x=>!updated.headers.has(x)),missingFromOld=newH.filter(x=>!old.headers.has(x));
+  const pair=keyLabels.length===2;
   const changes=[];let adds=0,removals=0,mods=0,cells=0,unchanged=0,incomplete=0,unavailable=0;
   const keys=[...new Set([...old.rows.keys(),...updated.rows.keys()])].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
   for(const key of keys){
    const ov=old.rows.get(key),nv=updated.rows.get(key);
-   if(!ov){adds++;changes.push({type:'added',key,field:'Whole record',before:'',after:recordSnapshot(nv)});continue}
-   if(!nv){removals++;changes.push({type:'removed',key,field:'Whole record',before:recordSnapshot(ov),after:''});continue}
+   const reportKey=pair?{keyParts:JSON.parse(key)}:{key};
+   if(!ov){adds++;changes.push({type:'added',...reportKey,field:'Whole record',before:'',after:recordSnapshot(nv)});continue}
+   if(!nv){removals++;changes.push({type:'removed',...reportKey,field:'Whole record',before:recordSnapshot(ov),after:''});continue}
    let found=false,unknown=common.length===0;
-   if(!common.length)changes.push({type:'unverified',key,field:'No shared non-ID fields',before:'',after:''});
+   if(!common.length)changes.push({type:'unverified',...reportKey,field:pair?'No shared non-key fields':'No shared non-ID fields',before:'',after:''});
    for(const h of common){
     if(ov[h]===UNAVAILABLE_FORMULA||nv[h]===UNAVAILABLE_FORMULA){
-     unavailable++;unknown=true;changes.push({type:'unverified',key,field:updated.names.get(h),before:display(ov[h]),after:display(nv[h])});continue;
+     unavailable++;unknown=true;changes.push({type:'unverified',...reportKey,field:updated.names.get(h),before:display(ov[h]),after:display(nv[h])});continue;
     }
-    if(canon(ov[h],state.old.isCSV&&csvDecimal.old.has(h))!==canon(nv[h],state.new.isCSV&&csvDecimal.new.has(h))){cells++;found=true;changes.push({type:'changed',key,field:updated.names.get(h),before:display(ov[h]),after:display(nv[h])})}
+    if(canon(ov[h],state.old.isCSV&&csvDecimal.old.has(h))!==canon(nv[h],state.new.isCSV&&csvDecimal.new.has(h))){cells++;found=true;changes.push({type:'changed',...reportKey,field:updated.names.get(h),before:display(ov[h]),after:display(nv[h])})}
    }
    if(found)mods++;else if(unknown)incomplete++;else unchanged++;
   }
-  state.changes=changes;state.totals={adds,removals,mods,cells,unchanged,incomplete,unavailable,original:old.rows.size,updated:updated.rows.size};state.filter='all';state.show=150;
+  state.keyLabels=keyLabels;state.changes=changes;state.totals={adds,removals,mods,cells,unchanged,incomplete,unavailable,original:old.rows.size,updated:updated.rows.size};state.filter='all';state.show=150;
   state.warnings=[...state.old.warnings,...(oldSheet.warnings||[])].map(note=>'Original: '+note).concat([...state.new.warnings,...(newSheet.warnings||[])].map(note=>'Updated: '+note));
   if(missingFromNew.length)state.warnings.push('Columns only in original file: '+missingFromNew.map(x=>old.names.get(x)).join(', ')+'. These columns were excluded from cell-by-cell comparison.');
   if(missingFromOld.length)state.warnings.push('Columns only in updated file: '+missingFromOld.map(x=>updated.names.get(x)).join(', ')+'. These columns were excluded from cell-by-cell comparison.');
-  if(!common.length)state.warnings.push('No common non-ID columns found; only additions and removals can be confirmed.');
+  if(!common.length)state.warnings.push((pair?'No common non-key columns':'No common non-ID columns')+' found; only additions and removals can be confirmed.');
   if(unavailable)state.warnings.push(`${unavailable} field pair(s) could not be verified because a stored formula result was unavailable. Confirm the results in the workbooks.`);
   if(incomplete)state.warnings.push(`${incomplete} matching record(s) cannot be classified as unchanged.`);
   $('addedCount').textContent=adds;$('removedCount').textContent=removals;$('modifiedCount').textContent=mods;$('cellsCount').textContent=cells;
   $('resultsArea').classList.remove('hidden');$('introInfo').classList.add('hidden');$('search').value='';
   document.querySelectorAll('.tab').forEach(t=>{const selected=t.dataset.filter==='all';t.classList.toggle('active',selected);t.setAttribute('aria-pressed',String(selected))});
-  $('details').textContent=`Original: ${old.rows.size} records · Updated: ${updated.rows.size} records · Unchanged across compared fields: ${unchanged} · Unverified matching records: ${incomplete} · Matched on “${$('keyField').value}”.`;
+  $('reportKeyHeading').textContent=pair?'Record key':'Record ID';
+  $('details').textContent=`Original: ${old.rows.size} records · Updated: ${updated.rows.size} records · Unchanged across compared fields: ${unchanged} · Unverified matching records: ${incomplete} · Matched on ${keyLabels.map(label=>'“'+label+'”').join(' + ')}.`;
   $('warnings').innerHTML=state.warnings.length?'<div class="warn"><strong>Review notes</strong><br/>'+state.warnings.slice(0,10).map(escaped).join('<br/>')+(state.warnings.length>10?`<br/>... and ${state.warnings.length-10} more.`:'')+'</div>':'';
   setStatus(`Comparison complete: ${adds} added, ${removals} removed, ${mods} changed records, ${cells} changed fields.`+(unavailable?` ${unavailable} unverified field pair(s).`:'')+(state.warnings.length?' Review the notes below.':''),state.warnings.length?'warning':'success');render();
   $('resultsArea').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(e){invalidateResults();setStatus(e.message||'Comparison failed.','error');}
 }
 
-function getFiltered(){const q=norm($('search').value);return state.changes.filter(x=>(state.filter==='all'||x.type===state.filter)&&(!q||[x.key,x.field,x.before,x.after,x.type].some(v=>norm(v).includes(q))))}
+function getFiltered(){const q=norm($('search').value);return state.changes.filter(x=>(state.filter==='all'||x.type===state.filter)&&(!q||[...(x.keyParts??[x.key]),x.field,x.before,x.after,x.type].some(v=>norm(v).includes(q))))}
 function snapshotPreview(raw){
  if(!raw)return '';try{return Object.entries(JSON.parse(raw)).map(([field,value])=>field+': '+display(value)).join(' · ')||raw}catch(e){return raw}
 }
 
+function renderRecordKey(row){
+ if(!row.keyParts)return escaped(row.key);
+ return '<div class="key-parts">'+row.keyParts.map((part,index)=>'<span><small>'+escaped(state.keyLabels[index])+':</small> '+escaped(part)+'</span>').join('')+'</div>';
+}
 function render(){
  const all=getFiltered(),part=all.slice(0,state.show);
- $('rowsBody').innerHTML=part.map(r=>'<tr><td><span class="pill '+r.type+'">'+r.type.toUpperCase()+'</span></td><td class="mono">'+escaped(r.key)+'</td><td>'+escaped(r.field)+'</td><td class="change before">'+(r.before?escaped(r.type==='removed'?snapshotPreview(r.before):r.before):'<span class="muted">Blank</span>')+'</td><td class="change after">'+(r.after?escaped(r.type==='added'?snapshotPreview(r.after):r.after):'<span class="muted">Blank</span>')+'</td></tr>').join('');
+ $('rowsBody').innerHTML=part.map(r=>'<tr><td><span class="pill '+r.type+'">'+r.type.toUpperCase()+'</span></td><td class="mono">'+renderRecordKey(r)+'</td><td>'+escaped(r.field)+'</td><td class="change before">'+(r.before?escaped(r.type==='removed'?snapshotPreview(r.before):r.before):'<span class="muted">Blank</span>')+'</td><td class="change after">'+(r.after?escaped(r.type==='added'?snapshotPreview(r.after):r.after):'<span class="muted">Blank</span>')+'</td></tr>').join('');
  $('empty').classList.toggle('hidden',all.length>0);$('resultShown').textContent=`Showing ${part.length} of ${all.length} report entries`;$('moreBtn').classList.toggle('hidden',all.length<=state.show);
  $('tableMeta').textContent=state.filter==='all'?'All comparison results':state.filter[0].toUpperCase()+state.filter.slice(1)+' entries';
 }
 function safeCsv(s){let text=display(s);if(/^[\s]*[=+\-@]|^[\t\r\n]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"'}
 function exportCSV(){
  if(!state.totals){setStatus('Compare the files before exporting.','error');return}
- const rows=[['Type','Record ID','Field','Original value','Updated value'],...state.changes.map(r=>[r.type,r.key,r.field,r.before,r.after]),...state.warnings.map(note=>['note','','Comparison note','',note])];
+ const keyOrder=state.keyLabels.length===2?[['note','','Two-column key order','',JSON.stringify(state.keyLabels)]]:[];
+ const rows=[['Type','Record ID','Field','Original value','Updated value'],...keyOrder,
+  ...state.changes.map(r=>[r.type,r.keyParts?JSON.stringify(r.keyParts):r.key,r.field,r.before,r.after]),
+  ...state.warnings.map(note=>['note','','Comparison note','',note])];
  const csv='\uFEFF'+rows.map(r=>r.map(safeCsv).join(',')).join('\r\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);
  const a=document.createElement('a');a.href=url;a.download='Excel_Difference_Report.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -648,7 +736,8 @@ for(const side of ['old','new']){
  drop.addEventListener('drop',e=>setFile(side,e.dataTransfer?.files?.[0]));
 }
 $('demoBtn').addEventListener('click',loadDemo);$('compareBtn').addEventListener('click',compare);
-['oldSheet','newSheet'].forEach(id=>$(id).addEventListener('change',selectionChanged));$('keyField').addEventListener('change',()=>{renderCSVFormats();invalidateResults();setStatus('ID column changed. Compare files again.');});
+['oldSheet','newSheet'].forEach(id=>$(id).addEventListener('change',selectionChanged));
+['keyField','useSecondKey','secondKeyField'].forEach(id=>$(id).addEventListener('change',keyChanged));
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{state.filter=t.dataset.filter;state.show=150;document.querySelectorAll('.tab').forEach(b=>{b.classList.toggle('active',b===t);b.setAttribute('aria-pressed',String(b===t))});render()}));
 $('search').addEventListener('input',()=>{state.show=150;render()});$('moreBtn').addEventListener('click',()=>{state.show+=150;render()});$('exportBtn').addEventListener('click',exportCSV);
 
