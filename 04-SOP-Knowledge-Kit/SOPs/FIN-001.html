@@ -115,8 +115,8 @@
 <section class="panel practice" id="practice" aria-labelledby="practice-title">
   <h2 id="practice-title">Practice: Where should the claim go?</h2>
   <p>Pick a route before seeing the explanation. Try naming the source you would rely on, too.</p>
-  <p>All five claims are for eligible taxi travel with a readable receipt, filed through the portal within 30 days. Dates are unambiguous unless the case says otherwise.</p>
-  <p>A colleague said small taxi claims no longer need manager approval. Asked if that applied to all offices, they replied, “I think so.”</p>
+  <p>All five claims are for eligible taxi travel with a readable receipt, filed through the portal within 30 days. Unless noted, the claimant is a non-manager employee, and the date shown is both the travel date and the filing date.</p>
+  <p>A colleague said small taxi claims no longer need manager approval. Asked if that applied to all offices, they replied, “I think so, but check the Finance announcement. I only saw the summary.”</p>
   <noscript><p>The exercise needs JavaScript. You can still read the decision guide above and check the fictional source links.</p></noscript>
   <form id="fin-practice-form" hidden>
     <p id="practice-progress" class="practice-progress"></p>
@@ -140,7 +140,7 @@
         <p><a href="../Source_Pack/04_Process_Owner_Decision.md">SRC-04 · Approved decision</a></p>
       </div>
       <div class="practice-explanation" data-title="Same amount, different office" data-facts="Region B · €50.00 · January 12, 2027" data-answer="manager" hidden>
-        <p>Region B keeps manager approval even at €50. The chat says “I think so” about all offices. It records a colleague’s understanding, not a decision.</p>
+        <p>Region B keeps manager approval even at €50. The colleague was unsure about other offices and pointed to the Finance announcement. The chat records their understanding, not a policy decision.</p>
         <p><a href="../Source_Pack/04_Process_Owner_Decision.md">SRC-04 · Approved decision</a>; <a href="../Source_Pack/03_Team_Chat_Excerpt.md">SRC-03 · Team chat (not policy)</a></p>
       </div>
       <div class="practice-explanation" data-title="Two dates at the boundary" data-facts="Region A · €50.00 · Taxi on November 15, 2026; filed November 17, 2026" data-answer="escalate" hidden>
@@ -189,7 +189,7 @@
     if (!picked || !feedback.hidden) return;
     const item = cases[index];
     const expected = [...routes.querySelectorAll('input')].find(input => input.value === item.dataset.answer);
-    verdict.textContent = `${picked === expected ? 'Correct' : 'Better route'}: ${expected.labels[0].textContent.trim()}`;
+    verdict.textContent = `${picked === expected ? 'Correct' : 'Expected route'}: ${expected.labels[0].textContent.trim()}`;
     item.hidden = false;
     next.textContent = index === cases.length - 1 ? 'Start again' : 'Next case';
     feedback.hidden = false;

@@ -62,6 +62,9 @@ test('SOP practice: extracted-kit flow teaches five independent routing decision
     page.getByRole('link',{name:'Practice routing a claim',exact:true}).click()
   ]);
   assert.equal(await page.locator('#practice-progress').textContent(),'Case 1 of 5');
+  const assumptions=await page.locator('#practice > p').allTextContents();
+  assert.match(assumptions.join(' '),/non-manager employee.*both the travel date and the filing date/);
+  assert.match(assumptions.join(' '),/check the Finance announcement. I only saw the summary/);
   const group=page.getByRole('group',{name:'What should happen next?'});
   const radio=group.getByRole('radio');
   const check=page.getByRole('button',{name:'Check my answer'});
@@ -71,8 +74,8 @@ test('SOP practice: extracted-kit flow teaches five independent routing decision
   assert.equal(await page.locator('.practice-explanation:visible').count(),0);
   const inputs=[
     [/€50\.00/,0,/^Correct: Send straight to Finance review/,/Finance still reviews/,false],
-    [/€50\.01/,0,/^Better route: Get manager approval first/,/above the approved cap/,false],
-    [/Region B/,1,/^Correct: Get manager approval first/,/not a decision/,true],
+    [/€50\.01/,0,/^Expected route: Get manager approval first/,/above the approved cap/,false],
+    [/Region B/,1,/^Correct: Get manager approval first/,/not a policy decision/,true],
     [/November 15.*November 17/,2,/^Correct: Ask Finance Operations/,/does not say which date controls/,false],
     [/claimant is a manager/,2,/^Correct: Ask Finance Operations/,/do not self-approve/,false],
   ];
