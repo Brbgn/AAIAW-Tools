@@ -1,5 +1,10 @@
 # AAIAW changelog
 
+## Collection 1.8.0 (backlog planning preview)
+
+- Add **How Long Until We Catch Up? 0.1.0** as an early public preview with an offline queue planner, alternate capacity and known-deadline tracking.
+- Include Episode 08 in the download center, tutorials, quality checks and Complete Collection. Existing app versions and downloads remain available.
+
 ## Collection 1.7.0 (five offline tool upgrades)
 
 - **SOP Knowledge Kit:** Practice routing fictional expense claims and check each answer against the approved decision and source pack.

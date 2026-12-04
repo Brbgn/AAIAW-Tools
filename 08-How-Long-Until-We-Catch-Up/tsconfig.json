@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2020",
+    "module": "none",
+    "lib": ["ES2020", "DOM"],
+    "skipLibCheck": true,
+    "outFile": ".build/app.js"
+  },
+  "files": ["src/model.ts", "src/ui.ts"]
+}

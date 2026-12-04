@@ -27,6 +27,14 @@ No account or installation is needed to try the included examples. Some workflow
 The versions below are for the online tools. Offline files come from the [latest published release](https://github.com/Brbgn/AAIAW-Tools/releases/latest) and may not include newer online fixes. Open downloaded HTML in a browser; extract ZIP kits first.
 
 <!-- BEGIN APP_DETAILS -->
+## AAIAW #08: How Long Until We Catch Up?
+
+Backlog planning · v0.1.0 · **Early public preview**
+
+Project a daily work queue and compare two capacity plans. See when the backlog first clears and which known deadlines are missed.
+
+**[Open online](https://brbgn.github.io/AAIAW-Tools/08-How-Long-Until-We-Catch-Up/)** · [Guide and examples](08-How-Long-Until-We-Catch-Up/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/How-Long-Until-We-Catch-Up.html)
+
 ## AAIAW #07: Can We Cover It?
 
 Capacity planning · v0.2.0
@@ -72,7 +80,7 @@ Compare two Excel or CSV files by one ID or an exact pair of columns. Review add
 <summary>Quick links to all tools</summary>
 
 <!-- BEGIN APP_CATALOG -->
-[**#07 Can We Cover It?**](https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/) · [**#06 Performance Management Studio**](https://brbgn.github.io/AAIAW-Tools/06-Performance-Management-Studio/) · [**#05 Meeting Intelligence & Action Tracker**](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/) · [**#04 SOP Knowledge Kit**](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/) · [**#03 Excel Difference Detective**](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/)
+[**#08 How Long Until We Catch Up?**](https://brbgn.github.io/AAIAW-Tools/08-How-Long-Until-We-Catch-Up/) · [**#07 Can We Cover It?**](https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/) · [**#06 Performance Management Studio**](https://brbgn.github.io/AAIAW-Tools/06-Performance-Management-Studio/) · [**#05 Meeting Intelligence & Action Tracker**](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/) · [**#04 SOP Knowledge Kit**](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/) · [**#03 Excel Difference Detective**](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/)
 <!-- END APP_CATALOG -->
 
 </details>
@@ -84,6 +92,7 @@ Compare two Excel or CSV files by one ID or an exact pair of columns. Review add
 _Can We Cover It? fictional demo from the latest collection release. The links below open the other tool screenshots._
 
 <!-- BEGIN APP_SCREENSHOTS -->
+- [How Long Until We Catch Up?](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/catch-up-screenshot.png)
 - [Can We Cover It?](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/coverage-screenshot.png)
 - [Performance Management Studio](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/studio-screenshot.png)
 - [Meeting Intelligence & Action Tracker](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/meeting-screenshot.png)

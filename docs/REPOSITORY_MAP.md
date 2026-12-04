@@ -7,6 +7,7 @@ Start with the root [README](../README.md) for users or [AGENTS](../AGENTS.md) f
 | [03 Excel Detective](../03-Excel-Difference-Detective/) | Canonical Episode 03 app, workbooks, prompt and guide |
 | [04 SOP Kit](../04-SOP-Knowledge-Kit/) | Episode 04 app, Office resources, fictional source pack and guide |
 | [05 Meeting Tracker](../05-Meeting-Intelligence-Tracker/) | Episode 05 app and fictional examples |
+| [08 How Long Until We Catch Up?](../08-How-Long-Until-We-Catch-Up/) | TypeScript queue model, generated standalone HTML, guide and tests |
 | [07 Can We Cover It?](../07-Can-We-Cover-It/) | Standalone capacity planner, guide and browser tests |
 | [06 Performance Studio](../06-Performance-Management-Studio/) | Generated Core-powered app, guide and public browser tests |
 | [AAIAW Core](../aaiaw-core/) | Shared TypeScript engines, build scripts and tests |

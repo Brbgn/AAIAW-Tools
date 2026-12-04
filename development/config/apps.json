@@ -1,5 +1,51 @@
 [
   {
+    "episode": 8,
+    "slug": "08-How-Long-Until-We-Catch-Up",
+    "name": "How Long Until We Catch Up?",
+    "category": "Backlog planning",
+    "version": "0.1.0",
+    "description": "Project a daily work queue and compare two capacity plans. See when the backlog first clears and which known deadlines are missed.",
+    "guide": "08-How-Long-Until-We-Catch-Up/README.md",
+    "asset": "How-Long-Until-We-Catch-Up.html",
+    "kind": "Standalone HTML · Early public preview",
+    "screenshot": "catch-up-screenshot.png",
+    "tutorial": [
+      "Open the planner and select Load fictional example.",
+      "Compare both plans. They each have 55 items waiting Tuesday and first reach zero Thursday.",
+      "Check known newly overdue work: 15 items for Plan A and 10 for Plan B. Both plans use the same total capacity.",
+      "Try your own fictional day counts. Add deadline groups only if you know which work is due, and check the decision brief before sharing."
+    ],
+    "demo": [
+      {
+        "action": "click",
+        "selector": "#load-example"
+      },
+      {
+        "action": "wait",
+        "selector": "#results-title"
+      },
+      {
+        "action": "scroll",
+        "selector": "#results-title"
+      }
+    ],
+    "baseline": null,
+    "package": "html",
+    "smoke": [
+      {
+        "action": "assertCount",
+        "selector": "#cards article",
+        "count": 2
+      },
+      {
+        "action": "assertText",
+        "selector": "#cards article:nth-child(2) dl > div:first-child > dd",
+        "text": "Thu"
+      }
+    ]
+  },
+  {
     "episode": 7,
     "slug": "07-Can-We-Cover-It",
     "name": "Can We Cover It?",

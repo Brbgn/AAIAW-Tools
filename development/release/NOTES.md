@@ -1,13 +1,7 @@
-## AAIAW Tools v1.7.0
+## AAIAW Tools v1.8.0
 
-All five tools have new features in this release, both on the website and in the offline downloads. To use the full collection offline, extract `AAIAW-Complete-Collection.zip` and open its top-level `index.html`.
+New in this collection: **How Long Until We Catch Up? (Episode 08, v0.1.0 early public preview)**. Find the first day a queue clears, compare two capacity plans, and test which explicitly known deadlines are missed. The fictional example shows why the same final backlog can hide different deadline outcomes.
 
-| Tool | Version | What's new |
-| --- | --- | --- |
-| Excel Difference Detective | 1.3.0 | Match rows by two columns when one ID repeats, for example ID and month. Single-column matching stays the default. |
-| SOP Knowledge Kit | 1.2.0 | Decide how to route five fictional claims before revealing the source-backed answers. FIN-001 itself remains at version 2.0. |
-| Meeting Intelligence & Action Tracker | 1.2.0 | Propose one action or update without AI, cite an exact quote, and review it before applying. |
-| Performance Management Studio | 1.1.0 | Save a reviewed report runbook and preview the next export without replacing your working project. Embeds Core 0.5.0. |
-| Can We Cover It? | 0.2.0 | Compare two independent plans against the same capacity and deadline. |
+The new Tool HTML is standalone and also included in the Complete Collection ZIP. Extract that ZIP and open its top-level `index.html`. Use comparable work items and fictional or approved aggregate counts; the preview does not accept uploads, save plans or forecast beyond the days entered.
 
-Before replacing a local copy, export a backup of any saved Tracker or Studio work. Existing backup formats, public tool URLs and download filenames are unchanged. Previous collection releases remain available. Match the downloaded files against `SHA256SUMS.txt` if you need to verify their integrity.
+The previous five app versions, public URLs, download filenames and backup formats are unchanged. Earlier collection releases remain available. To verify a download, compare its checksum with the matching entry in `SHA256SUMS.txt`.
