@@ -1,5 +1,9 @@
 # AAIAW changelog
 
+## Unreleased
+
+- Align planner section numbers with their headings and standardize text-entry sizes across the tools.
+
 ## Collection 1.8.1 (backlog preview usability)
 
 - **How Long Until We Catch Up? 0.1.1:** Show day names in deadline choices, total unused capacity in the summary, and demand, capacity and the first reopening day in the decision brief. No change to the queue model or the other five apps.

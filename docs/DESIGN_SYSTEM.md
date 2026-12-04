@@ -10,6 +10,8 @@ All HTML pages use the same AAIAW masthead, logo, system font and top-right Ligh
 
 The shared [palette and masthead](../development/theme/appearance.css) define accessible foregrounds, surfaces, links and status colors in both themes. Use tokens instead of choosing a separate palette for each page. Keep functional layouts distinct: file comparison, data grids and procedures do not need the same structure as the catalog.
 
+A numbered heading prefix is heading text: use `.aa-step-number` to inherit the heading’s size, weight and line height. Keep badges that describe a section, such as “Optional”, beside the heading rather than inside it. Editable text fields and selects use the shared 1 rem entry size, even if their labels are smaller. Captions, metadata, table headings and compact status badges may use different sizes when their role calls for it.
+
 Run `python3 development/scripts/appearance.py` and `python3 development/scripts/generate_catalog.py` after updating shared appearance. Then rebuild the Studio from its Core source. The build inlines the masthead and switch and updates exact CSP hashes so offline tools don't load external scripts, fonts or logos.
 
 ## Interaction

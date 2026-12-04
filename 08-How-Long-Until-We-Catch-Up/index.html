@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs=' 'sha256-unidV8koVT/7fZyHOpdjc42cOE6Eg88KjIlRGdwLybg='; style-src 'self' 'sha256-UAggeqE8fESYAMmQOVePW+5PbYQXNWzyFV4bqVt2Sek=' 'sha256-pjDh44Hs2mngqz3REJMbY35cRFWapWlnObb6L2YhRq0='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs=' 'sha256-unidV8koVT/7fZyHOpdjc42cOE6Eg88KjIlRGdwLybg='; style-src 'self' 'sha256-A2BeKLQgJ07idCcxG16Iyo20+4OoCnWgdSmY0UM6nIg=' 'sha256-BlEhRUnC31Povqm7lFJWuu7FNHWs+OoxsK3uVFW2g98='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="description" content="Project a daily work queue, compare completion plans, and see which known deadlines are at risk. An offline Actual AI at Work tool.">
 <title>How Long Until We Catch Up? | AAIAW #08</title>
 <!-- BEGIN AAIAW APPEARANCE -->
 <style id="aaiaw-appearance-style">:root {
   --aa-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --aa-field-label-size:.84rem; --aa-comparison-heading-size:1.125rem;
   --aa-bg:#0a192d; --aa-surface:#112941; --aa-raised:#183451; --aa-hover:#234561;
   --aa-ink:#f1f7ff; --aa-muted:#bbd0e5; --aa-subtle:#99b2ca;
   --aa-border:#466681; --aa-focus:#9acaff; --aa-link:#9acaff;
@@ -37,6 +38,13 @@
   outline:3px solid var(--aa-focus); outline-offset:3px;
 }
 :root[data-aaiaw-theme] :is(button,input,select,textarea) { font-family:var(--aa-font); }
+/* Text-entry size is independent of the smaller label surrounding a field. */
+:root[data-aaiaw-theme] :is(input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="date"], input[type="file"], select, textarea) {
+  font-size:1rem;
+}
+input[type="file"]::file-selector-button { font:inherit; }
+/* A numbered prefix is part of the heading, not a caption or badge. */
+:is(h2,h3) > .aa-step-number { font:inherit; color:var(--aa-accent); margin-inline-end:.25em; }
 .aa-masthead { display:block; border-bottom:1px solid var(--aa-border); background:var(--aa-bg); }
 .aa-masthead-inner {
   box-sizing:border-box; width:min(calc(100% - 2rem),69rem); min-height:60px; padding-block:8px;
@@ -123,12 +131,12 @@
 .hero{padding-block:26px 22px}.hero h1{font-size:clamp(2.2rem,5vw,3.8rem);letter-spacing:-.035em;line-height:1;margin:8px 0 12px}.hero p{max-width:650px;font-size:1.04rem;margin:0;color:var(--aa-muted)}
 .herofoot,.actions,.section-top,.summary-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.herofoot{margin-top:19px}.section-top,.summary-top{justify-content:space-between}
 button,input,select,textarea{font:inherit}button{cursor:pointer;min-height:42px;border:1px solid var(--aa-border);border-radius:10px;background:var(--aa-raised);color:var(--aa-ink);font-weight:700;padding:7px 12px}button:hover:not(:disabled){background:var(--aa-hover)}button:disabled{opacity:.62;cursor:not-allowed}.primary,.primary:hover:not(:disabled){background:var(--aa-accent);color:var(--aa-accent-ink);border-color:var(--aa-accent)}.primary:hover:not(:disabled){text-decoration:underline}
-.panel{padding:clamp(13px,3vw,23px);border:1px solid var(--aa-border);border-radius:11px;background:var(--aa-surface);margin-bottom:15px;min-width:0}.panel h2{font-size:1.24rem;margin:0}.step{color:var(--aa-accent);font-size:.8rem;margin-right:7px}.muted{color:var(--aa-muted)}.small{font-size:.84rem}.pill{display:inline-block;background:var(--aa-surface);border:1px solid var(--aa-border);border-radius:99px;color:var(--aa-muted);padding:4px 10px;font-size:.81rem}.help{font-size:.83rem;color:var(--aa-muted);margin:8px 0}.problem{color:var(--aa-danger);font-weight:650}
-.rowlist{display:grid;gap:8px;margin:12px 0}.entry{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:end;border-bottom:1px solid var(--aa-border);padding:0 0 8px}.allocation{grid-template-columns:repeat(3,minmax(0,1fr)) auto}.field{display:grid;gap:3px;min-width:0;font-size:.84rem;font-weight:650}.field input,.field select,textarea{width:100%;min-width:0;padding:7px 9px;border:1px solid var(--aa-border);border-radius:8px;background:var(--aa-bg);color:var(--aa-ink)}.field input,.field select{min-height:42px}.opening{max-width:220px}.switch{display:flex;align-items:center;gap:7px;min-height:42px;font-weight:650;font-size:.9rem}.switch input{inline-size:1.05rem;block-size:1.05rem;accent-color:var(--aa-link)}
-.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.result-card{border:1px solid var(--aa-border);border-left:4px solid var(--aa-accent);border-radius:10px;padding:12px;min-width:0}.result-card h3{margin:0 0 6px;font-size:1.12rem}.result-card p{margin:3px 0}.result-card dl{margin:7px 0 0}.result-card dl div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;padding:5px 0;border-top:1px solid var(--aa-border)}.result-card dt{color:var(--aa-muted)}.result-card dd{margin:0;font-weight:650}
+.panel{padding:clamp(13px,3vw,23px);border:1px solid var(--aa-border);border-radius:11px;background:var(--aa-surface);margin-bottom:15px;min-width:0}.panel h2{font-size:1.24rem;margin:0}.muted{color:var(--aa-muted)}.small{font-size:.84rem}.pill{display:inline-block;background:var(--aa-surface);border:1px solid var(--aa-border);border-radius:99px;color:var(--aa-muted);padding:4px 10px;font-size:.81rem}.help{font-size:.83rem;color:var(--aa-muted);margin:8px 0}.problem{color:var(--aa-danger);font-weight:650}
+.rowlist{display:grid;gap:8px;margin:12px 0}.entry{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:end;border-bottom:1px solid var(--aa-border);padding:0 0 8px}.allocation{grid-template-columns:repeat(3,minmax(0,1fr)) auto}.field{display:grid;gap:3px;min-width:0;font-size:var(--aa-field-label-size);font-weight:650}.field input,.field select,textarea{width:100%;min-width:0;padding:7px 9px;border:1px solid var(--aa-border);border-radius:8px;background:var(--aa-bg);color:var(--aa-ink)}.field input,.field select{min-height:42px;font-weight:400}.opening{max-width:220px}.switch{display:flex;align-items:center;gap:7px;min-height:42px;font-weight:650;font-size:.9rem}.switch input{inline-size:1.05rem;block-size:1.05rem;accent-color:var(--aa-link)}
+.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.result-card{border:1px solid var(--aa-border);border-left:4px solid var(--aa-accent);border-radius:10px;padding:12px;min-width:0}.result-card h3{margin:0 0 6px;font-size:var(--aa-comparison-heading-size)}.result-card p{margin:3px 0}.result-card dl{margin:7px 0 0}.result-card dl div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;padding:5px 0;border-top:1px solid var(--aa-border)}.result-card dt{color:var(--aa-muted)}.result-card dd{margin:0;font-weight:650}
 .results-wrap{overflow:auto}.results{border-collapse:collapse;width:100%;min-width:690px;margin:6px 0}.results th,.results td{border-bottom:1px solid var(--aa-border);padding:8px;text-align:right}.results th:first-child,.results td:first-child{text-align:left;overflow-wrap:anywhere;min-width:85px}.results thead th{color:var(--aa-muted);font-size:.81rem}.results td{font-variant-numeric:tabular-nums}.results caption{text-align:left;font-weight:700;padding-top:9px}
 figure{margin:12px 0 18px}.chart-frame{width:100%;max-width:760px;background:var(--aa-bg);border-radius:10px;border:1px solid var(--aa-border);padding:8px}.trend{display:block;width:100%;height:auto}.axis{stroke:var(--aa-border);stroke-width:1}.line-a{stroke:var(--aa-link);stroke-width:3;fill:none}.line-b{stroke:var(--aa-accent);stroke-width:3;stroke-dasharray:6 4;fill:none}.legend{display:flex;flex-wrap:wrap;gap:6px 15px;font-size:.83rem;color:var(--aa-muted)}.key-a::before,.key-b::before{content:"";display:inline-block;vertical-align:middle;width:19px;margin-right:6px;border-top:3px solid var(--aa-link)}.key-b::before{border-top:3px dashed var(--aa-accent)}
-#brief{width:100%;resize:vertical;min-height:168px;margin:8px 0;color:var(--aa-ink);font-size:.92rem}details{margin-top:12px}summary{cursor:pointer;font-weight:700}footer{color:var(--aa-muted);font-size:.82rem;padding:5px 0}
+#brief{width:100%;resize:vertical;min-height:168px;margin:8px 0;color:var(--aa-ink)}details{margin-top:12px}summary{cursor:pointer;font-weight:700}footer{color:var(--aa-muted);font-size:.82rem;padding:5px 0}
 .skip-link{position:absolute;top:8px;left:8px;transform:translateY(-200%);z-index:10;background:var(--aa-surface);padding:8px}.skip-link:focus{transform:none}
 @media(max-width:600px){.entry{grid-template-columns:repeat(2,minmax(0,1fr));padding:9px;background:var(--aa-bg);border:1px solid var(--aa-border);border-radius:10px}.entry .day-label{grid-column:1/-1}.comparison{grid-template-columns:1fr}.herofoot button{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
@@ -151,7 +159,7 @@ figure{margin:12px 0 18px}.chart-frame{width:100%;max-width:760px;background:var
 <noscript><p>This planner needs JavaScript. No account or internet connection is required when you open the downloaded file with JavaScript enabled.</p></noscript>
 <form id="planner" hidden novalidate>
 <section class="panel" aria-labelledby="demand-title">
-<div class="section-top"><h2 id="demand-title"><span class="step">01</span>Enter work and capacity</h2><span class="pill">One queue · whole items</span></div>
+<div class="section-top"><h2 id="demand-title"><span class="aa-step-number">01</span> Enter work and capacity</h2><span class="pill">One queue · whole items</span></div>
 <p class="muted small">Use comparable items, like tickets. Enter capacity as how many the team could finish each day, not the number of people or working hours.</p>
 <label class="field opening">Opening backlog<input id="opening" type="text" inputmode="numeric" value="0" autocomplete="off"></label>
 <label class="switch"><input type="checkbox" id="use-alternative">Compare a second capacity plan</label>
@@ -160,7 +168,7 @@ figure{margin:12px 0 18px}.chart-frame{width:100%;max-width:760px;background:var
 <div class="actions"><button type="button" id="add-day">+ Add day</button><button type="button" id="remove-day">Remove last day</button></div>
 </section>
 <section class="panel" aria-labelledby="deadlines-title">
-<h2 id="deadlines-title"><span class="step">02</span>Add known deadlines <span class="pill">Optional</span></h2>
+<div class="section-top"><h2 id="deadlines-title"><span class="aa-step-number">02</span> Add known deadlines</h2><span class="pill">Optional</span></div>
 <p class="muted small">If you only have totals, skip this. The queue still projects normally, but totals alone cannot tell you what will be late.</p>
 <label class="switch"><input type="checkbox" id="use-deadlines">Track deadline groups</label>
 <div id="deadlines" hidden>
@@ -171,7 +179,7 @@ figure{margin:12px 0 18px}.chart-frame{width:100%;max-width:760px;background:var
 </div>
 </section>
 <section class="panel" aria-labelledby="calculate-title">
-<h2 id="calculate-title"><span class="step">03</span>Project the queue</h2>
+<h2 id="calculate-title"><span class="aa-step-number">03</span> Project the queue</h2>
 <p class="muted small">Arrivals are available before completions that day. Unused capacity cannot carry over. When tracking deadlines, the model works on earlier known deadlines first, then undated work.</p>
 <button type="submit" class="primary" id="calculate">Calculate projection</button>
 <p id="status" role="status" class="help"></p>
