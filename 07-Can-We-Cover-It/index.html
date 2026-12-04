@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Compare team workload, available hours and what-if choices before making a commitment.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs=' 'sha256-T8kaqST7K3QDOId5912Sg3iIcyfHeV74siprWYHHtS8=' 'sha256-kYn5SIRMmCl1nJoHKoSSO+LESI3GaqH4k31d1La5AVk='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs=' 'sha256-Iw00VCmLvvhMM6ZZC+1ZKDqBM/KGdmmKcfp83PGCnTM=' 'sha256-6tMWBcUWoVvijSEIkamsN0o6cr0zwBN4PF2UpXWe6qw='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Can We Cover It? | AAIAW #07</title>
 <!-- BEGIN AAIAW APPEARANCE -->
 <style id="aaiaw-appearance-style">:root {
@@ -137,6 +137,15 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;min-height:42px;
 .primary,.primary:hover:not(:disabled){background:var(--aa-accent);color:var(--aa-accent-ink);border-color:var(--aa-accent)}
 .primary:hover:not(:disabled){text-decoration:underline}
 @media print{.aa-masthead{display:none!important}}
+.alternative-tools,.alternative-card{border:1px solid var(--aa-border);border-radius:10px;padding:12px}
+.alternative-tools{margin:12px 0}.alternative-tools .field{max-width:24rem}.alternative-tools input{max-width:100%}
+.alternative-tools .actions{margin:8px 0}.alternative-tools .actions button,.alternative-card h3{overflow-wrap:anywhere;min-width:0}
+.alternative-tools button[aria-pressed="true"]{border:2px solid var(--aa-link)}
+.alternative-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.alternative-card h3{margin:0 0 6px}.alternative-card p{margin:4px 0 8px;overflow-wrap:anywhere}
+.alternative-card dl{margin:0}.alternative-card dl div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:6px 0;border-top:1px solid var(--aa-border)}
+.alternative-card dt{color:var(--aa-muted)}.alternative-card dd{margin:0;white-space:nowrap;font-weight:650}
+@media(max-width:600px){.alternative-grid{grid-template-columns:1fr}#alternatives-comparison:not([hidden]) + .results-wrap .name{min-width:6.25rem}}
 </style>
 </head>
 <body>
@@ -148,15 +157,25 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;min-height:42px;
 <header class="top"><span class="tag">Episode 07 · v0.1.1</span></header>
 <section class="hero"><h1>Can We Cover It?</h1><p>Enter the team’s available hours through the deadline. Test what can move, then copy a short approval request.</p>
 <div class="herofoot"><button type="button" class="primary" id="load-example">Load fictional example</button><button type="button" class="secondary" id="start-blank">Start blank</button><span class="pill" id="mode-label">Fictional example · Thu–Fri</span></div></section>
-<section class="panel" id="summary" aria-labelledby="headline"><div class="summary-top"><div><p class="tag">Current plan</p><h2 id="headline" role="status">Enter your team hours</h2><p id="verdict-detail" aria-live="polite" class="muted small"></p></div></div>
+<section class="panel" id="summary" aria-labelledby="headline"><div class="summary-top"><div><p class="tag" id="current-plan-label">Current plan</p><h2 id="headline" role="status">Enter your team hours</h2><p id="verdict-detail" aria-live="polite" class="muted small"></p></div></div>
 <div class="stats" id="stats"><div class="stat"><strong id="baseline-gap">0 h</strong><span>Baseline shortfall</span></div><div class="stat"><strong id="scenario-gap">0 h</strong><span>What-if shortfall</span></div><div class="stat"><strong id="scenario-spare">0 h</strong><span>What-if spare hours</span></div><div class="stat"><strong id="deferred-hours">0 h</strong><span>Deferred past deadline</span></div></div></section>
 <div id="board">
 <section class="panel" aria-labelledby="inputs-title"><div class="section-top"><h2 id="inputs-title"><span class="step">01</span>Enter team hours</h2><span class="pill">Through the deadline</span></div>
 <p class="muted small">Use team totals, not names or shifts. Enter productive hours after breaks, meetings and absences. <strong>Flexible work</strong> is a subset of the work already committed, not extra demand.</p>
 <div id="buckets" class="rowlist"></div><p id="input-error" class="problem small" aria-live="polite"></p>
-<div class="actions"><button type="button" id="add-period">+ Add period</button><button type="button" class="secondary" id="remove-period">Remove last period</button></div><p class="help">List periods in time order and stop at your deadline. Don't count commitments or request hours twice. Give them distinct labels. Hours allow up to two decimals. A blank number counts as 0.</p></section>
+<div class="actions"><button type="button" id="add-period">+ Add period</button><button type="button" class="secondary" id="remove-period">Remove last period</button></div>
+<div class="actions" id="recalculate-wrap" hidden><button type="button" id="recalculate">Recalculate both plans</button></div><p id="baseline-status" class="help" role="status" hidden></p><p class="help">List periods in time order and stop at your deadline. Don't count commitments or request hours twice. Give them distinct labels. Hours allow up to two decimals. A blank number counts as 0.</p></section>
 <section class="panel" aria-labelledby="plan-title"><div class="section-top"><h2 id="plan-title"><span class="step">02</span>Build your what-if</h2><button type="button" class="secondary" id="clear-plan">Clear changes</button></div>
 <p class="muted small">Try moving flexible work to a later period, deferring it past the deadline, or adding proposed help. Changes are applied in order and still need approval.</p>
+<div class="actions"><button type="button" class="secondary" id="add-alternative">Copy into a second plan</button></div>
+<div class="alternative-tools" id="alternative-tools" hidden>
+<p class="muted small">Plan B starts as a copy of Plan A. Both use the same team hours, but edits apply only to the plan you select.</p>
+<div class="actions" role="group" aria-label="Choose plan to edit">
+<button type="button" class="secondary" id="edit-plan-a" aria-pressed="true">Edit Plan A</button>
+<button type="button" class="secondary" id="edit-plan-b" aria-pressed="false">Edit Plan B</button></div>
+<label class="field" for="plan-name"><span>Active plan name</span><input id="plan-name" type="text" maxlength="32" autocomplete="off"></label>
+<div class="actions"><button type="button" class="secondary" id="remove-alternative">Remove second plan</button></div>
+</div>
 <div id="plan" class="plan-list"></div><p id="plan-error" class="problem small" aria-live="polite"></p>
 <div class="actions"><button type="button" id="add-change">+ Add change</button></div>
 <div class="suggestions" id="suggestions"><h3>Try a next step</h3><p class="muted small" id="option-help"></p><div class="actions" id="options"></div></div>
@@ -164,12 +183,17 @@ button,input,select,textarea{font:inherit}button{cursor:pointer;min-height:42px;
 </div>
 <section class="panel" aria-labelledby="comparison-title"><h2 id="comparison-title"><span class="step">03</span>Compare by period</h2>
 <p class="muted small">The total shortfall is the sum of each period’s gap. Spare hours on another day don’t erase it. A move changes workload in both periods; deferring removes work from this deadline only.</p>
-<div class="results-wrap" role="region" aria-label="Period comparison, scroll sideways if needed" tabindex="0">
+<div id="alternatives-comparison" hidden>
+<h3 id="compare-plans-heading" tabindex="-1">Compare two plans</h3><p class="muted small">Same baseline and deadline. Extra help requires approval; deferred work is still owed.</p>
+<div class="alternative-grid" id="alternative-cards"></div>
+<p class="muted small" id="period-scope"></p>
+</div>
+<div class="results-wrap" id="period-results" role="region" aria-label="Period comparison, scroll sideways if needed" tabindex="0">
 <table class="results"><thead><tr><th scope="col">Period</th><th scope="col">Baseline work / available</th><th scope="col">Baseline result</th><th scope="col">What-if work / available</th><th scope="col">What-if result</th></tr></thead><tbody id="results"></tbody></table>
 </div></section>
 <section class="panel" aria-labelledby="brief-title"><div class="section-top"><h2 id="brief-title">Decision brief</h2><div class="actions"><button type="button" id="copy-brief">Copy brief</button><button type="button" class="secondary" id="download-brief">Download .txt</button></div></div>
 <p class="muted small">Review the wording, then paste it into your own message. Nothing is sent from this page.</p>
-<textarea id="brief" rows="6" readonly aria-label="Decision brief text"></textarea><p id="copy-state" role="status" class="help"></p>
+<p class="muted small" id="brief-scope" hidden></p><textarea id="brief" rows="6" readonly aria-label="Decision brief text"></textarea><p id="copy-state" role="status" class="help"></p>
 <details><summary>What the result does and doesn’t mean</summary><p class="muted">This is an hours estimate, not a staffing schedule. Check any required skills, handoffs, queues and sign-offs separately. The tool assumes work you mark flexible can move or be deferred. Extra hours count only where you enter them. Any move, deferral or help still needs confirmation. No employee ranking, forecasting or automatic decisions.</p></details></section>
 <footer>No login or automatic saving of your entries. The theme preference is saved locally when available. Entries disappear when the page is reloaded or closed. Your browser may warn before you leave an edited plan. A downloaded brief stays wherever you save it. Use fictional or approved aggregate data.</footer>
 </main>
@@ -201,27 +225,29 @@ const Coverage = (() => {
       });
       const [capacity, committed, ask, flex] = values;
       if (flex > committed) entryErrors.push({i, field:'flex', reason:'Flexible work cannot exceed committed work.'});
-      return {id: i, label: dateLabel(row.label, i), capacity, work: committed + ask, flex, ask, deferred:0};
+      return {id: row.id ?? i, position:i, label: dateLabel(row.label, i), capacity, work: committed + ask, flex, ask, deferred:0};
     });
     const occurrences = new Map();
     baseline.forEach((row) => {
       const key = row.label.toLowerCase();
-      if (occurrences.has(key)) entryErrors.push({i:row.id,field:'label',reason:'Use a different period label.'});
+      if (occurrences.has(key)) entryErrors.push({i:row.position,field:'label',reason:'Use a different period label.'});
       else occurrences.set(key, row.id);
     });
     if (entryErrors.length) return {entryErrors};
     const scenario = baseline.map((row) => ({...row}));
+    const byId = new Map(scenario.map(row => [row.id, row]));
     const planErrors = [];
     const ledger = [];
     plan.forEach((action, i) => {
       if (!types.includes(action.type)) return;
       const n = amount(action.hours);
-      const from = scenario[action.from];
-      const to = scenario[action.to];
+      const from = byId.get(action.from);
+      const to = byId.get(action.to);
       let reason = '', field = 'hours';
-      if (!from) {reason = 'Choose a period.'; field = 'from';}
+      if (!from) {reason = action.from == null ? 'Choose a period.' : 'This period was removed. Choose a period.'; field = 'from';}
       else if (n === null || n < 1) reason = 'Enter more than 0 and no more than 9,999 hours.';
-      else if (action.type === 'move' && (!to || action.to <= action.from)) {reason = 'Choose a later period. A move can’t happen within the same period.'; field = 'to';}
+      else if (action.type === 'move' && !to && action.to != null) {reason = 'This period was removed. Choose a later period.'; field = 'to';}
+      else if (action.type === 'move' && (!to || to.position <= from.position)) {reason = 'Choose a later period. A move can’t happen within the same period.'; field = 'to';}
       else if (action.type !== 'help' && n > from.flex) reason = 'Only ' + h(from.flex) + ' of flexible work remains in ' + from.label + '.';
       if (reason) {planErrors.push({i, field, reason}); return;}
       if (action.type === 'help') from.capacity += n;
@@ -238,13 +264,13 @@ const Coverage = (() => {
     const scope = sum(baseline, (row) => row.ask);
     return {entryErrors, baseline, scenario, planErrors, ledger, scope,
       baselineGap:shortfall(baseline), scenarioGap:shortfall(scenario), scenarioSpare:spare(scenario),
-      deferredTotal:sum(scenario, (row) => row.deferred)};
+      extraHelp:sum(ledger, (action) => action.type === 'help' ? action.n : 0), deferredTotal:sum(scenario, (row) => row.deferred)};
   }
   function nextActions(rows) {
     const first = rows.find((row) => delta(row) < 0);
     if (!first) return [];
     const gap = -delta(first), options = [];
-    const later = rows.find((row) => row.id > first.id && delta(row) > 0);
+    const later = rows.find((row) => row.position > first.position && delta(row) > 0);
     if (later && first.flex) options.push({type:'move', from:first.id, to:later.id, n:Math.min(gap, first.flex, delta(later))});
     if (first.flex) options.push({type:'defer', from:first.id, n:Math.min(gap, first.flex)});
     options.push({type:'help', from:first.id, n:Math.min(gap, limits.amount)});
@@ -295,7 +321,14 @@ const Coverage = (() => {
     {label:'Friday',capacity:'24',committed:'16',ask:'6',flex:'4'},
   ];
   const empty = (label) => ({label,capacity:'',committed:'',ask:'',flex:''});
-  let buckets = samples(), plan = [], demo = true, dirty = false;
+  const makePlan = (name = '', actions = []) => ({name, actions});
+  let periodSequence = 0;
+  const identify = (rows) => rows.map(row => ({...row, id:periodSequence++}));
+  let buckets = identify(samples()), plans = [makePlan()], active = 0, demo = true, dirty = false;
+  let baselineStale = false, briefRevision = 0;
+  const activePlan = () => plans[active].actions;
+  const hasAlternative = () => plans.length === 2;
+  const caption = (i) => 'Plan ' + (i ? 'B' : 'A') + (plans[i].name.trim() ? ' · ' + plans[i].name.trim() : '');
   const names = {label:'Period',capacity:'Available h',committed:'Committed h',ask:'New request h',flex:'Flexible h'};
   const typeNames = {move:'Move flexible work later',defer:'Defer past the deadline',help:'Add help'};
   function el(tag, text, cls) {
@@ -330,7 +363,7 @@ const Coverage = (() => {
         const control = input(k, row[k], names[k] + ', period ' + (i+1));
         control.id = 'b-' + i + '-' + k;
         control.addEventListener('input', () => {
-          row[k] = control.value; markUpdated();
+          row[k] = control.value; baselineChanged();
           if (k === 'label') updatePeriodOptions();
           update();
         });
@@ -341,19 +374,24 @@ const Coverage = (() => {
     $('add-period').disabled = buckets.length >= C.limits.periods;
     $('remove-period').disabled = buckets.length <= 1;
   }
-  function labels() {return buckets.map((b, i) => [i, b.label.trim() || 'Period ' + (i+1)]);}
+  function labels() {return buckets.map((b, i) => [b.id, b.label.trim() || 'Period ' + (i+1)]);}
+  function periodSelect(value, label) {
+    const choices = labels(), exists = choices.some(([id]) => id === value);
+    return select([['', exists || value == null ? 'Choose a period' : 'Removed period'], ...choices], exists ? value : '', label);
+  }
   function updatePeriodOptions() {
     document.querySelectorAll('#plan select[data-period]').forEach((s) => {
-      const opts = labels();
-      Array.from(s.options).forEach((option, i) => {if (opts[i]) option.textContent = opts[i][1];});
+      const opts = new Map(labels().map(([id,label]) => [String(id),label]));
+      Array.from(s.options).forEach(option => {if (opts.has(option.value)) option.textContent = opts.get(option.value);});
     });
   }
   function renderPlan() {
+    const plan = activePlan();
     $('plan').replaceChildren(...plan.map((a, i) => {
       const row = el('div', undefined, 'plan-row'), grid = el('div', undefined, 'plan-fields');
       const kind = select([['','Choose change'], ...Object.entries(typeNames)], a.type, 'Change type ' + (i+1));
-      const from = select(labels(), a.from, 'Source period, change ' + (i+1)); from.dataset.period = '1'; from.id = 'plan-from-' + i;
-      const to = select(labels(), a.to, 'Later period, change ' + (i+1)); to.dataset.period = '1'; to.id = 'plan-to-' + i;
+      const from = periodSelect(a.from, 'Source period, change ' + (i+1)); from.dataset.period = '1'; from.id = 'plan-from-' + i;
+      const to = periodSelect(a.to, 'Later period, change ' + (i+1)); to.dataset.period = '1'; to.id = 'plan-to-' + i;
       const hrs = input('hours', a.hours, 'Hours, change ' + (i+1)); hrs.id = 'plan-hours-' + i;
       const fromLabel = field('From period', from), toLabel = field('To period', to), hoursLabel = field('Hours', hrs);
       function visibility() {
@@ -362,8 +400,8 @@ const Coverage = (() => {
       }
       visibility();
       kind.addEventListener('change', () => {a.type = kind.value; visibility(); markUpdated(); update();});
-      from.addEventListener('change', () => {a.from = Number(from.value); markUpdated(); update();});
-      to.addEventListener('change', () => {a.to = Number(to.value); markUpdated(); update();});
+      from.addEventListener('change', () => {a.from = from.value === '' ? null : Number(from.value); from.options[0].textContent='Choose a period'; markUpdated(); update();});
+      to.addEventListener('change', () => {a.to = to.value === '' ? null : Number(to.value); to.options[0].textContent='Choose a period'; markUpdated(); update();});
       hrs.addEventListener('input', () => {a.hours = hrs.value; markUpdated(); update();});
       grid.append(field('Change ' + (i+1), kind), fromLabel, toLabel, hoursLabel);
       const error = el('p', '', 'problem small'); error.id = 'a-' + i + '-error'; error.hidden = true;
@@ -376,13 +414,14 @@ const Coverage = (() => {
     $('clear-plan').disabled = !plan.length;
   }
   function addAction(a) {
+    const plan = activePlan();
     if (plan.length >= C.limits.changes) return;
     plan.push(a); markUpdated(); renderPlan(); update();
     const last = $('plan').lastElementChild;
     last?.querySelector(a.type ? 'input' : 'select')?.focus();
   }
   function suggestionText(a, rows) {
-    const from = rows[a.from].label, to = rows[a.to]?.label;
+    const from = rows.find(row=>row.id===a.from).label, to = rows.find(row=>row.id===a.to)?.label;
     if (a.type === 'move') return 'Move ' + C.h(a.n) + ' from ' + from + ' to ' + to;
     if (a.type === 'defer') return 'Defer ' + C.h(a.n) + ' from ' + from;
     return 'Add ' + C.h(a.n) + ' of help in ' + from;
@@ -394,8 +433,8 @@ const Coverage = (() => {
     $('option-help').textContent = 'These options apply to the first short period in your current plan. Each button adds one change. Remove that change to try a different option from the same starting point.';
     C.nextActions(r.scenario).forEach((a) => {
       const button = el('button', suggestionText(a, r.scenario), 'secondary'); button.type = 'button';
-      button.disabled = plan.length >= C.limits.changes;
-      button.addEventListener('click', () => addAction({type:a.type,from:a.from,to:a.to ?? Math.min(a.from+1,buckets.length-1),hours:String(a.n/100)}));
+      button.disabled = activePlan().length >= C.limits.changes;
+      button.addEventListener('click', () => addAction({type:a.type,from:a.from,to:a.to ?? buckets[Math.min(r.scenario.findIndex(row=>row.id===a.from)+1,buckets.length-1)].id,hours:String(a.n/100)}));
       $('options').append(button);
     });
   }
@@ -419,7 +458,9 @@ const Coverage = (() => {
     }));
   }
   function update() {
-    const r = C.evaluate(buckets,plan);
+    briefRevision++;
+    const r = C.evaluate(buckets,activePlan());
+    renderAlternatives(r);
     $('buckets').querySelectorAll('[aria-invalid]').forEach((x)=>{x.removeAttribute('aria-invalid');x.removeAttribute('aria-describedby');});
     $('input-error').textContent = r.entryErrors.map((e) => 'Period ' + (e.i+1) + ', ' + names[e.field] + ': ' + e.reason).join(' ');
     r.entryErrors.forEach((e)=>{const x=$('b-'+e.i+'-'+e.field); x?.setAttribute('aria-invalid','true'); x?.setAttribute('aria-describedby','input-error');});
@@ -434,59 +475,130 @@ const Coverage = (() => {
       }
     });
     $('plan-error').textContent = planErrs.length ? 'Check the highlighted changes before using the what-if.' : '';
-    const invalid = r.entryErrors.length || planErrs.length;
+    const stale = hasAlternative() && baselineStale;
+    const invalid = r.entryErrors.length || planErrs.length || stale;
+    $('period-results').hidden=Boolean(invalid);
     $('stats').hidden=Boolean(invalid);
     $('copy-state').textContent='';
     if (invalid) {
-      $('headline').textContent='Fix the highlighted inputs';
-      $('verdict-detail').textContent='No verdict or decision brief until all values are valid.';
+      $('headline').textContent=stale?'Team hours changed':'Fix the highlighted inputs';
+      $('verdict-detail').textContent=stale?'Recalculate both plans to see updated results and decision briefs.':'No verdict or decision brief until all values are valid.';
       $('brief').value=''; $('results').replaceChildren(); $('suggestions').hidden=true;
     } else {
       $('headline').textContent=C.decision(r); $('verdict-detail').textContent=C.summary(r);
       $('baseline-gap').textContent=C.h(r.baselineGap); $('scenario-gap').textContent=C.h(r.scenarioGap);
       $('scenario-spare').textContent=C.h(r.scenarioSpare); $('deferred-hours').textContent=C.h(r.deferredTotal);
       renderResults(r); renderSuggestions(r);
-      $('brief').value=r.scope ? C.brief(r) : '';
+      $('brief').value=r.scope ? (hasAlternative() ? caption(active) + '\n' : '') + C.brief(r) : '';
     }
     $('copy-brief').disabled=$('download-brief').disabled=Boolean(invalid || !r.scope);
   }
+  function baselineChanged() {
+    markUpdated();
+    if (hasAlternative()) baselineStale = true;
+  }
+  function renderAlternatives(selected) {
+    const paired = hasAlternative();
+    $('alternative-tools').hidden = $('alternatives-comparison').hidden = $('brief-scope').hidden = !paired;
+    $('add-alternative').hidden = paired;
+    $('recalculate-wrap').hidden = $('baseline-status').hidden = !paired || !baselineStale;
+    $('recalculate').disabled = Boolean(selected.entryErrors.length);
+    $('baseline-status').textContent = paired && baselineStale ?
+      (selected.entryErrors.length ? 'Fix the shared team hours before recalculating.' : 'Team hours changed. Recalculate both plans to review the new estimates.') : '';
+    $('current-plan-label').textContent=paired ? caption(active) : 'Current plan';
+    if (!paired) {$('alternative-cards').replaceChildren();return;}
+    ['edit-plan-a','edit-plan-b'].forEach((id,i)=>{
+      $(id).textContent='Edit ' + caption(i);
+      $(id).setAttribute('aria-pressed',String(i===active));
+    });
+    $('period-scope').textContent='Period detail: ' + caption(active) + '. Switch plans above to see the other breakdown.';
+    $('brief-scope').textContent='This brief covers ' + caption(active) + ' only.';
+    $('alternative-cards').replaceChildren(...plans.map((p,i)=>{
+      const card=el('div',undefined,'alternative-card');
+      card.dataset.plan=i===0?'a':'b';
+      card.append(el('h3', caption(i)));
+      const r=i===active?selected:C.evaluate(buckets,p.actions);
+      if (r.entryErrors.length || baselineStale || r.planErrors.length || !r.scope) {
+        const message=r.entryErrors.length?'Fix the shared team hours.':baselineStale?'Recalculate after editing team hours.':
+          r.planErrors.length?'Fix this plan’s changes before using its results.':'Enter hours for the new request.';
+        card.append(el('p',message));
+        return card;
+      }
+      card.append(el('p',C.decision(r)));
+      const metrics=el('dl');
+      [['Remaining shortfall',r.scenarioGap],['Extra help',r.extraHelp],['Deferred past deadline',r.deferredTotal]].forEach(([name,hours])=>{
+        const row=el('div');row.append(el('dt',name),el('dd',C.h(hours)));metrics.append(row);
+      });
+      card.append(metrics);
+      return card;
+    }));
+  }
+  function choosePlan(i) {
+    active=i;
+    $('plan-name').value=plans[i].name;
+    renderPlan();
+    update();
+  }
   function reset(example) {
-    if (dirty && !window.confirm('Replace the current hours and what-if changes?')) return;
-    buckets=example?samples():[empty('Monday'),empty('Tuesday'),empty('Wednesday'),empty('Thursday'),empty('Friday')];
-    plan=[]; demo=example; dirty=false;
+    if (dirty && !window.confirm('Replace the current hours and all what-if changes?')) return;
+    buckets=identify(example?samples():[empty('Monday'),empty('Tuesday'),empty('Wednesday'),empty('Thursday'),empty('Friday')]);
+    plans=[makePlan()]; baselineStale=false; active=0; demo=example; dirty=false;
     $('mode-label').textContent=example?'Fictional example · Thu–Fri':'Your scenario · not saved';
-    renderBuckets(); renderPlan(); update();
+    renderBuckets(); choosePlan(0);
   }
   $('load-example').addEventListener('click',()=>reset(true));
   $('start-blank').addEventListener('click',()=>reset(false));
   $('add-period').addEventListener('click',()=>{
     if (buckets.length >= C.limits.periods) return;
-    buckets.push(empty('')); markUpdated(); renderBuckets(); renderPlan(); update();
+    buckets.push(...identify([empty('')])); baselineChanged(); renderBuckets(); renderPlan(); update();
     $('b-'+(buckets.length-1)+'-label').focus();
   });
   $('remove-period').addEventListener('click',()=>{
     if (buckets.length<=1) return;
-    const i=buckets.length-1;
-    const inUse=C.fields.some((k)=>String(buckets[i][k]).trim()) || plan.some((a)=>a.type && (a.from===i || (a.type==='move' && a.to===i)));
-    if (inUse && !window.confirm('Remove the last period and any changes that use it?')) return;
+    const i=buckets.length-1, removed=buckets[i];
+    const linked=plans.flatMap(p=>p.actions).filter(a=>a.type && (a.from===removed.id || (a.type==='move' && a.to===removed.id)));
+    const inUse=C.fields.some(k=>String(removed[k]).trim()) || linked.length;
+    if (inUse && !window.confirm(linked.length ?
+      'Remove the last period? Changes linked to it will need a new period or must be removed.' :
+      'Remove the last period and its team hours?')) return;
     buckets.pop();
-    plan=plan.filter((a)=>!(a.type && (a.from===i || (a.type==='move' && a.to===i))));
-    plan.forEach((a)=>{if(a.from===i)a.from=i-1;if(a.to===i)a.to=i-1;});
-    markUpdated(); renderBuckets(); renderPlan(); update();
+    baselineChanged(); renderBuckets(); renderPlan(); update();
     $('b-'+(buckets.length-1)+'-label').focus();
   });
-  $('add-change').addEventListener('click',()=>addAction({type:'',from:0,to:Math.min(1,buckets.length-1),hours:''}));
+  $('add-alternative').addEventListener('click',()=>{
+    if (hasAlternative()) return;
+    plans.push(makePlan('', activePlan().map(action=>({...action}))));
+    markUpdated();
+    choosePlan(1); $('plan-name').focus();
+  });
+  $('remove-alternative').addEventListener('click',()=>{
+    if (!hasAlternative() || !window.confirm('Remove Plan B? Plan A and your shared team hours will stay.')) return;
+    plans.pop(); baselineStale=false; markUpdated(); choosePlan(0); $('add-alternative').focus();
+  });
+  $('edit-plan-a').addEventListener('click',()=>choosePlan(0));
+  $('edit-plan-b').addEventListener('click',()=>choosePlan(1));
+  $('plan-name').addEventListener('input',()=>{
+    plans[active].name=$('plan-name').value;
+    markUpdated(); update();
+  });
+  $('recalculate').addEventListener('click',()=>{
+    if (!hasAlternative() || C.evaluate(buckets,[]).entryErrors.length) return;
+    baselineStale=false; update();
+    $('compare-plans-heading').focus();
+  });
+  $('add-change').addEventListener('click',()=>addAction({type:'',from:buckets[0].id,to:buckets[Math.min(1,buckets.length-1)].id,hours:''}));
   $('clear-plan').addEventListener('click',()=>{
-    if (!window.confirm('Remove all what-if changes? Your team hours will stay.')) return;
-    plan=[]; markUpdated(); renderPlan(); update(); $('add-change').focus();
+    if (!window.confirm(hasAlternative() ? 'Remove all changes from '+caption(active)+'? Your team hours and other plan will stay.' : 'Remove all what-if changes? Your team hours will stay.')) return;
+    activePlan().length=0; markUpdated(); renderPlan(); update(); $('add-change').focus();
   });
   $('copy-brief').addEventListener('click', async()=>{
-    const s=$('brief'); if (!s.value) return;
+    const s=$('brief'), revision=briefRevision; if (!s.value) return;
     try {
       if (!navigator.clipboard?.writeText) throw Error('Clipboard unavailable');
       const copy=s.value; await navigator.clipboard.writeText(copy);
-      if(s.value===copy)$('copy-state').textContent='Brief copied.';
+      if(revision===briefRevision)$('copy-state').textContent='Brief copied.';
     } catch {
+      if(revision!==briefRevision)return;
       s.focus(); s.select(); $('copy-state').textContent='Copy didn’t go through automatically. Press Ctrl+C (Windows) or Command+C (Mac) to copy the selected text.';
     }
   });

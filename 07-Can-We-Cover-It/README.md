@@ -13,6 +13,12 @@ A manager gets asked whether the team can take something on by Friday. This tool
 3. Try **Add 4 h of help in Thursday**. The resulting plan fits both periods if the move and extra help are approved. Alternatively, remove the help row and defer 4 hours of Thursday's flexible work past the deadline. The brief records that the deferred work still needs to be done.
 4. Review the per-period comparison and copy or download the plain-text decision brief. Nothing is sent for you.
 
+## Compare two options (current site)
+
+Select **Copy into a second plan** to copy the current changes into Plan B. Name each plan and switch between them to edit independently. Both use the same team hours. The side-by-side results show the remaining shortfall, additional help that needs approval, and work deferred past the deadline. The per-period table and decision brief show only the plan you’re editing.
+
+If you change the team hours or periods, select **Recalculate both plans** before using the results or either brief. If you remove a period used by a change, pick a replacement explicitly or remove that change. A new period with the same name does not take its place. The second plan is optional and is never saved automatically.
+
 ## Use your own estimates
 
 - **Start blank**, add or remove periods as needed, and keep only periods up to the deadline in chronological order. Name them distinctly, e.g. Thursday AM and Thursday PM. The tool does not infer a date from the name.

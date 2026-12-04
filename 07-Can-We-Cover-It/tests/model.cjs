@@ -49,3 +49,20 @@ test('Episode 07 model separates time buckets and preserves hundredths', async (
   assert.equal(model.evaluate([{label:'A', capacity:0, committed:0, ask:0, flex:0}], []).scope, 0);
   assert.equal(model.evaluate([{label:'Thu'},{label:'thu'}], []).entryErrors.length, 1);
 });
+
+test('Episode 07 model resolves stable IDs and checks move direction by period order', async () => {
+  const html=await fs.readFile(file,'utf8');
+  const model=vm.runInNewContext(html.match(/<script id="coverage-model">([\s\S]*?)<\/script>/)[1]+'\nCoverage;');
+  const a={id:19,label:'Thursday',capacity:'12',committed:'10',ask:'8',flex:'6'};
+  const b={id:4,label:'Friday',capacity:'24',committed:'16',ask:'6',flex:'4'};
+  const move={type:'move',from:19,to:4,hours:'2'};
+  const help={type:'help',from:19,hours:'4'},defer={type:'defer',from:19,hours:'4'};
+  const first=model.evaluate([a,b],[move,help]),second=model.evaluate([a,b],[move,defer]);
+  assert.deepEqual([first.scenarioGap,first.extraHelp,first.deferredTotal],[0,400,0]);
+  assert.deepEqual([second.scenarioGap,second.extraHelp,second.deferredTotal],[0,0,400]);
+  assert.equal(model.nextActions(model.evaluate([a,b],[]).scenario)[0].to,4);
+  assert.match(model.evaluate([b,a],[move]).planErrors[0].reason,/later period/);
+  const replaced=model.evaluate([a,{...b,id:27}],[move]);
+  assert.match(replaced.planErrors[0].reason,/removed/);
+  assert.equal(replaced.ledger.length,0);
+});
