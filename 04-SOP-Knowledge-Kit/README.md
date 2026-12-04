@@ -1,6 +1,6 @@
 # SOP Knowledge Kit | AAIAW #04
 
-Version 1.1.1. This learning kit uses fictional source records to demonstrate how to document a process, maintain an evidence trail, and register SOPs in a searchable catalog.
+Version 1.2.0. This learning kit uses fictional source records to demonstrate how to document a process, maintain an evidence trail, and register SOPs in a searchable catalog.
 
 **[Open the interactive SOP catalog](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/)**
 

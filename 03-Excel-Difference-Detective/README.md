@@ -1,6 +1,6 @@
 # Excel Difference Detective | AAIAW #03
 
-Version 1.2.0. A standalone browser tool for comparing `.xlsx` and `.csv` files by a unique record ID or an exact pair of columns. Part of Actual AI at Work (AAIAW #03).
+Version 1.3.0. A standalone browser tool for comparing `.xlsx` and `.csv` files by a unique record ID or an exact pair of columns. Part of Actual AI at Work (AAIAW #03).
 
 ## Getting started
 

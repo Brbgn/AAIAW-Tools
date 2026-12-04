@@ -1,6 +1,6 @@
 # AAIAW #07: Can We Cover It?
 
-**Episode version 0.1.1**
+**Episode version 0.2.0**
 
 A manager gets asked whether the team can take something on by Friday. This tool answers a narrower question: do the team's estimated work hours fit in the periods available before the deadline, and what decision would close any gap?
 

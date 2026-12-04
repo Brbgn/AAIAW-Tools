@@ -1,6 +1,6 @@
 # AAIAW Core
 
-Status: 0.4.2, internal pre-1.0 library embedded in Episode 06, Performance Management Studio. Read the [architecture and delivery plan](../docs/AAIAW_CORE_ARCHITECTURE.md) and root [development instructions](../AGENTS.md).
+Status: 0.5.0, internal pre-1.0 library embedded in Episode 06, Performance Management Studio. Read the [architecture and delivery plan](../docs/AAIAW_CORE_ARCHITECTURE.md) and root [development instructions](../AGENTS.md).
 
 Core is an internal, reusable TypeScript library for local-first AAIAW browser tools. The foundation defines typed dataset, diagnostic, mapping, metric, workflow and storage contracts; provides result helpers; and generates a standalone engineering demo. Contracts are design boundaries, not runtime schema validation. Raw import, confirmed mapping, bounded transformations, validation and CSV export are implemented. Configurable KPI calculations and descriptive analytics are implemented. Explicit project snapshots, backups and optional browser persistence are implemented. Reusable workflow execution and the integrated Studio candidate are implemented.
 
@@ -24,7 +24,7 @@ The same standalone builder can package trusted app source in later episodes. Se
 
 ## Versioning and limits
 
-Core version 0.4.2 is independent of collection and episode versions; 0.x contracts may change with explicit documentation. Version constants and package metadata must agree. Pin the embedded version in each consuming app. Do not silently migrate legacy tools. Tests cover pure helpers, deterministic HTML assembly, CSP hashes, raw import and offline preview behavior, not enterprise security certification or corporate approval.
+Core version 0.5.0 is independent of collection and episode versions; 0.x contracts may change with explicit documentation. Version constants and package metadata must agree. Pin the embedded version in each consuming app. Do not silently migrate legacy tools. Tests cover pure helpers, deterministic HTML assembly, CSP hashes, raw import and offline preview behavior, not enterprise security certification or corporate approval.
 
 ## Import behavior and limits
 
@@ -94,4 +94,4 @@ Batch 10 adds stricter metric input validation, bounded shared-string expansion 
 
 ## Public Episode 06 build
 
-The public Studio 1.0.0 embeds Core 0.4.2. Its app version comes from the application registry. npm run core:build creates aaiaw-core/.build/public-studio.html; copy it to 06-Performance-Management-Studio/index.html before committing. npm run core:check compares exact bytes against the tracked artifact, using the root pinned TypeScript compiler. The engineering foundation and candidate review build remain separate. The public entry screen makes the fictional examples easy to find, removes developer-only smoke controls, and accurately names the theme switch action. See the [episode guide](../06-Performance-Management-Studio/README.md).
+Public Studio 1.1.0 embeds Core 0.5.0. Its app version comes from the application registry. npm run core:build creates aaiaw-core/.build/public-studio.html; copy it to 06-Performance-Management-Studio/index.html before committing. npm run core:check compares exact bytes against the tracked artifact, using the root pinned TypeScript compiler. The engineering foundation and candidate review build remain separate. The public entry screen makes the fictional examples easy to find, removes developer-only smoke controls, and accurately names the theme switch action. See the [episode guide](../06-Performance-Management-Studio/README.md).

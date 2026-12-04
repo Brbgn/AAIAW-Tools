@@ -29,41 +29,41 @@ The versions below are for the online tools. Offline files come from the [latest
 <!-- BEGIN APP_DETAILS -->
 ## AAIAW #07: Can We Cover It?
 
-Capacity planning · v0.1.1
+Capacity planning · v0.2.0
 
-Compare team capacity, existing commitments and a new request by period. Test moving flexible work, deferring it or adding help, then copy a decision brief.
+Compare two plans against the same team capacity and deadline. See what still falls short, what can move, and how much extra help each plan needs.
 
 **[Open online](https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/)** · [Guide and examples](07-Can-We-Cover-It/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Can-We-Cover-It.html)
 
 ## AAIAW #06: Performance Management Studio
 
-Performance analytics · v1.0.2
+Performance analytics · v1.1.0
 
-Import and map different business reports, validate and combine data, calculate configurable KPIs, and reuse workflows with local dashboards and Excel exports.
+Map business reports, calculate configurable KPIs, and export the results to Excel. Save a reviewed workflow as a runbook to preview the next report without replacing your working project.
 
 **[Open online](https://brbgn.github.io/AAIAW-Tools/06-Performance-Management-Studio/)** · [Guide and examples](06-Performance-Management-Studio/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Performance-Management-Studio.html)
 
 ## AAIAW #05: Meeting Intelligence & Action Tracker
 
-Meeting management · v1.1.1
+Meeting management · v1.2.0
 
-Turn meeting notes into proposed commitments with an AI assistant. Review updates, track deadlines and prepare the next meeting.
+Turn meeting notes into proposed actions, with or without AI. Review what changed, assign owners and deadlines, and prepare the next meeting.
 
 **[Open online](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/)** · [Guide and examples](05-Meeting-Intelligence-Tracker/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Meeting-Intelligence-Tracker.html)
 
 ## AAIAW #04: SOP Knowledge Kit
 
-Knowledge management · v1.1.1
+Knowledge management · v1.2.0
 
-Turn scattered process information into readable procedures. Browse a fictional SOP catalog, download an Excel ledger, and explore editable Word templates.
+Browse fictional procedures, practice routing an expense claim against its source evidence, and use the editable Excel ledger and Word templates.
 
 **[Open online](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/)** · [Guide and examples](04-SOP-Knowledge-Kit/README.md) · [Download ZIP](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/SOP-Knowledge-Kit.zip)
 
 ## AAIAW #03: Excel Difference Detective
 
-Spreadsheets · v1.2.0
+Spreadsheets · v1.3.0
 
-Compare original and updated Excel or CSV files by ID, review changes and export a difference report.
+Compare two Excel or CSV files by one ID or an exact pair of columns. Review added, removed and changed records, then export the differences.
 
 **[Open online](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/)** · [Guide and examples](03-Excel-Difference-Detective/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Excel-Difference-Detective.html)
 <!-- END APP_DETAILS -->
@@ -79,9 +79,9 @@ Compare original and updated Excel or CSV files by ID, review changes and export
 
 ## Application screenshots
 
-<a href="https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/"><img src="https://github.com/Brbgn/AAIAW-Tools/releases/download/v1.6.2/coverage-screenshot.png" width="640" alt="Can We Cover It? showing a six-hour shortfall on Thursday in the fictional team plan"></a>
+<a href="https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/"><img src="https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/coverage-screenshot.png" width="640" alt="Can We Cover It? showing a six-hour shortfall on Thursday in the fictional team plan"></a>
 
-_Can We Cover It? fictional demo, captured for collection v1.6.2. The links below open the screenshots from the latest release._
+_Can We Cover It? fictional demo from the latest collection release. The links below open the other tool screenshots._
 
 <!-- BEGIN APP_SCREENSHOTS -->
 - [Can We Cover It?](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/coverage-screenshot.png)

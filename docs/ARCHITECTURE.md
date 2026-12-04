@@ -7,7 +7,7 @@ AAIAW publishes static assets through GitHub Pages from main. There is no AAIAW 
 | Excel Detective | Standalone HTML with bundled JSZip; local CSV and XLSX parsing, comparison, and downloadable CSV. Selected worksheets are parsed on demand. |
 | SOP Kit | Static catalog, HTML procedures, Word and Excel downloads and fictional evidence. Local client-side search. |
 | Meeting Tracker | Standalone HTML; prompt and response exchange with an external AI service is manual; localStorage stores workspaces, with JSON backup and CSV export. |
-| Performance Studio | Generated standalone HTML with bundled Core v0.4.2 and JSZip; local import, mapping, processing, reporting and opt-in IndexedDB storage. |
+| Performance Studio | Generated standalone HTML with bundled Core v0.5.0 and JSZip; local import, mapping, processing, reporting and opt-in IndexedDB storage. |
 | Can We Cover It? | Standalone HTML with no runtime dependencies; compares aggregate hours in memory and exports a plain-text decision brief. |
 
 Content security policies restrict runtime resources. User data is not intentionally transmitted by the applications. Public hosting and outbound user-selected links are separate from local processing.

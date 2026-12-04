@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
 - Propose a new action or update from an exact meeting quote without asking AI to format a response. Apply it only after review.
 

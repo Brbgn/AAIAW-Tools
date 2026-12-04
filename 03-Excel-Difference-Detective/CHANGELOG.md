@@ -1,6 +1,6 @@
 # Excel Difference Detective changelog
 
-## Unreleased
+## 1.3.0
 
 - Optionally match on two shared columns when one ID repeats, preserving exact key text and the default single-column report.
 
