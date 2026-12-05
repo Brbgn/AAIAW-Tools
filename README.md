@@ -11,7 +11,7 @@ Free browser tools and AI-assisted workflows for managers and operations teams. 
 [![Commits in the last month](https://img.shields.io/github/commit-activity/m/Brbgn/AAIAW-Tools/main)](https://github.com/Brbgn/AAIAW-Tools/commits/main/)
 [![Code scanning](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml)
 [![Validation](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml)
-[![Website status](https://img.shields.io/website?url=https%3A%2F%2Fbrbgn.github.io%2FAAIAW-Tools%2F&label=website&up_message=online&down_message=offline)](https://brbgn.github.io/AAIAW-Tools/)
+[![Website status](https://img.shields.io/website?url=https%3A%2F%2Fbrbgn.github.io%2FAAIAW-Tools%2F&label=website&up_message=online&down_message=offline&logo=github&logoColor=959da5)](https://brbgn.github.io/AAIAW-Tools/)
 
 ## Try a fictional example
 
