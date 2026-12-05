@@ -39,10 +39,10 @@ function memoryCaches() {
   };
 }
 
-async function worker(repo, caches, serve = () => repo) {
+async function worker(repo, caches, serve = () => repo, registration = { scope }) {
   const handlers = new Map(), messages = [];
   const self = {
-    registration: { scope },
+    registration,
     clients: { matchAll: async () => [{ url: scope, postMessage: value => messages.push(value) }] },
     addEventListener(event, callback) { handlers.set(event, callback); }
   };
@@ -282,4 +282,22 @@ test('A failed rollback to the active build never removes its canonical cache', 
   assert.equal((await live.command('aaiaw-status')).complete, false, 'A partial active snapshot cannot claim ready');
   assert.equal((await live.command('aaiaw-repair')).complete, true);
   assert.equal((await waiting.command('aaiaw-status')).complete, true);
+});
+
+test('Activation does not delete a newer candidate that starts during cache enumeration', async () => {
+  const active = await snapshot(root);
+  const stores = memoryCaches();
+  const registration = { scope };
+  const sw = await worker(root, stores, () => root, registration);
+  await sw.lifecycle('install');
+  const pending = name('0'.repeat(64)) + ':staging:newer';
+  const list = stores.keys;
+  stores.keys = async () => {
+    registration.installing = { state: 'installing' };
+    await (await stores.open(pending)).put(scope + 'index.html', new Response('Test candidate staging entry'));
+    return list();
+  };
+  await sw.lifecycle('activate');
+  assert.ok((await list()).includes(pending), 'Keep staging for the concurrently installing worker');
+  assert.ok((await list()).includes(name(active.build)));
 });

@@ -129,8 +129,12 @@ self.addEventListener('activate', event => {
   // Normal lifetime: existing pages can finish with the earlier worker. No forced activation/claim.
   event.waitUntil((async () => {
     const snapshot = await readiness(await caches.open(cacheName));
-    if (!snapshot.complete || self.registration.installing || self.registration.waiting) return;
-    for (const name of await caches.keys()) {
+    if (!snapshot.complete) return;
+    const names = await caches.keys();
+    for (const name of names) {
+      // Enumeration and each deletion yield to the browser. A newer
+      // candidate may begin to install between operations.
+      if (self.registration.installing || self.registration.waiting) return;
       if (name.startsWith(cachePrefix) && name !== cacheName) await caches.delete(name);
     }
   })());

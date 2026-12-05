@@ -264,21 +264,24 @@ test('Incomplete first preparation is not reported ready, and succeeds after its
   assertSnapshot(await cacheInventory(page, server.base, spec), spec, server.base);
 });
 
-test('A partial cache left by an interrupted installer does not affect a fresh preparation', browserTest, async t => {
+test('Partial staging and canonical caches from an interrupted install converge on one verified snapshot', browserTest, async t => {
   const { server, context } = await open(t);
   const page = await context.newPage();
   const expected = await snapshot(root);
   await page.goto(server.base);
-  const leftover = 'aaiaw-pwa-v1:' + server.base + ':' + expected.build + ':staging:abandoned-test-attempt';
+  const canonical = 'aaiaw-pwa-v1:' + server.base + ':' + expected.build;
+  const leftover = canonical + ':staging:abandoned-test-attempt';
   const unrelated = 'sibling-project-public-assets';
   // Model the exact on-disk state a terminated worker can leave; don't
   // assume the process executes its finally block.
-  await page.evaluate(async ({ leftover, unrelated, base }) => {
+  await page.evaluate(async ({ canonical, leftover, unrelated, base }) => {
     const asset = new URL('assets/site.css', base);
     const cached = await caches.open(leftover);
-    await cached.put(asset, await fetch(asset));
+    const response = await fetch(asset);
+    await cached.put(asset, response.clone());
+    await (await caches.open(canonical)).put(asset, response);
     await (await caches.open(unrelated)).put('/sibling/', new Response('Independent cache'));
-  }, { leftover, unrelated, base: server.base });
+  }, { canonical, leftover, unrelated, base: server.base });
   await prepare(page, server.base, true);
   const actual = await cacheInventory(page, server.base, expected);
   assertSnapshot(actual, expected, server.base);
