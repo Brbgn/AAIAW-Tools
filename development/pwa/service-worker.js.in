@@ -89,15 +89,38 @@ async function prepare() {
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
+    const target = await caches.open(cacheName);
+    // Browser rollback may stage A while an older A still controls windows.
+    // Reuse a complete same-build snapshot without touching its contents.
+    if ((await readiness(target)).complete) return;
+    const stagingName = `${cacheName}:staging:${crypto.randomUUID()}`;
+    const staging = await caches.open(stagingName);
     try {
-      if (!(await prepare()).complete) throw new Error('Snapshot could not be completed');
-    } catch (error) {
-      // A refused installation has no consumers of this new build. Drop only
-      // its staging cache: some engines leave partial writes that cannot be
-      // reliably reopened by a later installation of the same script.
-      // An already-active repair still retains valid entries in prepare().
-      try { await caches.delete(cacheName); } catch { /* Retain the original install failure. */ }
-      throw error;
+      let done = 0;
+      for (const [url, expected] of urls) {
+        const previous = await target.match(url);
+        const exact = await matchesDigest(previous, expected) ? previous : await verifiedNetwork(url, expected);
+        await staging.put(url, exact);
+        done++;
+        if (done === urls.size || done % 4 === 0) {
+          try { await notify('aaiaw-progress', { done, total: urls.size }); } catch { /* Notification does not affect integrity. */ }
+        }
+      }
+      await staging.put(completion, new Response(BUILD));
+      if (!(await readiness(staging)).complete) throw new Error('Staging could not be completed');
+
+      // Copy only verified bytes. A failed transfer must never delete or
+      // invalidate the canonical cache another worker of this build may use.
+      for (const [url, expected] of urls) {
+        if (await matchesDigest(await target.match(url), expected)) continue;
+        const candidate = await staging.match(url);
+        if (!await matchesDigest(candidate, expected)) throw new Error('Staged resource changed');
+        await target.put(url, candidate);
+      }
+      await target.put(completion, new Response(BUILD));
+      if (!(await readiness(target)).complete) throw new Error('Snapshot could not be completed');
+    } finally {
+      try { await caches.delete(stagingName); } catch { /* A later clean activation can reclaim it. */ }
     }
   })());
 });
@@ -106,7 +129,7 @@ self.addEventListener('activate', event => {
   // Normal lifetime: existing pages can finish with the earlier worker. No forced activation/claim.
   event.waitUntil((async () => {
     const snapshot = await readiness(await caches.open(cacheName));
-    if (!snapshot.complete) return;
+    if (!snapshot.complete || self.registration.installing || self.registration.waiting) return;
     for (const name of await caches.keys()) {
       if (name.startsWith(cachePrefix) && name !== cacheName) await caches.delete(name);
     }

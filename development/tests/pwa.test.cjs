@@ -264,6 +264,28 @@ test('Incomplete first preparation is not reported ready, and succeeds after its
   assertSnapshot(await cacheInventory(page, server.base, spec), spec, server.base);
 });
 
+test('A partial cache left by an interrupted installer does not affect a fresh preparation', browserTest, async t => {
+  const { server, context } = await open(t);
+  const page = await context.newPage();
+  const expected = await snapshot(root);
+  await page.goto(server.base);
+  const leftover = 'aaiaw-pwa-v1:' + server.base + ':' + expected.build + ':staging:abandoned-test-attempt';
+  const unrelated = 'sibling-project-public-assets';
+  // Model the exact on-disk state a terminated worker can leave; don't
+  // assume the process executes its finally block.
+  await page.evaluate(async ({ leftover, unrelated, base }) => {
+    const asset = new URL('assets/site.css', base);
+    const cached = await caches.open(leftover);
+    await cached.put(asset, await fetch(asset));
+    await (await caches.open(unrelated)).put('/sibling/', new Response('Independent cache'));
+  }, { leftover, unrelated, base: server.base });
+  await prepare(page, server.base, true);
+  const actual = await cacheInventory(page, server.base, expected);
+  assertSnapshot(actual, expected, server.base);
+  assert.ok(!actual.all.includes(leftover), 'A successful activation can remove abandoned staging');
+  assert.ok(actual.all.includes(unrelated), 'Unrelated cache must remain untouched');
+});
+
 test('Waiting, broken and rolled-back builds do not reload active work or erase saved projects', browserTest, async t => {
   const { a, b, next, changed } = await fixture(t);
   const { server, context } = await open(t);

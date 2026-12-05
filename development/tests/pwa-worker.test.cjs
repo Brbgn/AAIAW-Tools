@@ -101,13 +101,16 @@ test('Incomplete or incompatible staging cannot replace the verified active snap
   // A publishing edge returning old bytes must fail closed even if it is an HTTP success.
   const mixed = await worker(next, stores, file => file === changed ? root : next);
   await assert.rejects(mixed.lifecycle('install'), /integrity/);
-  assert.ok(!(await stores.keys()).includes(name(b.build)), 'Broken staging cache must be discarded');
+  assert.ok(!(await stores.keys()).some(key => key.includes(':staging:')), 'Broken isolated staging cache must be discarded');
+  const pending = await stores.open(name(b.build));
+  assert.equal(await pending.match(marker), undefined);
   assert.equal(await (await before.match(marker)).text(), a.build);
 
   stores.failWrites((cache, url) => cache === name(b.build) && url === scope + changed);
   const quota = await worker(next, stores);
   await assert.rejects(quota.lifecycle('install'), /quota/i);
-  assert.ok(!(await stores.keys()).includes(name(b.build)), 'Quota failure discards only the attempted staging cache');
+  assert.ok(!(await stores.keys()).some(key => key.includes(':staging:')), 'Quota failure discards only the attempted staging cache');
+  assert.equal(await pending.match(marker), undefined);
   stores.failWrites(() => false);
   await quota.lifecycle('install');
   const ready = await stores.open(name(b.build));
@@ -257,4 +260,26 @@ test('Hosted update status tolerates a missed event, distinguishes a timeout, an
       assert.equal(status.dataset.state, 'ready', 'no change after a clean check is not a failure');
     }
   }
+});
+
+test('A failed rollback to the active build never removes its canonical cache', async t => {
+  const { a, b, next, changed } = await fixture(t);
+  const stores = memoryCaches();
+  const live = await worker(root, stores);
+  await live.lifecycle('install');
+  const waiting = await worker(next, stores);
+  await waiting.lifecycle('install');
+  const old = await stores.open(name(a.build));
+  const intact = a.resources['index.html'];
+  await old.delete(scope + changed);
+  const rollback = await worker(root, stores, file => file === changed ? next : root);
+  await assert.rejects(rollback.lifecycle('install'), /integrity/);
+  assert.ok((await stores.keys()).includes(name(a.build)));
+  assert.ok((await stores.keys()).includes(name(b.build)));
+  assert.ok(!(await stores.keys()).some(key => key.includes(':staging:')));
+  assert.equal(sha256(Buffer.from(await (await old.match(scope + 'index.html')).arrayBuffer())), intact);
+  assert.equal(await (await old.match(marker)).text(), a.build, 'The returning installer cannot revoke an active marker');
+  assert.equal((await live.command('aaiaw-status')).complete, false, 'A partial active snapshot cannot claim ready');
+  assert.equal((await live.command('aaiaw-repair')).complete, true);
+  assert.equal((await waiting.command('aaiaw-status')).complete, true);
 });
