@@ -1,5 +1,9 @@
 # AAIAW changelog
 
+## Online documentation
+
+- Add six beginner build lessons with fictional inputs, expected results, and instructions to review, repair and retest AI-generated work. Tool versions and release downloads are unchanged.
+
 ## Collection 1.8.2 (offline typography refresh)
 
 - Align planner section numbers with their headings and standardize text-entry sizes across the tools.
