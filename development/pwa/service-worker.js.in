@@ -2,6 +2,8 @@
 'use strict';
 const BUILD = __AAIAW_BUILD__;
 const SNAPSHOT = __AAIAW_SNAPSHOT__;
+const recoveryScript = __AAIAW_RECOVERY_SCRIPT__;
+const recoveryHash = __AAIAW_RECOVERY_HASH__;
 const scope = new URL(self.registration.scope);
 const cachePrefix = `aaiaw-pwa-v1:${scope.href}:`;
 const cacheName = cachePrefix + BUILD;
@@ -10,17 +12,20 @@ const indexes = Object.entries(SNAPSHOT.resources);
 const urls = new Map(indexes.map(([path, hash]) => [new URL(path, scope).href, hash]));
 const aliases = new Map(Object.entries(SNAPSHOT.aliases).map(([route, target]) =>
   [new URL(route, scope).href, new URL(target, scope).href]));
+const slashless = new Map(Array.from(aliases.keys())
+  .filter(url => url !== scope.href)
+  .map(url => [url.slice(0, -1), url]));
 let preparation;
 
 function sameScope(url) {
   return url.origin === scope.origin && url.pathname.startsWith(scope.pathname);
 }
 
-async function notifyProgress(done) {
+async function notify(type, data = {}) {
   const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   for (const client of clients) {
     if (sameScope(new URL(client.url))) {
-      client.postMessage({ type: 'aaiaw-progress', done, total: urls.size });
+      client.postMessage({ type, ...data, build: BUILD });
     }
   }
 }
@@ -65,7 +70,7 @@ async function prepare() {
           await cache.put(url, await verifiedNetwork(url, expected));
         }
         done++;
-        if (done === urls.size || done % 4 === 0) await notifyProgress(done);
+        if (done === urls.size || done % 4 === 0) await notify('aaiaw-progress', { done, total: urls.size });
       }
       await cache.put(completion, new Response(BUILD));
       return await readiness(cache);
@@ -91,6 +96,8 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   // Normal lifetime: existing pages can finish with the earlier worker. No forced activation/claim.
   event.waitUntil((async () => {
+    const snapshot = await readiness(await caches.open(cacheName));
+    if (!snapshot.complete) return;
     for (const name of await caches.keys()) {
       if (name.startsWith(cachePrefix) && name !== cacheName) await caches.delete(name);
     }
@@ -101,16 +108,31 @@ function recovery(navigation) {
   const headers = {
     'Cache-Control': 'no-store',
     'Content-Type': navigation ? 'text/html; charset=utf-8' : 'text/plain; charset=utf-8',
-    'Content-Security-Policy': "default-src 'none'; base-uri 'none'; form-action 'none'",
+    'Content-Security-Policy': `default-src 'none'; script-src 'sha256-${recoveryHash}'; base-uri 'none'; form-action 'none'`,
   };
-  const message = 'Reconnect and open AAIAW Tools to check or download the offline collection again. Keep your saved projects and do not clear site data.';
+  const message = 'Reconnect and check for an AAIAW update. Keep your saved projects and do not clear site data.';
   const body = navigation
-    ? '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AAIAW offline resource unavailable</title><main><h1>This AAIAW page is not available offline</h1><p>' + message + '</p><p><a href="' + scope.href + '">Open AAIAW Tools</a></p></main></html>'
+    ? '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AAIAW offline resource unavailable</title>' +
+      '<main data-scope="' + scope.href + '"><h1>This AAIAW page is not available offline</h1><p>' + message +
+      '</p><p><button id="pwa-recovery-check" type="button" hidden>Check for update</button></p>' +
+      '<p id="pwa-recovery-status" role="status" data-state="recovery-required"></p>' +
+      '<p><a id="pwa-recovery-open" href="' + scope.href + '" hidden>Open AAIAW Tools</a></p>' +
+      '<p><a href="https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/AAIAW-Complete-Collection.zip">Download the latest standalone collection ZIP (internet required)</a></p>' +
+      '</main><script>' + recoveryScript + '</script></html>'
     : message;
   return new Response(body, { status: 503, headers });
 }
 
-async function offlineResponse(url, navigation) {
+async function signalMissing() {
+  // A verified-ready shell may be open elsewhere. Invalidation must not block recovery.
+  try { await notify('aaiaw-snapshot-missing'); } catch { /* No reachable shell. */ }
+}
+
+const homeURL = new URL('index.html', scope).href;
+const homeDependencies = ['assets/pwa.js', 'assets/pwa.css', 'assets/site.css']
+  .map(path => new URL(path, scope).href);
+
+async function snapshotResponse(url) {
   const expected = urls.get(url);
   let cache;
   try {
@@ -120,33 +142,62 @@ async function offlineResponse(url, navigation) {
   } catch { /* Network can still provide an exact copy. */ }
   try {
     const response = await verifiedNetwork(url, expected);
-    try { await cache?.put(url, response.clone()); } catch { /* quota may still prevent saving */ }
+    try {
+      if (!cache) throw new Error('Offline cache unavailable');
+      await cache.put(url, response.clone());
+    } catch {
+      await signalMissing();
+    }
     return response;
   } catch {
-    return recovery(navigation);
+    return undefined;
   }
+}
+
+async function offlineResponse(url, navigation) {
+  const response = await snapshotResponse(url);
+  // A byte-identical homepage can still be stranded without its CSS or update controls.
+  const dependencies = response && navigation && url === homeURL
+    ? await Promise.all(homeDependencies.map(snapshotResponse))
+    : [];
+  if (response && dependencies.every(Boolean)) return response;
+  await signalMissing();
+  return recovery(navigation);
 }
 
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || request.headers.has('Range')) return;
   const url = new URL(request.url);
-  if (!sameScope(url) || url.search) return;
+  if (!sameScope(url)) return;
+  const navigation = request.mode === 'navigate';
+  if (!navigation && url.search) return;
+  url.search = '';
+  url.hash = '';
+  if (navigation && slashless.has(url.href)) {
+    event.respondWith(Response.redirect(slashless.get(url.href), 302));
+    return;
+  }
   const known = urls.has(url.href) ? url.href : aliases.get(url.href);
   if (!known) return;
-  event.respondWith(offlineResponse(known, request.mode === 'navigate'));
+  event.respondWith(offlineResponse(known, navigation));
 });
 
 self.addEventListener('message', event => {
-  if (!event.ports[0] || !event.source?.url || !sameScope(new URL(event.source.url))) return;
-  const mode = event.data?.type;
+  if (!event.source?.url || !sameScope(new URL(event.source.url))) return;
+  const { type: mode, requestId } = event.data || {};
   if (mode !== 'aaiaw-status' && mode !== 'aaiaw-repair') return;
+  const postToClient = typeof requestId === 'string' && /^\d{1,15}$/.test(requestId);
+  if (!event.ports[0] && !postToClient) return;
   event.waitUntil((async () => {
+    let result;
     try {
-      const result = mode === 'aaiaw-repair' ? await prepare() : await readiness(await caches.open(cacheName));
-      event.ports[0].postMessage({ ...result, build: BUILD });
+      result = mode === 'aaiaw-repair' ? await prepare() : await readiness(await caches.open(cacheName));
     } catch {
-      event.ports[0].postMessage({ error: true, build: BUILD });
+      result = { error: true };
     }
+    const reply = { ...result, build: BUILD, type: 'aaiaw-result', requestId };
+    try { event.ports[0]?.postMessage(reply); } catch { /* Direct delivery is also available. */ }
+    if (postToClient) event.source.postMessage(reply);
   })());
 });

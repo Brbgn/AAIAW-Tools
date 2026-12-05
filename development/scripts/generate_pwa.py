@@ -1,5 +1,6 @@
 """Generate the deployment-scoped web manifest and verified offline snapshot."""
 import argparse
+from base64 import b64encode
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -22,10 +23,14 @@ SHELL = (
     *(f"assets/pwa/{name}" for name, _, _ in ICONS),
 )
 # Only known first-party documents published byte-for-byte are included.
-# Markdown renders differently on Pages; the independently usable kit ZIP has all sources.
+# The six linked Markdown evidence files below are served byte-for-byte by Pages.
+# Other Markdown is not added automatically.
 KIT = (
     "site.css", "SOPs/FIN-001.html", "SOPs/HR-003.html", "SOPs/IT-002.html",
     "Source_Pack/index.html",
+    "Source_Pack/01_Old_Expense_SOP.md", "Source_Pack/02_Finance_Pilot_Announcement.md",
+    "Source_Pack/03_Team_Chat_Excerpt.md", "Source_Pack/04_Process_Owner_Decision.md",
+    "Source_Pack/05_IT_Access_Note.md", "Source_Pack/06_HR_Onboarding_Note.md",
     "FIN-001_Expense_Reimbursement.docx", "HR-003_New_Employee_Onboarding.docx",
     "IT-002_Account_Access_Reset.docx", "SOP_Template.docx", "SOP_Master_Ledger.xlsx",
     "Evidence_Register.csv", "Change_History.csv", "AI_SOP_Workflow_Prompts.txt",
@@ -83,10 +88,22 @@ def outputs():
         "aliases": aliases,
     }
     snapshot["resources"]["manifest.webmanifest"] = sha256(manifest.encode("utf-8")).hexdigest()
-    build = sha256(serialize([snapshot, template, generator_fingerprint]).encode("utf-8")).hexdigest()
-    if template.count("__AAIAW_BUILD__") != 1 or template.count("__AAIAW_SNAPSHOT__") != 1:
+    recovery_script = (source.parent / "recovery.js").read_text(encoding="utf-8")
+    if "<" in recovery_script:
+        raise ValueError("Recovery JS must not contain a literal HTML tag opener")
+    recovery_hash = b64encode(sha256(recovery_script.encode("utf-8")).digest()).decode("ascii")
+    build = sha256(
+        serialize([snapshot, template, recovery_script, generator_fingerprint]).encode("utf-8")
+    ).hexdigest()
+    markers = ("BUILD", "SNAPSHOT", "RECOVERY_SCRIPT", "RECOVERY_HASH")
+    if any(template.count(f"__AAIAW_{name}__") != 1 for name in markers):
         raise ValueError("Unexpected service worker template markers")
-    worker = template.replace("__AAIAW_BUILD__", json.dumps(build)).replace("__AAIAW_SNAPSHOT__", serialize(snapshot).strip())
+    worker = (
+        template.replace("__AAIAW_BUILD__", json.dumps(build))
+        .replace("__AAIAW_SNAPSHOT__", serialize(snapshot).strip())
+        .replace("__AAIAW_RECOVERY_SCRIPT__", json.dumps(recovery_script))
+        .replace("__AAIAW_RECOVERY_HASH__", json.dumps(recovery_hash))
+    )
     return {"manifest.webmanifest": manifest, "service-worker.js": worker}
 
 

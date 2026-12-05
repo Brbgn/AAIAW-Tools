@@ -12,7 +12,7 @@ The existing validation, quality, CodeQL, release and live smoke workflows remai
 
 Full validation checks the generated offline inventory and tests it in a worker-enabled browser context under the project prefix. The archive job tests files actually extracted from the candidate ZIPs. These are separate from existing ordinary-site and standalone regression tests.
 
-A version not yet published can be released automatically after an approved main merge. Review the exact candidate SHA and artifact inventory before that action. The existing public-site test still waits for the recorded Pages deployment; the PWA smoke step checks the live worker and prepared resources separately and does not create an outage issue. Verify the matched GitHub release and checksums before declaring production complete.
+A version not yet published can be released automatically after an approved main merge. Review the exact candidate SHA and artifact inventory before that action. The existing public-site test still waits for the recorded Pages deployment; the PWA smoke step checks the live worker and prepared resources separately and fails the run and records a release hold in the summary, but does not open an ordinary-site outage issue. An offline parity failure can reflect Pages and CDN timing. Verify the matched GitHub release and checksums before declaring production complete.
 
 ## Dependabot safe merging
 

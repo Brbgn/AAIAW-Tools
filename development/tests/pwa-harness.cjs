@@ -16,7 +16,7 @@ const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.webmanifest': 'application/manifest+json', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml',
-  '.csv': 'text/csv', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2'
+  '.md': 'text/markdown; charset=utf-8', '.csv': 'text/csv', '.txt': 'text/plain; charset=utf-8', '.woff2': 'font/woff2'
 };
 const run = promisify(execFile);
 
@@ -40,15 +40,20 @@ async function fixture(t) {
   // generator for B so the test is not a second implementation of hashing.
   const changed = 'assets/site.css';
   await fs.appendFile(path.join(next, changed), '\n/* AAIAW PWA browser test build B. */\n');
+  const changedApp = '07-Can-We-Cover-It/index.html';
+  await fs.appendFile(path.join(next, changedApp), '\n<!-- AAIAW PWA browser test tool build B. -->\n');
+  const homepage = path.join(next, 'index.html');
+  await fs.writeFile(homepage, (await fs.readFile(homepage, 'utf8')).replace('</body>', '<!-- AAIAW PWA browser test homepage build B. -->\n</body>'));
   await run('python3', ['development/scripts/generate_pwa.py'], { cwd: next });
   const a = await snapshot(root);
   const b = await snapshot(next);
+  assert.notEqual(a.resources['index.html'], b.resources['index.html'], 'B must contain distinct homepage bytes');
   assert.notEqual(a.build, b.build, 'A real asset change must advance the worker build ID');
-  return { a, b, next, changed };
+  return { a, b, next, changed, changedApp };
 }
 
 async function projectServer(t) {
-  let directory = root, blocked = new Set();
+  let directory = root, blocked = new Set(), offline = false;
   const requests = [];
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
@@ -59,6 +64,9 @@ async function projectServer(t) {
         return res.end('<!doctype html><title>Sibling project</title><p>Sibling project</p>');
       }
       if (!url.pathname.startsWith(projectPath)) return res.writeHead(404).end();
+      // Keep navigator/Playwright transport available so all engines dispatch
+      // request events to the real worker, but no project request can succeed.
+      if (offline) return res.writeHead(503, { 'Cache-Control': 'no-store' }).end('Project network unavailable in this test');
       const relative = decodeURIComponent(url.pathname.slice(projectPath.length));
       const repo = directory;
       let file = path.resolve(repo, relative);
@@ -88,6 +96,7 @@ async function projectServer(t) {
   const origin = 'http://127.0.0.1:' + server.address().port;
   return {
     origin, base: origin + projectPath, requests,
+    setOffline(value) { offline = value; },
     release(repo, missing = []) { directory = repo; blocked = new Set(missing); },
     async waitForRequest(expected, since = 0) {
       for (let attempt = 0; attempt < 300; attempt += 1) {

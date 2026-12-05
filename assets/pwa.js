@@ -15,8 +15,18 @@
   let preparing = false;
   let checking = false;
   let operation;
+  let repairing;
+  let progress;
+  const builds = new WeakMap();
   let failed = false;
   const observed = new WeakSet();
+  const observedRegistrations = new WeakSet();
+  const requests = new Map();
+  let nextRequest = 0;
+  let refreshCounter = 0;
+  const isInstalling = worker => ['installing', 'installed'].includes(worker?.state);
+  const installingWorker = () => isInstalling(registration?.installing) ? registration.installing : undefined;
+  const isUsable = worker => worker?.scriptURL === workerURL && worker.state !== 'redundant';
 
   panel.hidden = false;
   function setStatus(state, message) {
@@ -60,18 +70,41 @@
     if (!worker || worker.scriptURL !== workerURL) return Promise.reject(new Error('AAIAW worker unavailable'));
     return new Promise((resolve, reject) => {
       const channel = new MessageChannel();
-      const timer = setTimeout(() => {
-        channel.port1.close();
-        reject(new Error('AAIAW worker did not answer'));
-      }, type === 'aaiaw-repair' ? 120000 : 5000);
-      channel.port1.onmessage = event => {
+      const requestId = String(++nextRequest);
+      const cleanup = () => {
         clearTimeout(timer);
         channel.port1.close();
-        if (event.data?.error) reject(new Error('AAIAW offline action failed'));
-        else resolve(event.data);
+        channel.port2.close();
+        requests.delete(requestId);
       };
-      worker.postMessage({ type }, [channel.port2]);
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('AAIAW worker did not answer'));
+      }, type === 'aaiaw-repair' ? 120000 : 5000);
+      const receive = data => {
+        cleanup();
+        if (data?.error || typeof data?.complete !== 'boolean' || !recordBuild(worker, data?.build)) {
+          reject(new Error('AAIAW offline action failed'));
+        } else resolve(data);
+      };
+      requests.set(requestId, { worker, receive });
+      channel.port1.onmessage = event => receive(event.data);
+      try {
+        worker.postMessage({ type, requestId }, [channel.port2]);
+      } catch {
+        // Some implementations cannot transfer a port to every worker state.
+        try { worker.postMessage({ type, requestId }); }
+        catch (error) { cleanup(); reject(error); }
+      }
     });
+  }
+
+  function recordBuild(worker, build) {
+    if (typeof build !== 'string' || !/^[a-f0-9]{64}$/.test(build)) return false;
+    const known = builds.get(worker);
+    if (known && known !== build) return false;
+    builds.set(worker, build);
+    return true;
   }
 
   let updateCounter = 0;
@@ -80,16 +113,34 @@
     prepare.disabled = preparing || !navigator.onLine;
     update.disabled = checking || !navigator.onLine;
     update.hidden = !registration?.active;
-    if (registration?.waiting) {
-      setStatus('update-waiting', 'Update downloaded. Save or export your work, then close all AAIAW tabs and app windows and reopen. Nothing reloads automatically.');
-      return;
-    }
-    if (preparing || registration?.installing) {
-      setStatus('preparing', 'Preparing and verifying the offline collection…');
+    const busy = repairing || installingWorker();
+    if (preparing || busy) {
+      const currentProgress = busy && progress?.worker === busy ? progress : undefined;
+      setStatus('preparing', currentProgress
+        ? `Preparing offline files: ${currentProgress.done} of ${currentProgress.total} checked…`
+        : 'Preparing and verifying the offline collection…');
       return;
     }
     if (checking) {
       setStatus('checking', 'Checking for an update…');
+      return;
+    }
+    const waiting = registration?.waiting;
+    if (waiting) {
+      if (!['update-waiting', 'recovery-required'].includes(status.dataset.state)) {
+        setStatus('checking', 'Verifying the downloaded update…');
+      }
+      try {
+        const info = await ask(waiting, 'aaiaw-status');
+        if (current !== updateCounter || waiting !== registration?.waiting) return;
+        if (info.complete) {
+          setStatus('update-waiting', 'Update downloaded. Save or export your work, then close all AAIAW tabs and app windows and reopen. Nothing reloads automatically.');
+          return;
+        }
+      } catch {
+        if (current !== updateCounter || waiting !== registration?.waiting) return;
+      }
+      setStatus('recovery-required', 'The update is missing some files. Reconnect and choose Prepare for offline use to finish downloading it before closing this window.');
       return;
     }
     if (!registration?.active) {
@@ -102,9 +153,10 @@
     }
     const controller = navigator.serviceWorker.controller;
     const controlled = controller?.scriptURL === workerURL;
+    const worker = controlled ? controller : registration.active;
     try {
-      const info = await ask(controlled ? controller : registration.active, 'aaiaw-status');
-      if (current !== updateCounter) return;
+      const info = await ask(worker, 'aaiaw-status');
+      if (current !== updateCounter || worker !== (controlled ? navigator.serviceWorker.controller : registration?.active)) return;
       if (failed && info.complete) {
         setStatus('failed', 'The update could not be verified. The last verified offline collection is still available. Reconnect and try again.');
       } else if (failed) {
@@ -127,19 +179,20 @@
     worker.addEventListener('statechange', () => {
       if (worker.state === 'redundant' && !registration?.waiting) failed = true;
       if (worker.state === 'activated') failed = false;
-      if (worker.state === 'installed' || worker.state === 'activated' || worker.state === 'redundant') preparing = false;
-      void render();
+      if (progress?.worker === worker) progress = undefined;
+      void refreshAndRender();
     });
   }
 
   function attach(value) {
-    if (!value || value.scope !== base.href) return;
-    if (registration !== value) {
-      registration = value;
+    registration = value?.scope === base.href ? value : undefined;
+    if (!registration) return;
+    if (!observedRegistrations.has(value)) {
+      observedRegistrations.add(value);
       value.addEventListener('updatefound', () => {
         failed = false;
         observe(value.installing);
-        void render();
+        void refreshAndRender();
       });
     }
     observe(value.installing);
@@ -147,64 +200,122 @@
     observe(value.active);
   }
 
+  async function rediscover() {
+    const current = ++refreshCounter;
+    const value = await navigator.serviceWorker.getRegistration(base.href);
+    if (current === refreshCounter) attach(value);
+    return registration;
+  }
+
+  async function refreshAndRender() {
+    try { await rediscover(); } catch { /* Retain the last known registration. */ }
+    void render();
+  }
+
+  async function settle(previousActive) {
+    // Limit rechecks to recent explicit actions: some engines publish the
+    // worker's statechange before the registration slots are updated.
+    for (let attempt = 0; attempt < 90; attempt++) {
+      if (attempt) await new Promise(resolve => setTimeout(resolve, 250));
+      await rediscover();
+      const waiting = registration?.waiting;
+      const active = registration?.active;
+      if (isUsable(waiting)) return waiting;
+      if (active?.state === 'activated' && active !== previousActive) return active;
+      if (!installingWorker() && active?.state !== 'activating' && attempt >= 5) {
+        return isUsable(active) ? active : undefined;
+      }
+    }
+    return undefined;
+  }
+
   prepare.addEventListener('click', async () => {
-    if (operation) return;
+    if (operation || checking) return;
     failed = false;
+    progress = undefined;
     preparing = true;
     void render();
     operation = (async () => {
       try {
-        if (!registration?.active && !registration?.installing) {
-          attach(await navigator.serviceWorker.register(workerURL, { scope: base.href, updateViaCache: 'none' }));
+        await rediscover();
+        repairing = registration?.waiting || registration?.active;
+        if (!isUsable(repairing) || installingWorker()) {
+          repairing = undefined;
+          if (!installingWorker()) {
+            const registered = await navigator.serviceWorker.register(workerURL, { scope: base.href, updateViaCache: 'none' });
+            attach(registered);
+            if (!isUsable(registered.active) && !isUsable(registered.waiting) && !installingWorker()) {
+              try { await registered.update(); } catch { /* An empty failed registration may already be gone. */ }
+            }
+          }
+          repairing = await settle();
         }
-        if (registration?.active && !registration.installing && !registration.waiting) {
-          await ask(registration.active, 'aaiaw-repair');
+        if (!isUsable(repairing)) failed = true;
+        else {
+          const result = await ask(repairing, 'aaiaw-repair');
+          failed = !result.complete;
         }
-        if (!registration?.active && !registration?.installing && !registration?.waiting) failed = true;
       } catch {
         failed = true;
       } finally {
-        preparing = !!registration?.installing;
+        preparing = false;
+        repairing = undefined;
+        progress = undefined;
         operation = undefined;
-        void render();
+        void refreshAndRender();
       }
     })();
   });
 
   update.addEventListener('click', async () => {
-    if (!registration || checking) return;
+    if (checking || operation) return;
     failed = false;
     checking = true;
     void render();
     try {
+      await rediscover();
+      if (!isUsable(registration?.active)) throw new Error('AAIAW worker unavailable');
+      const previousActive = registration.active;
       await registration.update();
       observe(registration.installing);
+      await settle(previousActive);
     } catch {
       failed = true;
     } finally {
       checking = false;
-      void render();
+      void refreshAndRender();
     }
   });
 
   navigator.serviceWorker.addEventListener('message', event => {
-    if (event.source?.scriptURL !== workerURL || event.data?.type !== 'aaiaw-progress') return;
-    const { done, total } = event.data;
+    const worker = event.source;
+    const { type, build, done, total, requestId } = event.data || {};
+    if (worker?.scriptURL !== workerURL) return;
+    if (type === 'aaiaw-result') {
+      const request = requests.get(requestId);
+      if (request?.worker === worker) request.receive(event.data);
+      return;
+    }
+    if (type === 'aaiaw-snapshot-missing' &&
+        (worker === navigator.serviceWorker.controller || worker === registration?.active)) {
+      if (!recordBuild(worker, build)) return;
+      setStatus('recovery-required', 'Some offline files could not be recovered. Reconnect and prepare again without clearing site data.');
+      void render();
+      return;
+    }
+    const busy = repairing || installingWorker();
+    if (type !== 'aaiaw-progress' || !busy || worker !== busy || !recordBuild(worker, build)) return;
     if (!Number.isInteger(done) || !Number.isInteger(total) || done < 0 || done > total) return;
-    setStatus('preparing', `Preparing offline files: ${done} of ${total} checked…`);
+    if (progress?.worker === worker && progress.done >= done) return;
+    progress = { worker, done, total };
+    void render();
   });
-  navigator.serviceWorker.addEventListener('controllerchange', () => void render());
+  navigator.serviceWorker.addEventListener('controllerchange', () => void refreshAndRender());
   for (const evt of ['online', 'offline']) {
     addEventListener(evt, () => { showConnection(); void render(); });
   }
-  addEventListener('pageshow', () => void render());
-  addEventListener('focus', () => void render());
+  addEventListener('pageshow', () => void refreshAndRender());
+  addEventListener('focus', () => void refreshAndRender());
   prepare.hidden = false;
-  navigator.serviceWorker.getRegistration(base.href).then(value => {
-    attach(value);
-    void render();
-  }).catch(() => {
-    failed = true;
-    void render();
-  });
+  void refreshAndRender();
 })();

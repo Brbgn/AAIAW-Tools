@@ -145,7 +145,7 @@ test('Prepared collection opens every registered fictional demo offline, and onl
   await sibling.goto(server.origin + '/sibling/');
   assert.equal(await sibling.evaluate(() => navigator.serviceWorker.controller), null);
   const count = server.requests.length;
-  await context.setOffline(true);
+  server.setOffline(true);
   for (const route of ['', 'tutorials.html', 'downloads.html', 'offline-help.html']) {
     await page.goto(server.base + route);
     assert.ok(await page.title(), route + ' offline shell missing');
@@ -168,8 +168,32 @@ test('Prepared collection opens every registered fictional demo offline, and onl
       assert.ok((await fs.readFile(await csv.path(), 'utf8')).length > 100, 'Empty export');
     }
     if (app.episode === 4) {
+      await page.getByRole('link', { name: 'Practice routing a claim' }).click();
+      assert.equal(new URL(page.url()).hash, '#practice');
+      assert.ok(await page.locator('#practice').isVisible(), 'Offline practice link must open its section');
+      await page.goBack();
+      await page.getByRole('link', { name: 'Fictional source pack (Markdown)' }).click();
+      assert.match(page.url(), /Source_Pack\/index\.html$/);
+      // SOP pages deliberately prohibit fetch(). Discover real links there,
+      // and assert their cached HTTP responses via the controlled shell.
+      const linkedMarkdown = await page.locator('main a[href$=".md"]').evaluateAll(links => links.map(link => link.href));
+      assert.equal(linkedMarkdown.length, 6);
       for (const route of ['Source_Pack/', 'SOPs/FIN-001.html', 'SOPs/HR-003.html', 'SOPs/IT-002.html']) {
         assert.ok((await page.goto(server.base + app.slug + '/' + route))?.ok(), route);
+      }
+      await page.goto(server.base);
+      const markdown = await page.evaluate(async urls => Promise.all(urls.map(async url => {
+        const response = await fetch(url);
+        return {
+          url, status: response.status, type: response.headers.get('content-type'),
+          bytes: Array.from(new Uint8Array(await response.arrayBuffer()))
+        };
+      })), linkedMarkdown);
+      for (const { url, status, type, bytes } of markdown) {
+        const file = new URL(url).pathname.slice(projectPath.length);
+        assert.equal(status, 200, file);
+        assert.match(type, /^text\/markdown/i);
+        assert.equal(sha256(Buffer.from(bytes)), spec.resources[file]);
       }
       const sheet = await page.evaluate(async url => {
         const response = await fetch(url);
@@ -179,8 +203,10 @@ test('Prepared collection opens every registered fictional demo offline, and onl
 
     }
   }
-  assert.equal(server.requests.length, count, 'Offline workflow unexpectedly contacted its server');
-  await context.setOffline(false);
+  const publicPaths = new Set([...Object.keys(spec.resources), ...Object.keys(spec.aliases)].map(file => projectPath + file));
+  assert.deepEqual(server.requests.slice(count).filter(request => publicPaths.has(request.path)), [],
+    'Offline workflow fetched a known project asset instead of reading its prepared snapshot');
+  server.setOffline(false);
   assertSnapshot(await cacheInventory(page, server.base, spec), spec, server.base);
   assert.deepEqual(scriptErrors, [], 'Browser script errors during offline use');
 });
@@ -222,6 +248,7 @@ test('Waiting, broken and rolled-back builds do not reload active work or erase 
   await studio.locator('#project-name').fill('PWA fictional project');
   await studio.locator('#save-project').click();
   await studio.locator('#storage-status').getByText(/Saved revision 1/).waitFor();
+  await studio.locator('#project-name').fill('PWA unsaved Studio name');
   const meeting = await context.newPage();
   await meeting.goto(server.base + appPath(5));
   meeting.once('dialog', dialog => dialog.accept('PWA fictional meeting'));
@@ -241,8 +268,11 @@ test('Waiting, broken and rolled-back builds do not reload active work or erase 
     const cache = await caches.open('sibling-project-public-assets');
     await cache.put('/sibling/', new Response('Independent project fixture'));
   });
+  const planner = await context.newPage();
+  await planner.goto(server.base + appPath(7));
+  await planner.locator('#plan-name').fill('PWA unsaved planning scenario');
   const reloads = [];
-  for (const page of [studio, meeting]) page.on('framenavigated', frame => {
+  for (const page of [studio, meeting, planner]) page.on('framenavigated', frame => {
     if (frame === page.mainFrame()) reloads.push(page.url());
   });
 
@@ -266,13 +296,15 @@ test('Waiting, broken and rolled-back builds do not reload active work or erase 
   await state(home, ['update-waiting']);
   assertSnapshot(await cacheInventory(home, server.base, b), b, server.base);
   assert.equal(await meeting.locator('#notes').inputValue(), 'Unsaved fictional PWA regression draft');
+  assert.equal(await studio.locator('#project-name').inputValue(), 'PWA unsaved Studio name');
+  assert.equal(await planner.locator('#plan-name').inputValue(), 'PWA unsaved planning scenario');
   assert.deepEqual(reloads, [], 'Preparing and waiting must not reload an active tool');
   assert.equal(sha256(Buffer.from(await home.evaluate(async asset => (await fetch(asset)).arrayBuffer()
     .then(bytes => Array.from(new Uint8Array(bytes))), changed))), a.resources[changed]);
 
   // We have preserved the user's choice: close the pages deliberately. An
   // unrelated same-origin tab stays open and can observe the registration.
-  await Promise.all([home.close(), studio.close(), meeting.close()]);
+  await Promise.all([home.close(), studio.close(), meeting.close(), planner.close()]);
   await sibling.waitForFunction(async base => {
     const registration = await navigator.serviceWorker.getRegistration(base);
     return !!registration?.active && !registration.waiting && !registration.installing;
@@ -295,6 +327,23 @@ test('Waiting, broken and rolled-back builds do not reload active work or erase 
   reopenedStudio.once('dialog', dialog => dialog.accept());
   await reopenedStudio.locator('#load-project').click();
   await reopenedStudio.locator('#storage-status').getByText(/Loaded revision 1/).waitFor();
+  assert.equal(await reopenedStudio.locator('#project-name').inputValue(), 'PWA fictional project');
+  server.setOffline(true);
+  await reopenedStudio.locator('#project-name').fill('PWA offline backup copy');
+  reopenedStudio.once('dialog', dialog => dialog.accept());
+  const downloading = reopenedStudio.waitForEvent('download');
+  await reopenedStudio.locator('#download-backup').click();
+  const backup = await downloading;
+  assert.equal(backup.suggestedFilename(), 'aaiaw-project-backup.json');
+  await reopenedStudio.locator('#project-name').fill('Unsaved name after backup');
+  await reopenedStudio.locator('#backup-file').setInputFiles(await backup.path());
+  await reopenedStudio.locator('#backup-preview').getByText(/PWA offline backup copy/).waitFor();
+  reopenedStudio.once('dialog', dialog => dialog.accept());
+  await reopenedStudio.locator('#restore-backup').click();
+  await reopenedStudio.locator('#storage-status').getByText(/Backup restored into memory/).waitFor();
+  assert.equal(await reopenedStudio.locator('#project-name').inputValue(), 'PWA offline backup copy');
+  await reopenedStudio.locator('#saved-projects').getByRole('option', { name: /PWA fictional project/ }).waitFor({ state: 'attached' });
+  server.setOffline(false);
   await reopenedStudio.close();
 
   // Roll back by serving all original bytes, including the same worker URL.
@@ -323,21 +372,112 @@ test('An evicted resource is unavailable offline and repairs only from the same 
   const expected = await snapshot(root);
   await prepare(home, server.base);
   const target = appPath(7) + 'index.html';
-  const name = 'aaiaw-pwa-v1:' + server.base + ':' + expected.build;
-  await home.evaluate(async ({ name, target }) => {
-    const cache = await caches.open(name);
-    if (!await cache.delete(new URL(target, location.href))) throw new Error('Missing fixture cache entry');
-  }, { name, target });
+  await evict(home, server.base, expected, target);
   const app = await context.newPage();
-  await context.setOffline(true);
+  server.setOffline(true);
   const count = server.requests.length;
   const offline = await app.goto(server.base + target);
   assert.notEqual(offline?.status(), 200, 'Never serve an error as a valid app document');
-  assert.equal(server.requests.length, count);
+  assert.ok(server.requests.slice(count).some(request => request.path === projectPath + target),
+    'Worker must attempt an exact-byte repair when the asset is evicted');
   assert.notEqual(await app.locator('#headline').count(), 1);
+  await state(home, ['recovery-required']);
   assert.notEqual((await cacheInventory(home, server.base, expected)).files.length, Object.keys(expected.resources).length + 1);
-  await context.setOffline(false);
+  server.setOffline(false);
   assert.ok((await app.goto(server.base + target))?.ok(), 'Same build should repair the evicted resource');
   await app.locator('#headline').waitFor();
   assertSnapshot(await cacheInventory(home, server.base, expected), expected, server.base);
+});
+
+async function evict(page, base, expected, target) {
+  const name = 'aaiaw-pwa-v1:' + base + ':' + expected.build;
+  await page.evaluate(async ({ name, target, base }) => {
+    const removed = target ? await (await caches.open(name)).delete(new URL(target, base)) : await caches.delete(name);
+    if (!removed) throw new Error('Missing fixture cache entry');
+  }, { name, target, base });
+}
+
+test('Known query navigations and slashless tool routes use the active build online and offline', browserTest, async t => {
+  const { a, b, next, changedApp } = await fixture(t);
+  const { server, context } = await open(t);
+  const home = await context.newPage();
+  await prepare(home, server.base);
+  const tool = await context.newPage();
+  const directory = appPath(7);
+  assert.notEqual(a.resources[changedApp], b.resources[changedApp]);
+  server.release(next);
+  const before = server.requests.length;
+  for (const offline of [false, true]) {
+    server.setOffline(offline);
+    for (const route of [directory + '?case=demo', directory.slice(0, -1) + '?case=demo']) {
+      const response = await tool.goto(server.base + route);
+      assert.ok(response?.ok(), 'Snapshotted navigation failed for ' + route);
+      assert.equal(new URL(tool.url()).pathname, projectPath + directory);
+      assert.equal(sha256(await response.body()), a.resources[changedApp], 'Active A received inconsistent route bytes');
+    }
+  }
+  assert.ok(!server.requests.slice(before).some(request => request.path.startsWith(projectPath + directory.slice(0, -1))),
+    'Known navigations must not fetch newer online tool routes');
+  server.setOffline(false);
+  const unknown = await tool.goto(server.base + 'not-in-snapshot.html?case=demo');
+  assert.equal(unknown?.status(), 404);
+  assert.ok(server.requests.some(request => request.path === projectPath + 'not-in-snapshot.html' && request.query === '?case=demo'));
+});
+
+test('After all active offline files are evicted, the standalone recovery page can check for B without clearing saved work', browserTest, async t => {
+  const { a, b, next } = await fixture(t);
+  const { server, context } = await open(t);
+  const home = await context.newPage();
+  await prepare(home, server.base);
+  const meeting = await context.newPage();
+  await meeting.goto(server.base + appPath(5));
+  meeting.once('dialog', dialog => dialog.accept('Recovery fictional work'));
+  await meeting.locator('#newspace').click();
+  await meeting.waitForFunction(() => document.querySelector('#workspace').selectedOptions[0]?.text === 'Recovery fictional work');
+  const saved = await meeting.evaluate(() => localStorage.getItem('aaiaw.meeting.v1'));
+  await evict(home, server.base, a);
+  server.release(next);
+  server.setOffline(true);
+  const recovery = await context.newPage();
+  assert.equal((await recovery.goto(server.base))?.status(), 503);
+  await state(home, ['recovery-required']);
+  await recovery.locator('#pwa-recovery-check').waitFor();
+  server.setOffline(false);
+  await recovery.locator('#pwa-recovery-check').click();
+  await recovery.waitForFunction(() => document.querySelector('#pwa-recovery-status')?.dataset.state === 'update-waiting');
+  assertSnapshot(await cacheInventory(recovery, server.base, b), b, server.base);
+  assert.equal(await meeting.evaluate(() => localStorage.getItem('aaiaw.meeting.v1')), saved);
+  await Promise.all([home.close(), meeting.close(), recovery.close()]);
+  const observer = await context.newPage();
+  await observer.goto(server.origin + '/sibling/');
+  await observer.waitForFunction(async base => {
+    const registration = await navigator.serviceWorker.getRegistration(base);
+    return !!registration?.active && !registration.waiting && !registration.installing;
+  }, server.base);
+  const reopened = await context.newPage();
+  await reopened.goto(server.base);
+  await state(reopened, ['ready']);
+  assert.equal(await reopened.evaluate(() => localStorage.getItem('aaiaw.meeting.v1')), saved);
+});
+
+test('Eviction from a waiting B snapshot stops its ready claim and keeps healthy A until explicit repair', browserTest, async t => {
+  const { a, b, next, changed } = await fixture(t);
+  const { server, context } = await open(t);
+  const home = await context.newPage();
+  await prepare(home, server.base);
+  server.release(next);
+  await home.locator(ui.update).click();
+  await state(home, ['update-waiting']);
+  await evict(home, server.base, b, changed);
+  const statusPage = await context.newPage();
+  await statusPage.goto(server.base);
+  await state(statusPage, ['recovery-required']);
+  assert.doesNotMatch(await statusPage.locator(ui.status).innerText(), /update downloaded/i);
+  assertSnapshot(await cacheInventory(home, server.base, a), a, server.base);
+  assert.equal(sha256(Buffer.from(await home.evaluate(async asset => (await fetch(asset)).arrayBuffer()
+    .then(bytes => Array.from(new Uint8Array(bytes))), changed))), a.resources[changed]);
+  await statusPage.locator(ui.prepare).click();
+  await state(statusPage, ['update-waiting']);
+  assertSnapshot(await cacheInventory(statusPage, server.base, b), b, server.base);
+  assertSnapshot(await cacheInventory(home, server.base, a), a, server.base);
 });

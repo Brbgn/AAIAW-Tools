@@ -7,7 +7,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const vm = require('node:vm');
 const { test } = require('node:test');
-const { root, fixture, snapshot } = require('./pwa-harness.cjs');
+const { root, fixture, snapshot, sha256 } = require('./pwa-harness.cjs');
 
 const scope = 'https://example.invalid/AAIAW-Tools/';
 const marker = scope + '.aaiaw-offline-complete';
@@ -40,10 +40,10 @@ function memoryCaches() {
 }
 
 async function worker(repo, caches, serve = () => repo) {
-  const handlers = new Map();
+  const handlers = new Map(), messages = [];
   const self = {
     registration: { scope },
-    clients: { matchAll: async () => [] },
+    clients: { matchAll: async () => [{ url: scope, postMessage: value => messages.push(value) }] },
     addEventListener(event, callback) { handlers.set(event, callback); }
   };
   const fetch = async (url, opts) => {
@@ -60,6 +60,18 @@ async function worker(repo, caches, serve = () => repo) {
   vm.runInNewContext(await fs.readFile(path.join(repo, 'service-worker.js'), 'utf8'),
     { self, URL, caches, crypto: crypto.webcrypto, fetch, Response, Uint8Array });
   return {
+    messages,
+    async command(type) {
+      let work, reply;
+      handlers.get('message')({
+        source: { url: scope },
+        data: { type },
+        ports: [{ postMessage(value) { reply = value; } }],
+        waitUntil(task) { work = task; }
+      });
+      await work;
+      return reply;
+    },
     lifecycle(event) {
       let work;
       handlers.get(event)({ waitUntil(task) { work = task; } });
@@ -118,7 +130,12 @@ test('Worker serves canonical public aliases only and returns honest recovery fo
   const sw = await worker(root, stores, () => network ? root : null);
   await sw.lifecycle('install');
   assert.equal((await sw.fetch(request(''))).status, 200);
-  assert.equal(sw.fetch(request('index.html?view=demo')), undefined);
+  const query = await sw.fetch(request('index.html?view=demo'));
+  assert.equal(sha256(Buffer.from(await query.arrayBuffer())), a.resources['index.html']);
+  const slashless = await sw.fetch(request('07-Can-We-Cover-It?view=demo'));
+  assert.equal(slashless.status, 302);
+  assert.equal(slashless.headers.get('location'), scope + '07-Can-We-Cover-It/');
+  assert.equal(sw.fetch({ ...request('index.html?view=demo'), mode: 'cors' }), undefined);
   assert.equal(sw.fetch(request('/sibling/')), undefined);
   assert.equal(sw.fetch(request('unlisted.html')), undefined);
   assert.equal(sw.fetch({ ...request('index.html'), method: 'POST' }), undefined);
@@ -132,4 +149,35 @@ test('Worker serves canonical public aliases only and returns honest recovery fo
   network = true;
   assert.equal((await sw.fetch(request(css))).status, 200);
   assert.ok(await (await stores.open(name(a.build))).match(scope + css));
+});
+
+test('Total eviction serves actionable recovery and a waiting snapshot cannot report complete after eviction', async t => {
+  const { a, b, next, changed } = await fixture(t);
+  const stores = memoryCaches();
+  let deployed = root;
+  const active = await worker(root, stores, () => deployed);
+  await active.lifecycle('install');
+  const waiting = await worker(next, stores);
+  await waiting.lifecycle('install');
+  assert.equal((await waiting.command('aaiaw-status')).complete, true);
+  await (await stores.open(name(b.build))).delete(scope + changed);
+  assert.equal((await waiting.command('aaiaw-status')).complete, false);
+  assert.equal((await active.command('aaiaw-status')).complete, true);
+  // A browser can naturally activate after all project windows close. If
+  // B is incomplete during that handover, it must not clean up healthy A.
+  await waiting.lifecycle('activate');
+  assert.equal((await active.command('aaiaw-status')).complete, true);
+  assert.equal((await waiting.command('aaiaw-repair')).complete, true);
+
+  await stores.delete(name(a.build));
+  deployed = next;
+  const recovery = await active.fetch(request(''));
+  assert.equal(recovery.status, 503);
+  assert.match(recovery.headers.get('Content-Type'), /^text\/html/);
+  const html = await recovery.text();
+  assert.match(html, /id="pwa-recovery-check"/);
+  assert.match(html, /id="pwa-recovery-status"/);
+  assert.match(html, /clear site data/i);
+  assert.ok(active.messages.some(message => message.type === 'aaiaw-snapshot-missing' && message.build === a.build));
+  assert.equal((await waiting.command('aaiaw-status')).complete, true);
 });

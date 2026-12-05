@@ -19,6 +19,7 @@ jobs:
       deployments: read
     outputs:
       verification_outcome: ${{ steps.verify.outcome }}
+      pwa_verification_outcome: ${{ steps.verify_pwa.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -41,7 +42,12 @@ jobs:
         run: node development/scripts/smoke.cjs
       - name: Verify the published offline snapshot
         if: github.event_name != 'push' || steps.pages.outputs.ready == 'true'
+        id: verify_pwa
         run: node development/scripts/pwa-smoke.cjs
+      - name: Record offline snapshot verification failure
+        if: ${{ always() && !cancelled() && steps.verify_pwa.outcome == 'failure' }}
+        run: |
+          printf '%s\n' '## Offline snapshot verification failed' '' 'Hold release completion and inspect the failing response, deployed SHA and CDN contents. A PWA-only failure is not an ordinary-site outage alert.' >> "$GITHUB_STEP_SUMMARY"
   report:
     name: Report confirmed live smoke failure
     needs: smoke
