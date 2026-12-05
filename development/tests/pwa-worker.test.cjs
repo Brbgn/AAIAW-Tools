@@ -101,17 +101,17 @@ test('Incomplete or incompatible staging cannot replace the verified active snap
   // A publishing edge returning old bytes must fail closed even if it is an HTTP success.
   const mixed = await worker(next, stores, file => file === changed ? root : next);
   await assert.rejects(mixed.lifecycle('install'), /integrity/);
-  const pending = await stores.open(name(b.build));
-  assert.equal(await pending.match(marker), undefined);
+  assert.ok(!(await stores.keys()).includes(name(b.build)), 'Broken staging cache must be discarded');
   assert.equal(await (await before.match(marker)).text(), a.build);
 
   stores.failWrites((cache, url) => cache === name(b.build) && url === scope + changed);
   const quota = await worker(next, stores);
   await assert.rejects(quota.lifecycle('install'), /quota/i);
-  assert.equal(await pending.match(marker), undefined);
+  assert.ok(!(await stores.keys()).includes(name(b.build)), 'Quota failure discards only the attempted staging cache');
   stores.failWrites(() => false);
   await quota.lifecycle('install');
-  assert.equal(await (await pending.match(marker)).text(), b.build);
+  const ready = await stores.open(name(b.build));
+  assert.equal(await (await ready.match(marker)).text(), b.build);
   assert.equal(await (await before.match(marker)).text(), a.build, 'Staging does not evict an active snapshot');
   await quota.lifecycle('activate');
   assert.deepEqual((await stores.keys()).sort(), [name(b.build), 'unrelated-project-assets'].sort());
@@ -184,7 +184,7 @@ test('Total eviction serves actionable recovery and a waiting snapshot cannot re
 
 test('Hosted update status tolerates a missed event, distinguishes a timeout, and recovers on recheck', async () => {
   const script = await fs.readFile(path.join(root, 'assets/pwa.js'), 'utf8');
-  for (const outcome of ['missed-event', 'timeout']) {
+  for (const outcome of ['missed-event', 'disappeared', 'timeout']) {
     const nodes = new Map();
     function node() {
       const events = new Map();
@@ -210,11 +210,16 @@ test('Hosted update status tolerates a missed event, distinguishes a timeout, an
     const serviceWorker = {
       controller: first, addEventListener() {},
       async getRegistration() {
-        if (verifying && outcome === 'missed-event' && ++installs === 4) {
+        if (verifying && ++installs === 4) {
           // Browser changes slots but the page receives neither lifecycle event.
-          later.state = 'installed';
-          reg.waiting = later;
-          reg.installing = undefined;
+          if (outcome === 'missed-event') {
+            later.state = 'installed';
+            reg.waiting = later;
+            reg.installing = undefined;
+          } else if (outcome === 'disappeared') {
+            later.state = 'redundant';
+            reg.installing = undefined;
+          }
         }
         return reg;
       }
@@ -242,7 +247,7 @@ test('Hosted update status tolerates a missed event, distinguishes a timeout, an
     await nodes.get('pwa-update').fire('click');
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(status.dataset.state, outcome === 'missed-event' ? 'update-waiting' : 'failed');
-    if (outcome === 'timeout') {
+    if (outcome !== 'missed-event') {
       assert.match(status.textContent, /last verified offline collection is still available/);
       verifying = false;
       reg.installing = undefined;

@@ -202,8 +202,8 @@ test('Prepared collection opens every registered fictional demo offline, and onl
       for (const [i, href] of expectedLinks.entries()) {
         await calls.nth(i).click();
         assert.equal(new URL(page.url()).pathname, projectPath + app.slug + '/' + href);
-        assert.ok(await page.locator('h1').isVisible(), 'Offline SOP link must open its actual snapshotted procedure');
-        await page.goBack();
+        await page.getByRole('heading', { level: 1, name: /Expense reimbursement|Account access reset|New employee onboarding/i }).waitFor();
+        await page.goBack({ waitUntil: 'domcontentloaded' });
       }
       await page.getByRole('link', { name: 'Practice routing a claim' }).click();
       assert.equal(new URL(page.url()).hash, '#practice');

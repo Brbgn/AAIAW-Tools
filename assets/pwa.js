@@ -14,6 +14,7 @@
   let installEvent;
   let preparing = false;
   let checking = false;
+  let updateAttempt;
   let operation;
   let repairing;
   let progress;
@@ -192,6 +193,7 @@
       observedRegistrations.add(value);
       value.addEventListener('updatefound', () => {
         failed = false;
+        if (updateAttempt && value.installing) updateAttempt.sawCandidate = true;
         observe(value.installing);
         void refreshAndRender();
       });
@@ -213,7 +215,7 @@
     void render();
   }
 
-  async function settle(previousActive) {
+  async function settle(previousActive, evidence) {
     // Limit rechecks to recent explicit actions: some engines publish the
     // worker's statechange before the registration slots are updated.
     for (let attempt = 0; attempt < 90; attempt++) {
@@ -221,10 +223,12 @@
       await rediscover();
       const waiting = registration?.waiting;
       const active = registration?.active;
+      const installing = registration?.installing;
+      if (evidence && installing) evidence.sawCandidate = true;
       if (isUsable(waiting)) return waiting;
       if (active?.state === 'activated' && active !== previousActive) return active;
       if (previousActive && !installingWorker() && active?.state !== 'activating' && attempt >= 5) {
-        return isUsable(active) ? active : undefined;
+        return isUsable(active) && !evidence?.sawCandidate ? active : undefined;
       }
       if (!previousActive && !installingWorker() && active?.state !== 'activating' && attempt >= 12) return undefined;
     }
@@ -280,18 +284,22 @@
     if (checking || operation || !navigator.onLine) return;
     failed = false;
     checking = true;
+    const evidence = { sawCandidate: false };
+    updateAttempt = evidence;
     void render();
     try {
       await rediscover();
       if (!isUsable(registration?.active)) throw new Error('AAIAW worker unavailable');
       const previousActive = registration.active;
       await registration.update();
+      if (registration.installing) evidence.sawCandidate = true;
       observe(registration.installing);
-      const settled = await settle(previousActive);
+      const settled = await settle(previousActive, evidence);
       failed ||= !isUsable(settled);
     } catch {
       failed = true;
     } finally {
+      updateAttempt = undefined;
       checking = false;
       void refreshAndRender();
     }
