@@ -33,7 +33,7 @@ AAIAW does not force your active tools to refresh. Use **Check for updates** on 
 
 1. Finish your current work. Export or copy in-memory results, and back up saved workspaces or projects to an approved location.
 2. Close all AAIAW browser tabs and installed AAIAW windows using that storage context. Reopen AAIAW online and check the displayed version and offline readiness. A window left open may hold the old version in use.
-3. If an update or preparation fails, reconnect, wait for the connection to settle and retry from the homepage. Do not clear site data as a first step. If you need to keep working, use a previously downloaded copy or try the ordinary online website after saving your work. Do not assume a partially prepared update is usable offline.
+3. If an update or preparation fails, reconnect, wait for the connection to settle and retry from the homepage. Do not clear site data as a first step. If you need to keep working, use a previously downloaded copy or try the ordinary online website after saving your work. Do not assume a partially prepared update is usable offline. If you land on an offline recovery page, reconnect and use its **Check for update** button. Keep your saved projects and do not clear browser data.
 
 ## Data, troubleshooting and uninstalling
 

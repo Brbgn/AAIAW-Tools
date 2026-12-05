@@ -10,60 +10,89 @@
     status.textContent = message;
   }
 
+  const sw = navigator.serviceWorker;
+  const requests = new Map();
+  const builds = new WeakMap();
+  let nextRequest = 0;
+  let checking = false;
+  const usable = worker => worker?.scriptURL === workerURL && worker.state !== 'redundant';
+
+  sw.addEventListener('message', ({ source, data }) => {
+    const request = requests.get(data?.requestId);
+    if (data?.type === 'aaiaw-result' && request?.worker === source) request.receive(data);
+  });
+
   function ask(worker, type) {
-    if (!worker || worker.scriptURL !== workerURL) return Promise.reject(new Error('Worker unavailable'));
+    if (!usable(worker)) return Promise.reject(new Error('Worker unavailable'));
     return new Promise((resolve, reject) => {
+      const requestId = String(++nextRequest);
       const channel = new MessageChannel();
-      const timer = setTimeout(() => {
-        channel.port1.close();
-        reject(new Error('Worker did not answer'));
-      }, type === 'aaiaw-repair' ? 120000 : 5000);
-      channel.port1.onmessage = ({ data }) => {
+      const cleanup = () => {
         clearTimeout(timer);
         channel.port1.close();
-        if (typeof data?.complete === 'boolean') resolve(data);
-        else reject(new Error('Could not verify offline files'));
+        channel.port2.close();
+        requests.delete(requestId);
       };
-      worker.postMessage({ type }, [channel.port2]);
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error('Worker did not answer'));
+      }, type === 'aaiaw-repair' ? 120000 : 5000);
+      const receive = data => {
+        cleanup();
+        const build = data?.build;
+        const earlier = builds.get(worker);
+        if (!data?.error && typeof data?.complete === 'boolean' &&
+            typeof build === 'string' && /^[a-f0-9]{64}$/.test(build) && (!earlier || earlier === build)) {
+          builds.set(worker, build);
+          resolve(data);
+        } else reject(new Error('Could not verify offline files'));
+      };
+      requests.set(requestId, { worker, receive });
+      channel.port1.onmessage = ({ data }) => receive(data);
+      try { worker.postMessage({ type, requestId }, [channel.port2]); }
+      catch {
+        try { worker.postMessage({ type, requestId }); }
+        catch (error) { cleanup(); reject(error); }
+      }
     });
   }
 
+  async function getRegistration() {
+    const reg = await sw.getRegistration(base);
+    return reg?.scope === base ? reg : undefined;
+  }
+
+  async function settle(earlier) {
+    for (let attempt = 0; 90 > attempt; attempt++) {
+      if (attempt) await new Promise(resolve => setTimeout(resolve, 250));
+      const reg = await getRegistration();
+      if (usable(reg?.waiting)) return reg.waiting;
+      const active = reg?.active;
+      if (usable(active) && active.state === 'activated' &&
+          (active !== earlier || (!usable(reg?.installing) && attempt >= 5))) return active;
+    }
+  }
+
   button.addEventListener('click', async () => {
-    button.disabled = true;
+    if (checking) return;
+    checking = true;
+    button.setAttribute('aria-disabled', 'true');
     open.hidden = true;
     show('checking', 'Checking for an update and verifying the offline files…');
     try {
-      const reg = await navigator.serviceWorker.getRegistration(base);
-      if (reg?.scope !== base) throw new Error('Registration unavailable');
-      if (!reg.waiting) {
-        try {
-          await reg.update();
-        } catch { /* An exact repair of the current snapshot may still be possible. */ }
+      const reg = await getRegistration();
+      if (!reg) throw new Error('Registration unavailable');
+      if (!usable(reg.waiting)) {
+        try { await reg.update(); }
+        catch { /* An exact repair of the current snapshot may still be possible. */ }
       }
-      const installing = reg.installing;
-      if (installing?.state === 'installing') {
-        await new Promise((resolve, reject) => {
-          const timer = setTimeout(() => {
-            installing.removeEventListener('statechange', changed);
-            reject(new Error('Update still preparing'));
-          }, 120000);
-          function changed() {
-            if (installing.state === 'installing') return;
-            clearTimeout(timer);
-            installing.removeEventListener('statechange', changed);
-            resolve();
-          }
-          installing.addEventListener('statechange', changed);
-          changed();
-        });
-      }
-      const waiting = reg.waiting;
-      const worker = waiting || reg.active;
+      const worker = await settle(reg.active);
       let info = await ask(worker, 'aaiaw-status');
       if (!info.complete) info = await ask(worker, 'aaiaw-repair');
-      if (worker !== (reg.waiting || reg.active) || !info.complete) {
+      const current = await getRegistration();
+      if (worker !== (current?.waiting || current?.active) || !info.complete) {
         show('recovery-required', 'The offline copy is not ready. Reconnect and check again, or use the standalone download.');
-      } else if (waiting) {
+      } else if (worker === current.waiting) {
         show('update-waiting', 'Update downloaded and verified. Save or export work in any other AAIAW windows, then close all AAIAW tabs and app windows (including this one) and reopen AAIAW.');
       } else {
         open.hidden = false;
@@ -72,7 +101,8 @@
     } catch {
       show('failed', 'Could not verify an update. Reconnect and check again, or use the standalone download.');
     } finally {
-      button.disabled = false;
+      checking = false;
+      button.setAttribute('aria-disabled', 'false');
     }
   });
   button.hidden = false;

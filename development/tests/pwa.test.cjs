@@ -27,13 +27,24 @@ async function open(t) {
 }
 
 async function state(page, states) {
-  await page.waitForFunction(({ selector, acceptable }) =>
-    acceptable.includes(document.querySelector(selector)?.getAttribute('data-state')),
-  { selector: ui.status, acceptable: states });
+  try {
+    await page.waitForFunction(({ selector, acceptable }) =>
+      acceptable.includes(document.querySelector(selector)?.getAttribute('data-state')),
+    { selector: ui.status, acceptable: states });
+  } catch (error) {
+    const evidence = await page.evaluate(async () => {
+      const current = document.querySelector('#pwa-status');
+      const registration = await navigator.serviceWorker.getRegistration();
+      return { status: current?.dataset.state, message: current?.textContent,
+        active: registration?.active?.state, installing: registration?.installing?.state,
+        waiting: registration?.waiting?.state, controller: navigator.serviceWorker.controller?.state };
+    });
+    throw new Error('Expected ' + states.join('/') + '; observed ' + JSON.stringify(evidence), { cause: error });
+  }
 }
 
-async function prepare(page, base) {
-  assert.ok((await page.goto(base))?.ok());
+async function prepare(page, base, alreadyOpen = false) {
+  if (!alreadyOpen) assert.ok((await page.goto(base))?.ok());
   await page.locator(ui.prepare).click();
   await state(page, ['prepared', 'ready']);
   // First installation intentionally does not claim pages already open. Use
@@ -223,7 +234,7 @@ test('Incomplete first preparation is not reported ready, and succeeds after its
   assert.equal(await page.evaluate(() => navigator.serviceWorker.controller), null);
   assert.ok(!(await cacheInventory(page, server.base, spec)).complete, 'Incomplete build has no completion marker');
   server.release(root);
-  await prepare(page, server.base);
+  await prepare(page, server.base, true);
   assertSnapshot(await cacheInventory(page, server.base, spec), spec, server.base);
 });
 
@@ -270,6 +281,7 @@ test('Waiting, broken and rolled-back builds do not reload active work or erase 
   });
   const planner = await context.newPage();
   await planner.goto(server.base + appPath(7));
+  await planner.locator('#add-alternative').click();
   await planner.locator('#plan-name').fill('PWA unsaved planning scenario');
   const reloads = [];
   for (const page of [studio, meeting, planner]) page.on('framenavigated', frame => {
@@ -290,6 +302,7 @@ test('Waiting, broken and rolled-back builds do not reload active work or erase 
     'Broken update must actually request its unavailable resource');
   assertSnapshot(await cacheInventory(home, server.base, a), a, server.base);
 
+  await state(home, ['failed']);
   server.release(next);
   await home.locator(ui.update).click();
   await home.waitForFunction(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting));
@@ -443,8 +456,13 @@ test('After all active offline files are evicted, the standalone recovery page c
   await state(home, ['recovery-required']);
   await recovery.locator('#pwa-recovery-check').waitFor();
   server.setOffline(false);
-  await recovery.locator('#pwa-recovery-check').click();
-  await recovery.waitForFunction(() => document.querySelector('#pwa-recovery-status')?.dataset.state === 'update-waiting');
+  const recover = recovery.getByRole('button', { name: 'Check for update' });
+  await recover.focus();
+  await recover.press('Enter');
+  await recovery.locator('#pwa-recovery-status[data-state=update-waiting]').waitFor().catch(async error => {
+    throw new Error('Recovery status: ' + await recovery.getByRole('status').innerText(), { cause: error });
+  });
+  assert.equal(await recover.evaluate(button => button === document.activeElement), true);
   assertSnapshot(await cacheInventory(recovery, server.base, b), b, server.base);
   assert.equal(await meeting.evaluate(() => localStorage.getItem('aaiaw.meeting.v1')), saved);
   await Promise.all([home.close(), meeting.close(), recovery.close()]);
@@ -472,7 +490,10 @@ test('Eviction from a waiting B snapshot stops its ready claim and keeps healthy
   const statusPage = await context.newPage();
   await statusPage.goto(server.base);
   await state(statusPage, ['recovery-required']);
-  assert.doesNotMatch(await statusPage.locator(ui.status).innerText(), /update downloaded/i);
+  assert.doesNotMatch(await statusPage.locator(ui.status).innerText(), /last verified/i);
+  await home.bringToFront();
+  await home.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await state(home, ['recovery-required']);
   assertSnapshot(await cacheInventory(home, server.base, a), a, server.base);
   assert.equal(sha256(Buffer.from(await home.evaluate(async asset => (await fetch(asset)).arrayBuffer()
     .then(bytes => Array.from(new Uint8Array(bytes))), changed))), a.resources[changed]);
@@ -480,4 +501,72 @@ test('Eviction from a waiting B snapshot stops its ready claim and keeps healthy
   await state(statusPage, ['update-waiting']);
   assertSnapshot(await cacheInventory(statusPage, server.base, b), b, server.base);
   assertSnapshot(await cacheInventory(home, server.base, a), a, server.base);
+});
+
+test('A waiting build that loses a shell asset activates only through the browser and recovers without mixing versions', browserTest, async t => {
+  const { a, b, next } = await fixture(t);
+  const { server, context } = await open(t);
+  const home = await context.newPage();
+  const observer = await context.newPage();
+  await observer.goto(server.origin + '/sibling/');
+  await prepare(home, server.base);
+  server.release(next);
+  await home.locator(ui.update).click();
+  await state(home, ['update-waiting']);
+  const target = 'assets/pwa.js';
+  await evict(home, server.base, b, target);
+  server.setOffline(true);
+  await home.close();
+  await observer.waitForFunction(async base => {
+    const reg = await navigator.serviceWorker.getRegistration(base);
+    return reg?.active?.state === 'activated' && !reg.waiting && !reg.installing;
+  }, server.base);
+  assertSnapshot(await cacheInventory(observer, server.base, a), a, server.base);
+  const recovery = await context.newPage();
+  assert.equal((await recovery.goto(server.base))?.status(), 503, 'Active B cannot serve A assets');
+  server.setOffline(false);
+  await recovery.getByRole('button', { name: 'Check for update' }).click();
+  await recovery.locator('#pwa-recovery-status[data-state=ready]').waitFor();
+  assertSnapshot(await cacheInventory(recovery, server.base, b), b, server.base);
+  await recovery.getByRole('link', { name: 'Open AAIAW Tools', exact: true }).click();
+  await state(recovery, ['ready']);
+});
+
+test('Preparation is keyboard accessible at narrow widths in both themes and keeps the live status readable', browserTest, async t => {
+  const { server, context } = await open(t);
+  const page = await context.newPage();
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto(server.base);
+  const action = page.getByRole('button', { name: 'Prepare for offline use' });
+  await action.focus();
+  await action.press('Enter');
+  await state(page, ['prepared', 'ready']);
+  assert.equal(await action.evaluate(button => button === document.activeElement), true);
+  assert.equal(await action.getAttribute('aria-disabled'), 'false');
+  assert.equal(await page.locator(ui.status).getAttribute('role'), 'status');
+  for (let i = 0; i < 2; i++) {
+    assert.ok(await action.evaluate(button => {
+      const rect = button.getBoundingClientRect();
+      return rect.left >= 0 && rect.right <= innerWidth && rect.height >= 44;
+    }));
+    assert.ok(await page.locator(ui.status).evaluate(el => {
+      function luminance(color) {
+        const rgb = color.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(Number);
+        return rgb.map(n => n / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+          .reduce((sum, v, j) => sum + v * [.2126, .7152, .0722][j], 0);
+      }
+      const colors = [luminance(getComputedStyle(el).color),
+        luminance(getComputedStyle(el.closest('.aa-pwa')).backgroundColor)].sort((a, b) => b - a);
+      return (colors[0] + .05) / (colors[1] + .05) >= 4.5;
+    }), 'Status text must meet normal text contrast');
+    await page.locator('#aaiaw-theme').click();
+  }
+  await page.reload();
+  await state(page, ['ready']);
+  const update = page.getByRole('button', { name: 'Check for updates' });
+  await update.focus();
+  await update.press('Enter');
+  await state(page, ['ready']);
+  assert.equal(await update.evaluate(button => button === document.activeElement), true);
+  assert.match(await page.locator(ui.status).innerText(), /ready for offline use/);
 });

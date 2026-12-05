@@ -21,7 +21,7 @@
   font: inherit;
   font-weight: 650;
 }
-.aa-pwa button:hover:not(:disabled) { background: var(--aa-hover); }
-.aa-pwa button:disabled { cursor: default; opacity: .8; }
+.aa-pwa button:hover:not([aria-disabled="true"]) { background: var(--aa-hover); }
+.aa-pwa button[aria-disabled="true"] { cursor: default; opacity: .8; }
 .aa-pwa [hidden] { display: none !important; }
 @media print { .aa-pwa { display: none; } }

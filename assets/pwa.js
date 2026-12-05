@@ -110,8 +110,8 @@
   let updateCounter = 0;
   async function render() {
     const current = ++updateCounter;
-    prepare.disabled = preparing || !navigator.onLine;
-    update.disabled = checking || !navigator.onLine;
+    prepare.setAttribute('aria-disabled', String(preparing || checking || !navigator.onLine));
+    update.setAttribute('aria-disabled', String(checking || preparing || !navigator.onLine));
     update.hidden = !registration?.active;
     const busy = repairing || installingWorker();
     if (preparing || busy) {
@@ -127,6 +127,10 @@
     }
     const waiting = registration?.waiting;
     if (waiting) {
+      if (failed) {
+        setStatus('recovery-required', 'The update could not be verified. Reconnect and choose Prepare for offline use before closing this window.');
+        return;
+      }
       if (!['update-waiting', 'recovery-required'].includes(status.dataset.state)) {
         setStatus('checking', 'Verifying the downloaded update…');
       }
@@ -134,7 +138,7 @@
         const info = await ask(waiting, 'aaiaw-status');
         if (current !== updateCounter || waiting !== registration?.waiting) return;
         if (info.complete) {
-          setStatus('update-waiting', 'Update downloaded. Save or export your work, then close all AAIAW tabs and app windows and reopen. Nothing reloads automatically.');
+          setStatus('update-waiting', 'Update files last verified in this window. Save or export your work, then close all AAIAW tabs and app windows and reopen. Nothing reloads automatically.');
           return;
         }
       } catch {
@@ -230,7 +234,7 @@
   }
 
   prepare.addEventListener('click', async () => {
-    if (operation || checking) return;
+    if (operation || checking || !navigator.onLine) return;
     failed = false;
     progress = undefined;
     preparing = true;
@@ -268,7 +272,7 @@
   });
 
   update.addEventListener('click', async () => {
-    if (checking || operation) return;
+    if (checking || operation || !navigator.onLine) return;
     failed = false;
     checking = true;
     void render();
@@ -278,7 +282,8 @@
       const previousActive = registration.active;
       await registration.update();
       observe(registration.installing);
-      await settle(previousActive);
+      const settled = await settle(previousActive);
+      failed ||= !isUsable(settled);
     } catch {
       failed = true;
     } finally {
@@ -316,6 +321,9 @@
   }
   addEventListener('pageshow', () => void refreshAndRender());
   addEventListener('focus', () => void refreshAndRender());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void refreshAndRender();
+  });
   prepare.hidden = false;
   void refreshAndRender();
 })();
