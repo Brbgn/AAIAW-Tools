@@ -200,17 +200,23 @@ test('Prepared collection opens every registered fictional demo offline, and onl
         await page.locator('#aaiaw-theme').click();
       }
       for (const [i, href] of expectedLinks.entries()) {
-        await calls.nth(i).click();
-        assert.equal(new URL(page.url()).pathname, projectPath + app.slug + '/' + href);
+        await Promise.all([
+          page.waitForURL(server.base + app.slug + '/' + href, { waitUntil: 'domcontentloaded' }),
+          calls.nth(i).click()
+        ]);
         await page.getByRole('heading', { level: 1, name: /Expense reimbursement|Account access reset|New employee onboarding/i }).waitFor();
         await page.goBack({ waitUntil: 'domcontentloaded' });
       }
-      await page.getByRole('link', { name: 'Practice routing a claim' }).click();
-      assert.equal(new URL(page.url()).hash, '#practice');
-      assert.ok(await page.locator('#practice').isVisible(), 'Offline practice link must open its section');
-      await page.goBack();
-      await page.getByRole('link', { name: 'Fictional source pack (Markdown)' }).click();
-      assert.match(page.url(), /Source_Pack\/index\.html$/);
+      await Promise.all([
+        page.waitForURL(server.base + app.slug + '/SOPs/FIN-001.html#practice', { waitUntil: 'domcontentloaded' }),
+        page.getByRole('link', { name: 'Practice routing a claim' }).click()
+      ]);
+      await page.locator('#practice').waitFor({ state: 'visible' });
+      await page.goBack({ waitUntil: 'domcontentloaded' });
+      await Promise.all([
+        page.waitForURL(server.base + app.slug + '/Source_Pack/index.html', { waitUntil: 'domcontentloaded' }),
+        page.getByRole('link', { name: 'Fictional source pack (Markdown)' }).click()
+      ]);
       // SOP pages deliberately prohibit fetch(). Discover real links there,
       // and assert their cached HTTP responses via the controlled shell.
       const linkedMarkdown = await page.locator('main a[href$=".md"]').evaluateAll(links => links.map(link => link.href));
