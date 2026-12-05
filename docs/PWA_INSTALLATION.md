@@ -33,7 +33,7 @@ AAIAW does not force your active tools to refresh. Use **Check for updates** on 
 
 1. Finish your current work. Export or copy in-memory results, and back up saved workspaces or projects to an approved location.
 2. Close all AAIAW browser tabs and installed AAIAW windows using that storage context. Reopen AAIAW online and check the displayed version and offline readiness. A window left open may hold the old version in use.
-3. If an update or preparation fails, reconnect, wait for the connection to settle and retry from the homepage. Do not clear site data as a first step. If you need to keep working, use a previously downloaded copy or try the ordinary online website after saving your work. Do not assume a partially prepared update is usable offline. If you land on an offline recovery page, reconnect and use its **Check for update** button. Keep your saved projects and do not clear browser data.
+3. If an update or preparation fails, reconnect, wait for the connection to settle and retry from the homepage. Do not clear site data as a first step. If you need to keep working, use a previously downloaded copy after saving your work. Do not assume a partially prepared update is usable offline. If you land on an offline recovery page, reconnect and use its **Check for update** button. Keep your saved projects and do not clear browser data.
 
 ## Data, troubleshooting and uninstalling
 
@@ -45,3 +45,15 @@ The offline cache contains public AAIAW resources, not project files or exports.
 - **Remove the installed app:** Use the browser or operating system's app removal controls. On iPhone or iPad, touch and hold the AAIAW icon and use the removal action shown. On a Mac Safari app, remove it from Applications after quitting it. In Chrome, use the app menu or its app manager; in Edge use the app menu or its Apps manager. Removing the icon and clearing site data are separate choices on some platforms. Avoid options that erase app/browser data unless you have checked your backup and intend to erase it.
 
 Browser storage is not a backup. AAIAW is free, processes supported workplace files locally, and requires no account. Follow your organization's policy before using workplace data.
+
+## If you are checking a release on a device
+
+Use fictional examples only. Record the device, browser and OS versions, and whether you tested in a browser tab or an installed window.
+
+1. Open AAIAW normally. Confirm it still works without installing. If your platform permits it, install from the browser menu and open from the desktop or home screen.
+2. While connected, prepare the collection. Wait for the ready message before disconnecting. Open the homepage and a tool, load a fictional example, and try an export supported by that device.
+3. Reconnect. In a separate AAIAW window, keep an unsaved fictional plan open. Check for an update. A same-version check cannot test an upgrade: for that, use two available builds. Nothing should refresh while the plan is open.
+4. Save or export before closing all AAIAW windows. Open AAIAW again and check the version, readiness and any saved fictional work. Try the standalone ZIP separately without an internet connection.
+5. Tab to the offline controls on desktop, or use your device's screen reader if available. Check that the selected action remains clear and status changes are announced. Record untested steps separately rather than marking them passed.
+
+Repeat on Windows Chrome or Edge, macOS Safari where installed web apps are supported, Android Chrome, and iPhone or iPad Safari as available. An administrator may prevent installation or downloads.

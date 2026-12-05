@@ -14,6 +14,6 @@ Each existing standalone HTML download is still available. Five new individual Z
 | How Long Until We Catch Up? | 0.1.2 · early public preview |
 | Embedded AAIAW Core | 0.5.0 · unchanged |
 
-App version changes reflect the new ways to open and download the collection, not changes to spreadsheet comparison, claim routing, meeting proposals, Studio calculations, capacity decisions or queue projections. Existing saved-project and backup formats are unchanged. Keep a separate backup of important work; save or export unsaved work before closing all open collection tabs or windows to switch versions.
+App version changes reflect the new ways to open and download the collection, not changes to spreadsheet comparison, claim routing, meeting proposals, Studio calculations, capacity decisions or queue projections. The SOP catalog’s example links remain readable in both themes. Existing saved-project and backup formats are unchanged. Keep a separate backup of important work; save or export unsaved work before closing all open collection tabs or windows to switch versions.
 
 Established public routes and download filenames remain unchanged. Previous releases retain their original files and checksums.

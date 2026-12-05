@@ -10,6 +10,7 @@
 - Add separate per-tool ZIPs for Excel Detective, Meeting Tracker, Performance Studio and both planners while retaining their HTML downloads. Keep the SOP Kit ZIP and Complete Collection paths unchanged.
 - Refresh collection and app version metadata together. The six apps receive distribution/compatibility patch releases; their calculations and existing backup formats are unchanged. Core remains at 0.5.0.
 - Add [installation, offline and recovery guidance](../PWA_INSTALLATION.md).
+- Fix contrast on the SOP Kit’s example links in the shared themes.
 
 ## Collection 1.8.2 (offline typography refresh)
 

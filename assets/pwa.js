@@ -114,7 +114,7 @@
     update.setAttribute('aria-disabled', String(checking || preparing || !navigator.onLine));
     update.hidden = !registration?.active;
     const busy = repairing || installingWorker();
-    if (preparing || busy) {
+    if (preparing || busy && !failed) {
       const currentProgress = busy && progress?.worker === busy ? progress : undefined;
       setStatus('preparing', currentProgress
         ? `Preparing offline files: ${currentProgress.done} of ${currentProgress.total} checked…`
@@ -127,10 +127,6 @@
     }
     const waiting = registration?.waiting;
     if (waiting) {
-      if (failed) {
-        setStatus('recovery-required', 'The update could not be verified. Reconnect and choose Prepare for offline use before closing this window.');
-        return;
-      }
       if (!['update-waiting', 'recovery-required'].includes(status.dataset.state)) {
         setStatus('checking', 'Verifying the downloaded update…');
       }
@@ -138,6 +134,7 @@
         const info = await ask(waiting, 'aaiaw-status');
         if (current !== updateCounter || waiting !== registration?.waiting) return;
         if (info.complete) {
+          failed = false;
           setStatus('update-waiting', 'Update files last verified in this window. Save or export your work, then close all AAIAW tabs and app windows and reopen. Nothing reloads automatically.');
           return;
         }
@@ -226,9 +223,10 @@
       const active = registration?.active;
       if (isUsable(waiting)) return waiting;
       if (active?.state === 'activated' && active !== previousActive) return active;
-      if (!installingWorker() && active?.state !== 'activating' && attempt >= 5) {
+      if (previousActive && !installingWorker() && active?.state !== 'activating' && attempt >= 5) {
         return isUsable(active) ? active : undefined;
       }
+      if (!previousActive && !installingWorker() && active?.state !== 'activating' && attempt >= 12) return undefined;
     }
     return undefined;
   }
@@ -245,14 +243,21 @@
         repairing = registration?.waiting || registration?.active;
         if (!isUsable(repairing) || installingWorker()) {
           repairing = undefined;
-          if (!installingWorker()) {
-            const registered = await navigator.serviceWorker.register(workerURL, { scope: base.href, updateViaCache: 'none' });
-            attach(registered);
-            if (!isUsable(registered.active) && !isUsable(registered.waiting) && !installingWorker()) {
-              try { await registered.update(); } catch { /* An empty failed registration may already be gone. */ }
+          for (let attempt = 0; attempt < 2 && !repairing; attempt++) {
+            if (!installingWorker()) {
+              try {
+                const registered = await navigator.serviceWorker.register(workerURL, { scope: base.href, updateViaCache: 'none' });
+                attach(registered);
+                if (!isUsable(registered.active) && !isUsable(registered.waiting) && !installingWorker()) {
+                  try { await registered.update(); } catch { /* Empty failed registration. */ }
+                }
+              } catch {
+                // Some engines reject the first explicit job while an earlier
+                // job is becoming redundant. Read the actual registration slots.
+              }
             }
+            repairing = await settle();
           }
-          repairing = await settle();
         }
         if (!isUsable(repairing)) failed = true;
         else {

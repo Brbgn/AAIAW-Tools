@@ -62,15 +62,20 @@
     return reg?.scope === base ? reg : undefined;
   }
 
-  async function settle(earlier) {
+  async function settle(earlier, waitForReplacement) {
+    let fallback;
     for (let attempt = 0; 90 > attempt; attempt++) {
       if (attempt) await new Promise(resolve => setTimeout(resolve, 250));
       const reg = await getRegistration();
       if (usable(reg?.waiting)) return reg.waiting;
       const active = reg?.active;
-      if (usable(active) && active.state === 'activated' &&
-          (active !== earlier || (!usable(reg?.installing) && attempt >= 5))) return active;
+      if (usable(active) && active.state === 'activated') {
+        if (active !== earlier) return active;
+        fallback = active;
+        if (!waitForReplacement && !usable(reg?.installing) && attempt >= 5) return active;
+      }
     }
+    return fallback;
   }
 
   button.addEventListener('click', async () => {
@@ -82,11 +87,17 @@
     try {
       const reg = await getRegistration();
       if (!reg) throw new Error('Registration unavailable');
+      const earlier = reg.active;
+      let updateRejected = false;
       if (!usable(reg.waiting)) {
         try { await reg.update(); }
-        catch { /* An exact repair of the current snapshot may still be possible. */ }
+        catch {
+          // A navigation-triggered check may have overlapped the explicit one.
+          // Do not mistake the old active worker for the newly staged worker.
+          updateRejected = true;
+        }
       }
-      const worker = await settle(reg.active);
+      const worker = await settle(earlier, updateRejected);
       let info = await ask(worker, 'aaiaw-status');
       if (!info.complete) info = await ask(worker, 'aaiaw-repair');
       const current = await getRegistration();

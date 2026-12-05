@@ -3,6 +3,7 @@
 ## 1.2.1
 
 - Includes the catalog, procedure examples and source-pack navigation in the installable collection. The existing kit ZIP and its editable Office resources remain available; the practice decisions are unchanged.
+- Keep the catalog’s example links readable in light and dark themes.
 
 ## 1.2.0
 

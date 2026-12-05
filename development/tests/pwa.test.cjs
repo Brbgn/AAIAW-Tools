@@ -179,6 +179,32 @@ test('Prepared collection opens every registered fictional demo offline, and onl
       assert.ok((await fs.readFile(await csv.path(), 'utf8')).length > 100, 'Empty export');
     }
     if (app.episode === 4) {
+      // Demo steps filter the catalog; use the full catalog for the link checks.
+      await page.goto(server.base + app.slug + '/');
+      const expectedLinks = ['SOPs/FIN-001.html', 'SOPs/IT-002.html', 'SOPs/HR-003.html'];
+      const calls = page.getByRole('link', { name: 'Read example SOP', exact: true });
+      assert.equal(await calls.count(), expectedLinks.length);
+      for (let theme = 0; theme < 2; theme++) {
+        const styles = await calls.evaluateAll(links => links.map(link => {
+          function lum(color) {
+            return color.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(Number).map(n => n / 255)
+              .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+              .reduce((sum, v, j) => sum + v * [.2126, .7152, .0722][j], 0);
+          }
+          const css = getComputedStyle(link);
+          const colors = [lum(css.color), lum(css.backgroundColor)].sort((a, b) => b - a);
+          return [(colors[0] + .05) / (colors[1] + .05), link.getAttribute('href')];
+        }));
+        assert.deepEqual(styles.map(([, href]) => href), expectedLinks);
+        assert.ok(styles.every(([ratio]) => ratio >= 4.5), 'All three example link labels must meet normal text contrast');
+        await page.locator('#aaiaw-theme').click();
+      }
+      for (const [i, href] of expectedLinks.entries()) {
+        await calls.nth(i).click();
+        assert.equal(new URL(page.url()).pathname, projectPath + app.slug + '/' + href);
+        assert.ok(await page.locator('h1').isVisible(), 'Offline SOP link must open its actual snapshotted procedure');
+        await page.goBack();
+      }
       await page.getByRole('link', { name: 'Practice routing a claim' }).click();
       assert.equal(new URL(page.url()).hash, '#practice');
       assert.ok(await page.locator('#practice').isVisible(), 'Offline practice link must open its section');
@@ -555,9 +581,19 @@ test('Preparation is keyboard accessible at narrow widths in both themes and kee
         return rgb.map(n => n / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
           .reduce((sum, v, j) => sum + v * [.2126, .7152, .0722][j], 0);
       }
-      const colors = [luminance(getComputedStyle(el).color),
-        luminance(getComputedStyle(el.closest('.aa-pwa')).backgroundColor)].sort((a, b) => b - a);
-      return (colors[0] + .05) / (colors[1] + .05) >= 4.5;
+      const probe = el.cloneNode();
+      probe.removeAttribute('id');
+      probe.removeAttribute('role');
+      probe.hidden = true;
+      el.parentElement.append(probe);
+      const bg = luminance(getComputedStyle(el.closest('.aa-pwa')).backgroundColor);
+      const good = ['ready', 'failed', 'recovery-required'].every(state => {
+        probe.dataset.state = state;
+        const fg = luminance(getComputedStyle(probe).color);
+        return (Math.max(fg, bg) + .05) / (Math.min(fg, bg) + .05) >= 4.5;
+      });
+      probe.remove();
+      return good;
     }), 'Status text must meet normal text contrast');
     await page.locator('#aaiaw-theme').click();
   }

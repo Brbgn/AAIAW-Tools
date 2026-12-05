@@ -181,3 +181,75 @@ test('Total eviction serves actionable recovery and a waiting snapshot cannot re
   assert.ok(active.messages.some(message => message.type === 'aaiaw-snapshot-missing' && message.build === a.build));
   assert.equal((await waiting.command('aaiaw-status')).complete, true);
 });
+
+test('Hosted update status tolerates a missed event, distinguishes a timeout, and recovers on recheck', async () => {
+  const script = await fs.readFile(path.join(root, 'assets/pwa.js'), 'utf8');
+  for (const outcome of ['missed-event', 'timeout']) {
+    const nodes = new Map();
+    function node() {
+      const events = new Map();
+      return { dataset: {}, addEventListener(type, cb) { events.set(type, cb); },
+        setAttribute() {}, fire(type) { return events.get(type)?.(); } };
+    }
+    const names = ['tools', 'status', 'connection', 'prepare', 'update', 'install', 'reopen'];
+    for (const part of names) nodes.set('pwa-' + part, node());
+    const swUrl = scope + 'service-worker.js';
+    const makeWorker = (state, build) => ({
+      state, scriptURL: swUrl, addEventListener() {},
+      postMessage({ requestId }, [port]) {
+        queueMicrotask(() => port.send({ requestId, complete: true, build }));
+      }
+    });
+    const first = makeWorker('activated', 'a'.repeat(64));
+    const later = makeWorker('installing', 'b'.repeat(64));
+    let verifying = false, installs = 0;
+    const reg = {
+      scope, active: first, addEventListener() {},
+      async update() { verifying = true; this.installing = later; }
+    };
+    const serviceWorker = {
+      controller: first, addEventListener() {},
+      async getRegistration() {
+        if (verifying && outcome === 'missed-event' && ++installs === 4) {
+          // Browser changes slots but the page receives neither lifecycle event.
+          later.state = 'installed';
+          reg.waiting = later;
+          reg.installing = undefined;
+        }
+        return reg;
+      }
+    };
+    const sandbox = {
+      location: { protocol: 'https:' }, window: { isSecureContext: true },
+      document: { getElementById: id => nodes.get(id), currentScript: { src: scope + 'assets/pwa.js' }, addEventListener() {} },
+      navigator: { onLine: true, serviceWorker },
+      URL, addEventListener() {}, clearTimeout() {},
+      setTimeout(callback, milliseconds) {
+        if (milliseconds === 250) queueMicrotask(callback);
+        return 1;
+      },
+      MessageChannel: class {
+        constructor() {
+          this.port1 = { close() {} };
+          this.port2 = { close() {}, send: data => this.port1.onmessage?.({ data }) };
+        }
+      }
+    };
+    vm.runInNewContext(script, sandbox);
+    await new Promise(resolve => setImmediate(resolve));
+    const status = nodes.get('pwa-status');
+    assert.equal(status.dataset.state, 'ready');
+    await nodes.get('pwa-update').fire('click');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(status.dataset.state, outcome === 'missed-event' ? 'update-waiting' : 'failed');
+    if (outcome === 'timeout') {
+      assert.match(status.textContent, /last verified offline collection is still available/);
+      verifying = false;
+      reg.installing = undefined;
+      reg.update = async () => {};
+      await nodes.get('pwa-update').fire('click');
+      await new Promise(resolve => setImmediate(resolve));
+      assert.equal(status.dataset.state, 'ready', 'no change after a clean check is not a failure');
+    }
+  }
+});
