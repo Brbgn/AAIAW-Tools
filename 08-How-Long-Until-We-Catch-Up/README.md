@@ -1,5 +1,7 @@
 # How Long Until We Catch Up? | AAIAW #08
 
+[Build a smaller version with your company-approved AI](https://github.com/Brbgn/AAIAW-Tools/blob/main/docs/build-with-ai/08.md)
+
 **Version 0.1.1 · Early public preview**
 
 **[Open the planner](https://brbgn.github.io/AAIAW-Tools/08-How-Long-Until-We-Catch-Up/)** · [Download standalone HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/How-Long-Until-We-Catch-Up.html)

@@ -1,5 +1,7 @@
 # SOP Knowledge Kit | AAIAW #04
 
+[Build a smaller version with your company-approved AI](https://github.com/Brbgn/AAIAW-Tools/blob/main/docs/build-with-ai/04.md)
+
 Version 1.2.0. This learning kit uses fictional source records to demonstrate how to document a process, maintain an evidence trail, and register SOPs in a searchable catalog.
 
 **[Open the interactive SOP catalog](https://brbgn.github.io/AAIAW-Tools/04-SOP-Knowledge-Kit/)**

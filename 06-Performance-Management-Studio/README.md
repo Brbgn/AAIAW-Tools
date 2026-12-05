@@ -1,5 +1,7 @@
 # AAIAW #06: Performance Management Studio
 
+[Build a smaller version with your company-approved AI](https://github.com/Brbgn/AAIAW-Tools/blob/main/docs/build-with-ai/06.md)
+
 **Version:** 1.1.0 | **Embedded AAIAW Core:** 0.5.0
 
 [Open the Studio online](https://brbgn.github.io/AAIAW-Tools/06-Performance-Management-Studio/) · [Download standalone HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Performance-Management-Studio.html)

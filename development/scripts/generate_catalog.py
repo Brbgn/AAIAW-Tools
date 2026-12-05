@@ -122,9 +122,13 @@ def tutorial_sections(apps, offline=False):
         tool = a["slug"] + ("/index.html" if offline else "/")
         guide = a["guide"] if offline else GITHUB + "blob/main/" + a["guide"]
         label = "Full guide (Markdown)" if offline else "Full guide"
+        build_path = f'docs/build-with-ai/{a["episode"]:02}.md'
+        build_link = ""
+        if not offline and (ROOT / build_path).is_file():
+            build_link = app_link("Build with your AI", GITHUB + "blob/main/" + build_path, a)
         sections.append(
             f'<section class="tutorial" id="episode-{a["episode"]:02}"><h2>{esc(a["name"])}</h2><div class="links">'
-            + app_link("Open the tool", tool, a) + app_link(label, guide, a) + '</div>'
+            + app_link("Open the tool", tool, a) + app_link(label, guide, a) + build_link + '</div>'
             + "".join(f'<label><input type="checkbox"> <span>{esc(step)}</span></label>' for step in a["tutorial"])
             + "</section>"
         )
@@ -177,7 +181,9 @@ def outputs(apps):
                  f'<a href="{GITHUB}releases/latest">Release notes</a>'
                  f'<a href="{GITHUB}blob/main/docs/GETTING_STARTED.md#verify-a-download-optional">How to verify a download</a></div></section>')
     tutorials = ('<header class="intro"><p class="kicker">Walkthroughs</p><h1>Try the fictional examples</h1>'
-                 '<p>Open a tool and follow its checklist. Your checkmarks are not saved.</p></header>')
+                 '<p>Open a tool and follow its checklist. Your checkmarks are not saved.</p>'
+                 f'<p>Want to make your own version instead? <a href="{GITHUB}tree/main/docs/build-with-ai">Start the build lessons</a>. '
+                 'You will use fictional data and your company-approved AI.</p></header>')
     status = ('<header class="intro"><p class="kicker">Builds and versions</p><h1>Project status</h1>'
               '<p>Check online tool versions and the latest GitHub runs. Offline downloads are separate release files. This page does not monitor uptime.</p></header>'
               '<table class="status-table" aria-label="Online tool versions"><thead><tr><th scope="col">Tool</th><th scope="col">Online version</th></tr></thead><tbody>')

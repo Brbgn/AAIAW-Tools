@@ -1,5 +1,7 @@
 # AAIAW #07: Can We Cover It?
 
+[Build a smaller version with your company-approved AI](https://github.com/Brbgn/AAIAW-Tools/blob/main/docs/build-with-ai/07.md)
+
 **Episode version 0.2.0**
 
 A manager gets asked whether the team can take something on by Friday. This tool answers a narrower question: do the team's estimated work hours fit in the periods available before the deadline, and what decision would close any gap?

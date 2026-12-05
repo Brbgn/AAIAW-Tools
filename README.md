@@ -4,7 +4,7 @@
 
 Free browser tools and AI-assisted workflows for managers and operations teams. Check whether your team can take on more work, reconcile two spreadsheets, or turn meeting notes into actions.
 
-**[Browse and open the tools](https://brbgn.github.io/AAIAW-Tools/)** · [Download for offline use](https://brbgn.github.io/AAIAW-Tools/downloads.html) · [Getting started](docs/GETTING_STARTED.md)
+**[Browse and open the tools](https://brbgn.github.io/AAIAW-Tools/)** · [Download for offline use](https://brbgn.github.io/AAIAW-Tools/downloads.html) · [Getting started](docs/GETTING_STARTED.md) · [Build with your AI](docs/build-with-ai/)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/Brbgn/AAIAW-Tools)](https://github.com/Brbgn/AAIAW-Tools/releases/latest)
