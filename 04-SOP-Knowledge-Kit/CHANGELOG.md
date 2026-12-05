@@ -1,5 +1,9 @@
 # SOP Knowledge Kit changelog
 
+## 1.2.1
+
+- Includes the catalog, procedure examples and source-pack navigation in the installable collection. The existing kit ZIP and its editable Office resources remain available; the practice decisions are unchanged.
+
 ## 1.2.0
 
 - Add a five-case FIN-001 practice exercise with source-backed feedback after each decision.

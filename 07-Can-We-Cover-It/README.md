@@ -2,11 +2,13 @@
 
 [Build a smaller version with your company-approved AI](https://github.com/Brbgn/AAIAW-Tools/blob/main/docs/build-with-ai/07.md)
 
-**Episode version 0.2.0**
+**Episode version 0.2.1**
 
 A manager gets asked whether the team can take something on by Friday. This tool answers a narrower question: do the team's estimated work hours fit in the periods available before the deadline, and what decision would close any gap?
 
 **[Open online](https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/)** · [Download the release HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Can-We-Cover-It.html)
+
+[Download as ZIP](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Can-We-Cover-It.zip). Extract it and open its top-level `index.html`. The ZIP and standalone HTML do not require AAIAW installation.
 
 ## Try the fictional example
 

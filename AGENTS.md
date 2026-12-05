@@ -29,6 +29,11 @@ Actual AI at Work is a public collection of practical educational tools for non-
 
 7. Follow the [repository layout](docs/REPOSITORY_MAP.md). Use registry demo and packaging fields for new episodes.
 
+## Installable collection
+
+- Keep the worker project-scoped and restricted to the generated public inventory. Do not cache user files, backups, user storage, third-party responses or release archives. Do not force updates over active clients. Preserve the existing standalone tools and URL compatibility.
+- Regenerate the catalog and PWA artifacts after changing the offline inventory. Keep browser-engine, standalone and device-install evidence distinct. Production approval must precede any main merge that deploys the site or publishes a new collection version.
+
 ## AAIAW Core
 
 - Read [Core architecture](docs/AAIAW_CORE_ARCHITECTURE.md) and [Core development guide](aaiaw-core/README.md) before adding a Core-powered app. Reuse tested modules rather than duplicating generic parsing, mapping, validation or export logic; keep application-specific business rules in the app.

@@ -2,7 +2,9 @@
 
 [Build a smaller version with your company-approved AI](https://github.com/Brbgn/AAIAW-Tools/blob/main/docs/build-with-ai/03.md)
 
-Version 1.3.0. A standalone browser tool for comparing `.xlsx` and `.csv` files by a unique record ID or an exact pair of columns. Part of Actual AI at Work (AAIAW #03).
+Version 1.3.1. A standalone browser tool for comparing `.xlsx` and `.csv` files by a unique record ID or an exact pair of columns. Part of Actual AI at Work (AAIAW #03).
+
+[Download as ZIP](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Excel-Difference-Detective.zip). Extract it and open its top-level `index.html`. The ZIP and standalone HTML do not require AAIAW installation.
 
 ## Getting started
 

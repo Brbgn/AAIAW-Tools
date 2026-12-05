@@ -117,6 +117,7 @@ def main():
         expected = {"AAIAW-Complete-Collection.zip", "SHA256SUMS.txt",
                     "runtime-sbom.cdx.json", "social-preview.png"}
         expected.update(app[key] for app in apps for key in ("asset", "screenshot"))
+        expected.update(app["zip_asset"] for app in apps if "zip_asset" in app)
         release_ok = published_release(repo, version, expected)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.SubprocessError):
         release_ok = False

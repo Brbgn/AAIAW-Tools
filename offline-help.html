@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation and offline help | AAIAW Tools</title>
+<!-- BEGIN AAIAW APPEARANCE -->
+<style id="aaiaw-appearance-style">:root {
+  --aa-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --aa-field-label-size:.84rem; --aa-comparison-heading-size:1.125rem;
+  --aa-bg:#0a192d; --aa-surface:#112941; --aa-raised:#183451; --aa-hover:#234561;
+  --aa-ink:#f1f7ff; --aa-muted:#bbd0e5; --aa-subtle:#99b2ca;
+  --aa-border:#466681; --aa-focus:#9acaff; --aa-link:#9acaff;
+  --aa-action:#2965b4; --aa-action-text:#fff; --aa-accent:#8edfc2; --aa-accent-ink:#102c27;
+  --aa-good:#8edfc2; --aa-good-bg:#153934; --aa-danger:#ffb1bd; --aa-danger-bg:#4b2835;
+  --aa-warning:#ffd596; --aa-warning-bg:#443326;
+}
+:root[data-aaiaw-theme="light"] {
+  --aa-bg:#f6f7f4; --aa-surface:#fff; --aa-raised:#eaf0ee; --aa-hover:#dae8e4;
+  --aa-ink:#13263a; --aa-muted:#3e5669; --aa-subtle:#4d6477;
+  --aa-border:#768a99; --aa-focus:#155da0; --aa-link:#164e80;
+  --aa-action:#235da7; --aa-action-text:#fff; --aa-accent:#17634f; --aa-accent-ink:#fff;
+  --aa-good:#185d46; --aa-good-bg:#e1f1e8; --aa-danger:#942940; --aa-danger-bg:#fae3e7;
+  --aa-warning:#754200; --aa-warning-bg:#faebd2;
+  color-scheme:light;
+}
+:root[data-aaiaw-theme="dark"] { color-scheme:dark; }
+:root[data-aaiaw-theme], :root[data-aaiaw-theme] body {
+  background:var(--aa-bg); color:var(--aa-ink); font-family:var(--aa-font); margin:0;
+}
+:root[data-aaiaw-theme] :is(main,header) h1 {
+  font-family:var(--aa-font); font-size:clamp(1.9rem,4.2vw,3.35rem);
+  line-height:1.13; letter-spacing:-.032em; font-weight:740;
+}
+:root[data-aaiaw-theme] :is(a,button,input,select,textarea,summary,[tabindex]):focus-visible {
+  outline:3px solid var(--aa-focus); outline-offset:3px;
+}
+:root[data-aaiaw-theme] :is(button,input,select,textarea) { font-family:var(--aa-font); }
+/* Text-entry size is independent of the smaller label surrounding a field. */
+:root[data-aaiaw-theme] :is(input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="date"], input[type="file"], select, textarea) {
+  font-size:1rem;
+}
+input[type="file"]::file-selector-button { font:inherit; }
+/* A numbered prefix is part of the heading, not a caption or badge. */
+:is(h2,h3) > .aa-step-number { font:inherit; color:var(--aa-accent); margin-inline-end:.25em; }
+.aa-masthead { display:block; border-bottom:1px solid var(--aa-border); background:var(--aa-bg); }
+.aa-masthead-inner {
+  box-sizing:border-box; width:min(calc(100% - 2rem),69rem); min-height:60px; padding-block:8px;
+  margin-inline:auto; display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.aa-masthead .aa-brand {
+  display:inline-flex; min-width:0; align-items:center; gap:8px; color:var(--aa-ink);
+  text-decoration:none; font:700 clamp(.84rem,2.7vw,1rem)/1.2 var(--aa-font); overflow-wrap:normal;
+}
+.aa-brand svg { display:block; width:30px; height:30px; flex:none; }
+.aa-masthead .aa-theme {
+  appearance:none; flex:none; min-height:44px; margin:0; padding:6px 10px;
+  border:1px solid var(--aa-border); border-radius:7px; color:var(--aa-ink);
+  background:var(--aa-surface); cursor:pointer; font:650 .82rem/1.2 var(--aa-font);
+}
+.aa-masthead .aa-theme:hover { background:var(--aa-hover); }
+.aa-masthead .aa-theme[hidden] { display:none !important; }
+@media print {
+  :root[data-aaiaw-theme] {
+    color-scheme:light;
+    --aa-bg:#fff; --aa-surface:#fff; --aa-raised:#f1f3f2; --aa-hover:#eaf0ee;
+    --aa-ink:#111; --aa-muted:#3e5669; --aa-subtle:#4d6477; --aa-border:#768a99;
+    --aa-link:#164e80; --aa-accent:#17634f; --aa-accent-ink:#fff;
+    --aa-good:#185d46; --aa-good-bg:#e1f1e8; --aa-danger:#942940; --aa-danger-bg:#fae3e7;
+    --aa-warning:#754200; --aa-warning-bg:#faebd2;
+  }
+  :root[data-aaiaw-theme], :root[data-aaiaw-theme] body { background:#fff; color:#111; }
+  .aa-masthead { display:none !important; }
+}
+
+:root[data-aaiaw-theme] main a:not(.primary):not(.btn) { color:var(--aa-link); }
+
+.aa-template-note { display:none; }
+:root[data-aaiaw-raw-template] main {
+  width:min(calc(100% - 2rem),69rem); margin:2rem auto; font-family:var(--aa-font);
+}
+:root[data-aaiaw-raw-template] main > :not(h1,.aa-template-note) { display:none !important; }
+:root[data-aaiaw-raw-template] .aa-template-note { display:block; color:var(--aa-muted); }
+
+.aa-launcher { box-sizing:border-box; width:min(calc(100% - 2rem),69rem); margin:2rem auto; }
+</style>
+<script id="aaiaw-appearance-script">(() => {
+  'use strict';
+  const root = document.documentElement;
+  const key = 'aaiaw.appearance.v1';
+  const system = window.matchMedia('(prefers-color-scheme: dark)');
+  const valid = value => value === 'dark' || value === 'light';
+  let preference;
+  try { preference = localStorage.getItem(key); } catch { /* Local files may block storage. */ }
+  function apply() {
+    const theme = valid(preference) ? preference : system.matches ? 'dark' : 'light';
+    root.dataset.aaiawTheme = theme;
+    const button = document.getElementById('aaiaw-theme');
+    if (button) {
+      button.textContent = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+      button.hidden = false;
+    }
+  }
+  apply();
+  document.addEventListener('DOMContentLoaded', () => {
+    apply();
+    document.getElementById('aaiaw-theme')?.addEventListener('click', () => {
+      preference = root.dataset.aaiawTheme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(key, preference); } catch { /* The switch still works on this page. */ }
+      apply();
+    });
+  });
+  system.addEventListener('change', () => { if (!valid(preference)) apply(); });
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === null) {
+      preference = event.key === key ? event.newValue : null;
+      apply();
+    }
+  });
+})();
+</script>
+<!-- END AAIAW APPEARANCE -->
+
+<meta name="description" content="Install the optional AAIAW app, prepare for offline work and update safely.">
+<link rel="canonical" href="https://brbgn.github.io/AAIAW-Tools/offline-help.html">
+<link rel="icon" href="assets/branding/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head><body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<!-- BEGIN AAIAW MASTHEAD -->
+<div class="aa-masthead"><div class="aa-masthead-inner"><a class="aa-brand" href="index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="30" height="30" aria-hidden="true" focusable="false"><rect x="1" y="1" width="62" height="62" rx="15" fill="#112941" stroke="#375573" stroke-width="2"/><path d="M14 48 28 15h8l14 33h-9l-3.1-8H26l-3.1 8Z" fill="#9acaff"/><path d="M29 32h6l-3-8Z" fill="#112941"/><path d="M45 14h6v6h-6Z" fill="#8edfc2"/></svg><span>Actual AI at Work</span></a><button class="aa-theme" id="aaiaw-theme" type="button" hidden>Switch theme</button></div></div>
+<!-- END AAIAW MASTHEAD -->
+
+<header class="site-header"><div class="site-bar">
+  <nav aria-label="Site">
+    <a href="index.html">All tools</a>
+    <a href="downloads.html">Downloads</a>
+    <a href="tutorials.html">Tutorials</a>
+    <a href="offline-help.html" aria-current="page">Offline help</a>
+  </nav>
+</div></header>
+<main id="main-content">
+  <section class="intro">
+    <p class="kicker">Actual AI at Work</p>
+    <h1>Installation and offline help</h1>
+    <p>AAIAW is free, runs its supported tools locally, and needs no account. You can use the website, install the collection, or keep the downloadable files. Installation is optional and does not by itself make the tools ready offline.</p>
+  </section>
+  <section class="resource" aria-labelledby="install">
+    <h2 id="install">Install on your device</h2>
+    <p>If <strong>Install AAIAW</strong> is offered on the homepage, select it. Otherwise check the browser menu for an install option. On a supported Mac Safari version, use <strong>Share → Add to Dock</strong>. On iPhone or iPad, use Safari's <strong>Share → Add to Home Screen</strong> and turn on <strong>Open as Web App</strong> if offered. Your browser or work device may not allow installation.</p>
+  </section>
+  <section class="resource" aria-labelledby="prepare">
+    <h2 id="prepare">Prepare before disconnecting</h2>
+    <ol>
+      <li>While online, open the <a href="index.html">collection homepage</a> in the browser or installed window you plan to use.</li>
+      <li>Select <strong>Prepare for offline use</strong>. Wait for the collection to report that it is ready offline. If it says to reopen the collection, do that while connected and check again.</li>
+      <li>Before relying on it, disconnect briefly and test the tool and fictional example you need.</li>
+    </ol>
+    <p>Local calculations, supported imports and exports, and bundled guides can work offline. Live status badges, new GitHub downloads and external AI services need a connection. Browser storage can be cleared or evicted. For a copy you keep, download and extract the Complete Collection while online.</p>
+  </section>
+  <section class="resource" aria-labelledby="updates">
+    <h2 id="updates">Update or recover</h2>
+    <p>Use <strong>Check for updates</strong> on the homepage. If an update is waiting, save or export first. Close all AAIAW tabs and installed windows, then reopen the collection online. AAIAW does not refresh active tools for you.</p>
+    <p>If offline preparation fails or an item is missing, reconnect and retry from the homepage. Do not clear site data before checking your backups. Use a previously downloaded standalone copy if the network or offline preparation is not available.</p>
+  </section>
+  <section class="resource" aria-labelledby="backups">
+    <h2 id="backups">Keep backups before switching or uninstalling</h2>
+    <p>The offline cache stores public app files, not your projects. Meeting Tracker and Studio can store projects in your browser when you save. The other tools may lose current work when you reload or close them. Export important work to an approved location; browser profiles and installed or downloaded copies may not share data.</p>
+    <p>Remove the installed app from your browser's app manager or device launcher. Do not choose to clear app data unless you mean to remove it and have checked your backup. You can still open the ordinary website or an existing HTML download.</p>
+  </section>
+</main></body></html>

@@ -1,5 +1,9 @@
 # How Long Until We Catch Up? changelog
 
+## 0.1.2 · Early public preview
+
+- Adds an extractable ZIP alongside the original standalone HTML. The installed collection uses the same early-preview planner; the queue model and exports are unchanged.
+
 ## 0.1.1 · Early public preview
 
 - Show day names next to their stable numbers in deadline-group choices.

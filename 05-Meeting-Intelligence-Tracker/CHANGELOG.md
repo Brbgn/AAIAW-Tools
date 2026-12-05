@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Adds an extractable ZIP alongside the original standalone HTML and includes the tracker in the installed collection. Browser storage, backup format and proposal review are unchanged.
+
 ## 1.2.0
 
 - Propose a new action or update from an exact meeting quote without asking AI to format a response. Apply it only after review.

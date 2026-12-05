@@ -8,6 +8,12 @@ The existing validation, quality, CodeQL, release and live smoke workflows remai
 - External actions are pinned to full upstream commit SHAs. The nearby version comments show the release line for maintainers. Review the upstream commit and version before updating a pin; local composite actions continue to use repository-relative paths.
 - Project status shows GitHub's real workflow badges. A passing scheduled smoke check is not a continuous uptime metric. The page does not claim zero security vulnerabilities.
 
+## PWA validation and release
+
+Full validation checks the generated offline inventory and tests it in a worker-enabled browser context under the project prefix. The archive job tests files actually extracted from the candidate ZIPs. These are separate from existing ordinary-site and standalone regression tests.
+
+A version not yet published can be released automatically after an approved main merge. Review the exact candidate SHA and artifact inventory before that action. The existing public-site test still waits for the recorded Pages deployment; the PWA smoke step checks the live worker and prepared resources separately and does not create an outage issue. Verify the matched GitHub release and checksums before declaring production complete.
+
 ## Dependabot safe merging
 
 The policy runs after successful validation, quality or CodeQL runs for npm Dependabot pull requests, daily and on demand. Ordinary contributor pull requests and unsuccessful workflow completions do not start policy evaluation. The daily fallback preserves evaluation after manual reruns or missed events. It reads GitHub metadata from trusted main and never checks out a PR. Eligible PRs must be from the official Dependabot bot, contain verified bot commits, modify only the npm manifest and lockfile, change only existing pinned development dependencies to higher stable versions within the same nonzero major, and have all seven GitHub Actions checks passing. Strict branch rules and expected head SHA are final gates. Major, mixed-major, pre-release, zero-major, GitHub Actions and lockfile-only updates remain manual.

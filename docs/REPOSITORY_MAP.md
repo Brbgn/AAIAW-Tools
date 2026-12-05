@@ -21,6 +21,8 @@ Start with the root [README](../README.md) for users or [AGENTS](../AGENTS.md) f
 | [Tests](../development/tests/) | Browser harness and repository validation |
 | [Templates](../development/templates/) | New episode and Core application starters |
 | [assets](../assets/) | Shared branding and screenshot documentation |
+| [Offline help](../offline-help.html) | Hosted and prepared-offline installation, update and recovery help |
+| [Installable collection](PWA_ARCHITECTURE.md) | Source and generation boundaries for the manifest, worker and inventory |
 | [.github](../.github/) | CI and security workflows; [contributing](../.github/CONTRIBUTING.md), [code of conduct](../.github/CODE_OF_CONDUCT.md), [security policy](../.github/SECURITY.md) and [support](../.github/SUPPORT.md) |
 
 ## Episode structure
@@ -31,7 +33,7 @@ Keep published resource paths stable unless the maintainer explicitly approves a
 
 ## Source and generated files
 
-Edit development/config/apps.json for episode metadata, packaging type, demo/smoke steps and baseline. Run python3 development/scripts/generate_catalog.py. The homepage, README catalog, downloads, tutorials, status and sitemap are generated or contain marked generated regions. Do not hand-edit those regions. Public release versions and episode versions are separate. Episode 06 index.html is a tracked generated artifact: build Core and copy .build/public-studio.html into the episode folder. The Core unit gate checks exact equality; do not hand-edit the artifact.
+Edit development/config/apps.json for episode metadata, packaging type, demo/smoke steps and baseline. Run python3 development/scripts/generate_catalog.py. The homepage, README catalog, downloads, tutorials, status and sitemap are generated or contain marked generated regions. Do not hand-edit those regions. Public release versions, episode versions, and the hosted PWA snapshot identity are separate. The offline collection launcher intentionally omits the online-only installation and preparation controls. Episode 06 index.html is a tracked generated artifact: build Core and copy .build/public-studio.html into the episode folder. The Core unit gate checks exact equality; do not hand-edit the artifact.
 
 A new episode may initially specify a null visual baseline. After reviewing its first release screenshots, set the exact published tag as baseline. Keep app-specific tests and benchmark logic as explicit code; generic workflows use registry metadata.
 

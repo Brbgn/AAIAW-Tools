@@ -7,6 +7,7 @@ Find the right guide for using, understanding or contributing to Actual AI at Wo
 | Resource | What you will find |
 | --- | --- |
 | [Getting started](GETTING_STARTED.md) | How to open the tools and use fictional examples |
+| [Installation and offline help](PWA_INSTALLATION.md) | Install, check offline readiness, update and recover |
 | [Tutorials](https://brbgn.github.io/AAIAW-Tools/tutorials.html) | Guided walkthroughs |
 | [How Long Until We Catch Up?](../08-How-Long-Until-We-Catch-Up/README.md) | Daily backlog, alternate capacity plans and known deadlines |
 | [Can We Cover It?](../07-Can-We-Cover-It/README.md) | Compare team capacity and try changes before committing to a deadline |
@@ -47,6 +48,7 @@ Find the right guide for using, understanding or contributing to Actual AI at Wo
 | [Development and publication guide](DEVELOPMENT_GUIDE.md) | Local checks, new episodes and releases |
 | [Repository map](REPOSITORY_MAP.md) | Canonical paths and ownership |
 | [Architecture](ARCHITECTURE.md) | Static browser tool design |
+| [Installable collection architecture](PWA_ARCHITECTURE.md) | Asset snapshots, versioning, deployment and rollback |
 | [Core architecture](AAIAW_CORE_ARCHITECTURE.md) | Shared engine architecture and design |
 | [Core development guide](../aaiaw-core/README.md) | Core APIs, build and test workflow |
 | [Design system](DESIGN_SYSTEM.md) | Shared visual conventions |

@@ -5,6 +5,8 @@
   "description": "Development-only validation for AAIAW standalone tools",
   "scripts": {
     "test": "node --test development/tests/browser.test.cjs",
+    "test:pwa": "node --test development/tests/pwa-worker.test.cjs development/tests/pwa.test.cjs",
+    "test:pwa:archive": "node --test development/tests/pwa-archive.test.cjs",
     "check:repository": "python3 development/tests/check_repository.py",
     "check:registry": "python3 development/scripts/generate_catalog.py --check",
     "lint": "eslint development/scripts/*.cjs",

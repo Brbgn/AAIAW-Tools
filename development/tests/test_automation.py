@@ -1,5 +1,7 @@
 """Tests for repository automation, safe dependency updates and workflow policy."""
 import io
+import json
+import os
 import re
 import subprocess
 import tempfile
@@ -10,7 +12,9 @@ from urllib.parse import urlsplit
 import zipfile
 from pathlib import Path
 
-from development.release.package import add_files, kit_files, tracked_files
+from development.release.package import (
+    add_files, add_member, expected_assets, kit_files, standalone_zip_members, tracked_files,
+)
 from development.scripts.performance_budgets import budget_results
 from development.scripts.generate_catalog import load, offline_pages, outputs, SITE, RELEASE
 from development.scripts.validation_scope import docs_only, choose_scope, published_release, validated_base
@@ -38,6 +42,76 @@ class ReleasePackagingTests(unittest.TestCase):
                 add_files(archive, [*inputs, Path("LICENSE")], root)
                 self.assertEqual(archive.namelist(), [episode + "/index.html", "LICENSE"])
 
+
+    def test_additive_archives_preserve_every_primary_asset(self):
+        apps = load()
+        names = expected_assets(apps)
+        self.assertIn("SOP-Knowledge-Kit.zip", names)
+        self.assertIn("AAIAW-Complete-Collection.zip", names)
+        self.assertIn("SHA256SUMS.txt", names)
+        for app in apps:
+            with self.subTest(episode=app["episode"]):
+                self.assertIn(app["asset"], names)
+                self.assertIn(app["screenshot"], names)
+                if app["package"] == "html":
+                    self.assertEqual(app["zip_asset"], app["asset"].removesuffix(".html") + ".zip")
+                    self.assertIn(app["zip_asset"], names)
+                else:
+                    self.assertNotIn("zip_asset", app)
+        with self.assertRaises(ValueError):
+            expected_assets([{**apps[0], "zip_asset": "../unrelated.zip"}])
+        with self.assertRaises(ValueError):
+            expected_assets([apps[0], apps[0]])
+
+    def test_standalone_zip_contains_exact_local_app_and_reproducible_metadata(self):
+        for app in load():
+            if app["package"] != "html":
+                continue
+            with self.subTest(episode=app["episode"]):
+                members = standalone_zip_members(app)
+                names = {"index.html", "LICENSE"}
+                if app["episode"] in (3, 6):
+                    names |= {"docs/policies/THIRD_PARTY_NOTICES.md", "development/config/vendor-runtime.json"}
+                self.assertEqual(set(members), names)
+                self.assertEqual(members["index.html"], (Path(app["slug"]) / "index.html").read_bytes())
+                output = io.BytesIO()
+                with zipfile.ZipFile(output, "w") as archive:
+                    for name, content in members.items():
+                        add_member(archive, name, content)
+                with zipfile.ZipFile(output) as archive:
+                    self.assertIsNone(archive.testzip())
+                    self.assertEqual({name: archive.read(name) for name in archive.namelist()}, members)
+                    self.assertTrue(all(info.date_time == (1980, 1, 1, 0, 0, 0) for info in archive.infolist()))
+
+    def test_unchanged_files_build_identical_archives_across_checkout_mtimes(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work).resolve()
+            source = root / "index.html"
+            source.write_text("unchanged", encoding="utf-8")
+            builds = []
+            for timestamp in (1_500_000_000, 1_800_000_000):
+                os.utime(source, (timestamp, timestamp))
+                output = io.BytesIO()
+                with zipfile.ZipFile(output, "w") as archive:
+                    add_files(archive, [Path("index.html")], root)
+                builds.append(output.getvalue())
+            self.assertEqual(*builds)
+
+    def test_release_versions_match_app_entrypoints_and_guides(self):
+        manifest = json.loads(Path("development/release/manifest.json").read_text(encoding="utf-8"))
+        notes = Path(manifest["notes"]).read_text(encoding="utf-8")
+        self.assertIn(f"## AAIAW Tools v{manifest['version']}", notes)
+        for app in load():
+            with self.subTest(episode=app["episode"]):
+                version = re.escape(app["version"])
+                episode = f"{app['episode']:02}"
+                entrypoint = (Path(app["slug"]) / "index.html").read_text(encoding="utf-8")
+                self.assertRegex(entrypoint, rf"(?i)\bepisode\s+#?{episode}\s+·\s+v{version}\b")
+                guide = Path(app["guide"]).read_text(encoding="utf-8")
+                self.assertRegex(guide, rf"\b{version}\b")
+                changelog = (Path(app["slug"]) / "CHANGELOG.md").read_text(encoding="utf-8")
+                self.assertRegex(changelog.split("## ", 1)[1], rf"^{version}\b")
+                self.assertRegex(notes, rf"(?m)^\|\s*{re.escape(app['name'])}\s*\|\s*{version}\b")
 
     def test_collection_guides_are_local_and_only_updates_need_the_internet(self):
         class Links(HTMLParser):

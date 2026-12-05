@@ -39,6 +39,9 @@ jobs:
         if: github.event_name != 'push' || steps.pages.outputs.ready == 'true'
         id: verify
         run: node development/scripts/smoke.cjs
+      - name: Verify the published offline snapshot
+        if: github.event_name != 'push' || steps.pages.outputs.ready == 'true'
+        run: node development/scripts/pwa-smoke.cjs
   report:
     name: Report confirmed live smoke failure
     needs: smoke

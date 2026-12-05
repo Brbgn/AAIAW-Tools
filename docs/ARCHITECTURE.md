@@ -11,6 +11,8 @@ AAIAW publishes static assets through GitHub Pages from main. There is no AAIAW 
 | How Long Until We Catch Up? | Generated standalone HTML; deterministic daily queue and due-date simulation in memory, no runtime dependencies. |
 | Can We Cover It? | Standalone HTML with no runtime dependencies; compares aggregate hours in memory and exports a plain-text decision brief. |
 
+The hosted collection has an optional, project-scoped install and offline layer. Its worker serves reviewed public resource snapshots, separate from the tools' data storage and file-based distribution. See [PWA architecture and recovery](PWA_ARCHITECTURE.md).
+
 Content security policies restrict runtime resources. User data is not intentionally transmitted by the applications. Public hosting and outbound user-selected links are separate from local processing.
 
 Tests run in GitHub Actions with development-only browser dependencies; production apps remain standalone. The release packaging process collects static assets without adding runtime dependencies. See [development guide](DEVELOPMENT_GUIDE.md) and [privacy](PRIVACY.md).

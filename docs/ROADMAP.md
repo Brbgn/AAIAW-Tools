@@ -4,13 +4,13 @@ The project prioritizes practical, small workflows that non-programmers can use 
 
 ## Current foundations
 
-Five registered tools, including Performance Management Studio and Can We Cover It?, with fictional examples, static GitHub Pages hosting, browser regression tests, community documentation and per-tool versioning.
+Six registered tools, including the Catch Up preview, with fictional examples, static GitHub Pages hosting, browser regression tests, community documentation and per-tool versioning. The optional [installable collection](PWA_INSTALLATION.md) and independently usable downloads support different offline needs.
 
 ## Next priorities
 
 - Expand real-world educational workflows only after defining the business problem, expected output and safe fictional examples.
 - Improve accessibility and cross-browser reliability of existing tools.
-- Keep downloadable releases and documentation synchronized.
+- Keep downloadable releases, installed collection resources and documentation synchronized as tools are added.
 - Strengthen automated regression coverage when defects are discovered.
 - Evaluate demand for additional offline tools before introducing any backend or external API.
 

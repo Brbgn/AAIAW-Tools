@@ -11,11 +11,15 @@ Open the [AAIAW tools homepage](https://brbgn.github.io/AAIAW-Tools/) and choose
 | [How Long Until We Catch Up?](../08-How-Long-Until-We-Catch-Up/README.md) | Compare two plans that both clear Thursday but miss different numbers of deadlines. |
 | [Can We Cover It?](../07-Can-We-Cover-It/README.md) | Try moving two flexible hours from Thursday to Friday and compare the shortfalls. |
 
+## Install or prepare offline access
+
+The [collection homepage](https://brbgn.github.io/AAIAW-Tools/) can prepare the tools for offline use. Installation is optional and separate from offline preparation. See the [installation and troubleshooting guide](PWA_INSTALLATION.md) for browser instructions, readiness checks, backups and safe updates.
+
 ## Use a downloaded copy
 
 Downloads come from the latest published release. The online tools may have newer fixes, and downloaded files do not update automatically.
 
-1. Open the [download center](https://brbgn.github.io/AAIAW-Tools/downloads.html). For a standalone tool, download its HTML file and open it in a modern browser permitted by your IT policy. Do not save the GitHub preview page as the app.
+1. Open the [download center](https://brbgn.github.io/AAIAW-Tools/downloads.html). For a standalone tool, download its HTML file and open it in a modern browser permitted by your IT policy. If you choose the individual ZIP instead, extract it and open its top-level `index.html`. Neither option requires the installed PWA. Do not save the GitHub preview page as the app.
 2. For the SOP Knowledge Kit, download and extract the ZIP, then open `index.html` inside the extracted `04-SOP-Knowledge-Kit` folder. Keep the extracted folder structure intact so its links and resources work.
 3. For the Complete Collection, extract the ZIP and open the top-level `index.html`. Keep the folders together.
 4. Before moving a Meeting Tracker workspace or Studio project between a hosted and downloaded copy, export a JSON backup to an approved location and review it before restoring. Browser storage does not move your data between copies automatically. A Meeting Tracker restore replaces that copy’s workspaces. A Studio restore replaces the current working data but does not overwrite saved projects.

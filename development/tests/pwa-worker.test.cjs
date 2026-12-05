@@ -1,0 +1,135 @@
+/* Worker logic with deterministic Cache Storage and public HTTP response fixtures.
+ * This is not a browser or native-installation test. */
+'use strict';
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const vm = require('node:vm');
+const { test } = require('node:test');
+const { root, fixture, snapshot } = require('./pwa-harness.cjs');
+
+const scope = 'https://example.invalid/AAIAW-Tools/';
+const marker = scope + '.aaiaw-offline-complete';
+const name = build => 'aaiaw-pwa-v1:' + scope + ':' + build;
+const key = value => String(value.url ?? value);
+const request = url => ({ url: new URL(url, scope).href, method: 'GET', mode: 'navigate', headers: new Headers() });
+
+function memoryCaches() {
+  const values = new Map(), writes = [];
+  let refuseWrite = () => false;
+  return {
+    writes,
+    failWrites(predicate) { refuseWrite = predicate; },
+    async keys() { return [...values.keys()]; },
+    async delete(cache) { return values.delete(cache); },
+    async open(cache) {
+      if (!values.has(cache)) values.set(cache, new Map());
+      const files = values.get(cache);
+      return {
+        async match(input) { return files.get(key(input))?.clone(); },
+        async put(input, response) {
+          if (refuseWrite(cache, key(input))) throw new DOMException('Test quota reached', 'QuotaExceededError');
+          writes.push([cache, key(input)]);
+          files.set(key(input), response.clone());
+        },
+        async delete(input) { return files.delete(key(input)); }
+      };
+    }
+  };
+}
+
+async function worker(repo, caches, serve = () => repo) {
+  const handlers = new Map();
+  const self = {
+    registration: { scope },
+    clients: { matchAll: async () => [] },
+    addEventListener(event, callback) { handlers.set(event, callback); }
+  };
+  const fetch = async (url, opts) => {
+    assert.equal(opts.credentials, 'omit');
+    assert.equal(opts.redirect, 'error');
+    const target = new URL(url);
+    const directory = serve(target.pathname.slice('/AAIAW-Tools/'.length));
+    if (!directory) throw new Error('Public asset unavailable in this test');
+    const bytes = await fs.readFile(path.join(directory, target.pathname.slice('/AAIAW-Tools/'.length)));
+    const response = new Response(bytes);
+    Object.defineProperties(response, { type: { value: 'basic' }, url: { value: url } });
+    return response;
+  };
+  vm.runInNewContext(await fs.readFile(path.join(repo, 'service-worker.js'), 'utf8'),
+    { self, URL, caches, crypto: crypto.webcrypto, fetch, Response, Uint8Array });
+  return {
+    lifecycle(event) {
+      let work;
+      handlers.get(event)({ waitUntil(task) { work = task; } });
+      assert.ok(work, 'Worker must extend its ' + event + ' lifecycle');
+      return work;
+    },
+    fetch(req) {
+      let response;
+      handlers.get('fetch')({ request: req, respondWith(promise) { response = promise; } });
+      return response;
+    }
+  };
+}
+
+test('Incomplete or incompatible staging cannot replace the verified active snapshot, and exact rollback is possible', async t => {
+  const { a, b, next, changed } = await fixture(t);
+  const stores = memoryCaches();
+  const unrelated = await stores.open('unrelated-project-assets');
+  await unrelated.put('https://example.invalid/sibling/', new Response('unrelated'));
+  const original = await worker(root, stores);
+  await original.lifecycle('install');
+  const before = await stores.open(name(a.build));
+  assert.equal(await (await before.match(marker)).text(), a.build);
+  assert.deepEqual(stores.writes.at(-1), [name(a.build), marker], 'Completion marker must be the last write');
+  await original.lifecycle('activate');
+
+  // A publishing edge returning old bytes must fail closed even if it is an HTTP success.
+  const mixed = await worker(next, stores, file => file === changed ? root : next);
+  await assert.rejects(mixed.lifecycle('install'), /integrity/);
+  const pending = await stores.open(name(b.build));
+  assert.equal(await pending.match(marker), undefined);
+  assert.equal(await (await before.match(marker)).text(), a.build);
+
+  stores.failWrites((cache, url) => cache === name(b.build) && url === scope + changed);
+  const quota = await worker(next, stores);
+  await assert.rejects(quota.lifecycle('install'), /quota/i);
+  assert.equal(await pending.match(marker), undefined);
+  stores.failWrites(() => false);
+  await quota.lifecycle('install');
+  assert.equal(await (await pending.match(marker)).text(), b.build);
+  assert.equal(await (await before.match(marker)).text(), a.build, 'Staging does not evict an active snapshot');
+  await quota.lifecycle('activate');
+  assert.deepEqual((await stores.keys()).sort(), [name(b.build), 'unrelated-project-assets'].sort());
+
+  const rollback = await worker(root, stores);
+  await rollback.lifecycle('install');
+  await rollback.lifecycle('activate');
+  assert.equal(await (await (await stores.open(name(a.build))).match(marker)).text(), a.build);
+  assert.equal(await (await unrelated.match('https://example.invalid/sibling/')).text(), 'unrelated');
+});
+
+test('Worker serves canonical public aliases only and returns honest recovery for an evicted resource', async () => {
+  const a = await snapshot(root);
+  const stores = memoryCaches();
+  let network = true;
+  const sw = await worker(root, stores, () => network ? root : null);
+  await sw.lifecycle('install');
+  assert.equal((await sw.fetch(request(''))).status, 200);
+  assert.equal(sw.fetch(request('index.html?view=demo')), undefined);
+  assert.equal(sw.fetch(request('/sibling/')), undefined);
+  assert.equal(sw.fetch(request('unlisted.html')), undefined);
+  assert.equal(sw.fetch({ ...request('index.html'), method: 'POST' }), undefined);
+
+  const css = 'assets/site.css';
+  await (await stores.open(name(a.build))).delete(scope + css);
+  network = false;
+  const unavailable = await sw.fetch(request(css));
+  assert.equal(unavailable.status, 503);
+  assert.match(await unavailable.text(), /not available offline/i);
+  network = true;
+  assert.equal((await sw.fetch(request(css))).status, 200);
+  assert.ok(await (await stores.open(name(a.build))).match(scope + css));
+});
