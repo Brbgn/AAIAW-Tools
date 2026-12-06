@@ -4,7 +4,7 @@
 
 Security fixes target the latest published versions of AAIAW tools. Older downloaded HTML files are not updated automatically. Get newer copies from [GitHub Releases](https://github.com/Brbgn/AAIAW-Tools/releases/latest).
 
-The installed collection serves a versioned cache of public AAIAW files. It does not replace project backups. If you report an offline or worker issue, include the website build, browser, installation state, and steps with fictional data; do not paste project data. See [PWA recovery](../docs/PWA_ARCHITECTURE.md).
+The installed collection serves a versioned cache of public AAIAW files. It does not replace project backups. If you report an offline or worker issue, include the website build, browser, installation state, and steps with fictional data; do not paste project data. See [PWA recovery](https://github.com/Brbgn/AAIAW-Tools/blob/main/docs/PWA_ARCHITECTURE.md).
 
 ## Reporting vulnerabilities
 

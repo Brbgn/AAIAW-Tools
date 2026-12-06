@@ -2,6 +2,8 @@
 
 ## Online documentation
 
+- Fix GitHub community documentation links and add a repository validation guard for contribution, support, security and issue-form links.
+
 - Add six beginner build lessons with fictional inputs, expected results, and instructions to review, repair and retest AI-generated work. Tool versions and release downloads are unchanged.
 
 ## Collection 1.9.0 (optional installable collection)
