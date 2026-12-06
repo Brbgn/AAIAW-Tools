@@ -2,13 +2,15 @@
 
 [Build a smaller version with your company-approved AI](https://github.com/Brbgn/AAIAW-Tools/blob/main/docs/build-with-ai/08.md)
 
-**Version 0.1.1 · Early public preview**
+**Version 0.1.2 · Early public preview**
 
 **[Open the planner](https://brbgn.github.io/AAIAW-Tools/08-How-Long-Until-We-Catch-Up/)** · [Download standalone HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/How-Long-Until-We-Catch-Up.html)
 
 Can the team clear a queue by the end of the week? Enter the opening backlog, expected arrivals and daily completion capacity. The planner carries unfinished work forward and shows the first day that closes at zero, plus the amount left at the end. You can compare two capacity plans against the same demand.
 
 Use reasonably comparable whole items, such as tickets of a similar type. If you have only totals, leave deadline tracking off. Use the planner to discuss capacity and assumptions, not as a staffing schedule, SLA forecast or commitment.
+
+[Download as ZIP](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/How-Long-Until-We-Catch-Up.zip). Extract it and open its top-level `index.html`. The ZIP and standalone HTML do not require AAIAW installation.
 
 ## Try the fictional example
 

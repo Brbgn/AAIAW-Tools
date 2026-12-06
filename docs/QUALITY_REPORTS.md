@@ -13,6 +13,10 @@ The [live smoke workflow](https://github.com/Brbgn/AAIAW-Tools/actions/workflows
 
 Visual comparisons and release screenshots use a fixed dark color scheme so they are comparable to the existing baselines. Browser regression also exercises the light theme and system preference changes.
 
+## Installable collection testing
+
+The PWA browser checks exercise an HTTPS-equivalent local origin under the GitHub Pages project subpath with service workers enabled. Do not substitute service-worker-blocked app tests for offline preparation, version waiting, or worker recovery. Existing app, visual and downloadable checks remain separate. A Playwright engine run is not proof of installation on a real phone or desktop; record tested devices and any unsupported or unverified behavior separately.
+
 ## Bundled runtime advisories
 
 The [Bundled runtime advisories workflow](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/runtime-advisories.yml) queries [OSV](https://osv.dev/) for the exact npm versions in the [runtime inventory](../development/config/vendor-runtime.json). It runs weekly, on inventory/checker changes on main, and on demand. Only public package names and versions are sent. The existing npm audit covers the development lockfile, while the separate release checks verify bundled bytes and publish their SBOM.

@@ -1,5 +1,9 @@
 # Excel Difference Detective changelog
 
+## 1.3.1
+
+- Adds an extractable ZIP alongside the original standalone HTML. The installed collection uses the same spreadsheet comparison tool. Matching, CSV export and local-file behavior are unchanged.
+
 ## 1.3.0
 
 - Optionally match on two shared columns when one ID repeats, preserving exact key text and the default single-column report.

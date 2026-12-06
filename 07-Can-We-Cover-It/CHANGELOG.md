@@ -1,5 +1,9 @@
 # Can We Cover It? changelog
 
+## 0.2.1
+
+- Adds an extractable ZIP alongside the original standalone HTML and includes the planner in the installed collection. Scenario arithmetic and decision briefs are unchanged.
+
 ## 0.2.0
 
 - Compare two named plans against the same team hours. See shortfall, extra help and work deferred. Changes linked to a removed period must be fixed explicitly.

@@ -1,0 +1,31 @@
+{
+  "background_color": "#0a192d",
+  "description": "Browser tools for managers and operations teams.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "assets/pwa/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "assets/pwa/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "assets/pwa/icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "/AAIAW-Tools/",
+  "name": "AAIAW Tools | Actual AI at Work",
+  "scope": "./",
+  "short_name": "AAIAW Tools",
+  "start_url": "./",
+  "theme_color": "#0a192d"
+}

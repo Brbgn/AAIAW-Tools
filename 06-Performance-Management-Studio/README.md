@@ -2,11 +2,13 @@
 
 [Build a smaller version with your company-approved AI](https://github.com/Brbgn/AAIAW-Tools/blob/main/docs/build-with-ai/06.md)
 
-**Version:** 1.1.0 | **Embedded AAIAW Core:** 0.5.0
+**Version:** 1.1.1 | **Embedded AAIAW Core:** 0.5.0
 
 [Open the Studio online](https://brbgn.github.io/AAIAW-Tools/06-Performance-Management-Studio/) · [Download standalone HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Performance-Management-Studio.html)
 
 Business exports rarely use identical headings, units or file layouts. This free educational browser application lets you review and normalize data, join compatible reports, define metrics, preview repeatable workflows and export results. It requires no account, executable, AI API or runtime installation. Use an approved browser; workplace policy may restrict custom HTML files.
+
+[Download as ZIP](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Performance-Management-Studio.zip). Extract it and open its top-level `index.html`. The ZIP and standalone HTML do not require AAIAW installation.
 
 ## Start with the fictional examples
 

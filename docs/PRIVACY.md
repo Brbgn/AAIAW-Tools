@@ -14,4 +14,8 @@ AAIAW is designed as a set of educational examples. All bundled business scenari
 
 The apps do not intentionally upload work files, use analytics or require API keys. GitHub Pages serves the public files and may process ordinary hosting request metadata under its own policies. External links lead to third-party services. Never put confidential information in a public repository or issue.
 
+## Installed and offline copies
+
+The PWA worker caches only approved public resources for the collection. It does not cache imported files, user-generated exports, browser project storage or unrelated sites. Updating the cached pages does not intentionally delete saved projects. Your browser can still clear or isolate storage; do not assume installed, website and downloaded copies share it. Export project backups to an approved location before switching between them, uninstalling or clearing data. See [installation and recovery](PWA_INSTALLATION.md).
+
 These are design descriptions, not an assurance of enterprise compliance, encryption, or security certification. Always verify results and obtain authorization for real operational use. See [SECURITY.md](../.github/SECURITY.md) for private vulnerability reporting.

@@ -1,5 +1,9 @@
 # Performance Management Studio changelog
 
+## 1.1.1
+
+- Adds an extractable ZIP alongside the original generated standalone HTML. The installed collection uses that same Studio build. Embedded Core 0.5.0, project backups, runbooks and calculations are unchanged.
+
 ## 1.1.0
 
 - Bundle one reviewed KPI recipe and mapping in a local report runbook. Preview the next export with layout and KPI meaning checks without changing the working project.

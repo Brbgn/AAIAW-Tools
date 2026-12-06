@@ -4,6 +4,14 @@
 
 - Add six beginner build lessons with fictional inputs, expected results, and instructions to review, repair and retest AI-generated work. Tool versions and release downloads are unchanged.
 
+## Collection 1.9.0 (optional installable collection)
+
+- Add one AAIAW installable collection with explicit offline preparation, a check for updates, and instructions to save work before switching versions. The ordinary website remains available.
+- Add separate per-tool ZIPs for Excel Detective, Meeting Tracker, Performance Studio and both planners while retaining their HTML downloads. Keep the SOP Kit ZIP and Complete Collection paths unchanged.
+- Refresh collection and app version metadata together. The six apps receive distribution/compatibility patch releases; their calculations and existing backup formats are unchanged. Core remains at 0.5.0.
+- Add [installation, offline and recovery guidance](../PWA_INSTALLATION.md).
+- Fix contrast on the SOP Kit’s example links in the shared themes.
+
 ## Collection 1.8.2 (offline typography refresh)
 
 - Align planner section numbers with their headings and standardize text-entry sizes across the tools.

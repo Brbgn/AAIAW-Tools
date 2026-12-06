@@ -8,6 +8,8 @@ AAIAW welcomes reproducible bug reports, documentation corrections and practical
 4. Follow the [design system](../docs/DESIGN_SYSTEM.md) and [development guide](../docs/DEVELOPMENT_GUIDE.md). Add regression coverage for fixes.
 5. Run the tests and open a pull request with a concise explanation, verification results and any limitations. Update the changelog when user-facing behavior changes.
 
+Changes to the hosted offline collection must keep downloaded HTML and ZIP workflows independent. Rebuild the public asset inventory and describe browser versus real-device test coverage. See [PWA architecture and recovery](../docs/PWA_ARCHITECTURE.md).
+
 Contributions are subject to the repository's [MIT license](../LICENSE). By submitting a contribution, confirm that you have the right to license it under those terms. AI-assisted contributions are welcome when reviewed and tested by the contributor. Do not claim tests were run if they were not.
 
 See the [code of conduct](CODE_OF_CONDUCT.md) and [security reporting policy](SECURITY.md).

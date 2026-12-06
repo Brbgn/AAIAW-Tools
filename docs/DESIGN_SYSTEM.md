@@ -18,6 +18,8 @@ Run `python3 development/scripts/appearance.py` and `python3 development/scripts
 
 Provide one clear primary action, visible focus, labeled inputs, validation errors near their cause, confirmation for destructive actions and status announcements. On narrow screens stack controls; wide data tables may scroll inside their own region, not across the whole page. Preserve standalone functionality: use inline or embedded styling and icon assets where required.
 
+Installation is a secondary action on the collection homepage, not on individual tools. Reuse the AAIAW mark and palette for regular and maskable icons. Offline readiness, errors and updates use text and accessible announcements, not color alone. Do not display a simulated install prompt.
+
 ## Public pages
 
 Include a title, episode number, version, link to AAIAW tools, concise purpose, relevant privacy notice and fictional demo. Screenshots must depict actual current applications with fictional data, not generated mockups.

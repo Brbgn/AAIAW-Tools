@@ -28,12 +28,15 @@ def load():
     assert all(type(a.get("homepage_featured", False)) is bool for a in apps)
     assert sum(a.get("homepage_featured", False) for a in apps) <= 1, "Only one homepage feature is allowed"
     names = [a["asset"] for a in apps] + [a["screenshot"] for a in apps]
+    names.extend(a["zip_asset"] for a in apps if "zip_asset" in a)
     reserved = {"AAIAW-Complete-Collection.zip", "social-preview.png", "runtime-sbom.cdx.json", "SHA256SUMS.txt"}
     assert len(set(names)) == len(names) and not (set(names) & reserved)
     for a in apps:
         assert isinstance(a["episode"], int) and a["episode"] > 0
         assert re.fullmatch(r"[A-Za-z0-9-]+", a["slug"]) and a["slug"].startswith(f'{a["episode"]:02}-')
         assert a["package"] in ("html", "zip") and a["asset"].endswith("." + a["package"])
+        if "zip_asset" in a:
+            assert a["package"] == "html" and a["zip_asset"] == a["asset"][:-5] + ".zip"
         assert a["baseline"] is None or re.fullmatch(r"v\d+\.\d+\.\d+", a["baseline"])
         assert isinstance(a["demo"], list) and isinstance(a["smoke"], list)
         for step in a["demo"] + a["smoke"]:
@@ -63,6 +66,44 @@ def replace_region(text, name, content):
     before, remainder = text.split(start)
     _, after = remainder.split(end)
     return before + start + "\n" + content + "\n" + end + after
+
+
+PWA_HEAD = (
+    '<link rel="manifest" href="manifest.webmanifest">'
+    '<meta name="theme-color" content="#0a192d">'
+    '<link rel="apple-touch-icon" href="assets/pwa/apple-touch-icon.png">'
+)
+PWA_PANEL = (
+    '<link rel="stylesheet" href="assets/pwa.css">'
+)
+PWA_CONTROLS = (
+    '<section class="aa-pwa" id="pwa-tools" aria-labelledby="pwa-title" hidden>'
+    '<h2 id="pwa-title">Install or use offline</h2>'
+    '<p>Installation is optional. Prepare the collection once while online to use supported tools offline.</p>'
+    '<p id="pwa-status" class="aa-pwa-status" role="status" data-state="not-prepared">Checking offline availability…</p>'
+    '<p id="pwa-connection" class="hint"></p>'
+    '<div class="links"><button type="button" id="pwa-prepare" hidden>Prepare for offline use</button>'
+    '<button type="button" id="pwa-update" hidden>Check for updates</button>'
+    '<button type="button" id="pwa-install" hidden>Install AAIAW</button>'
+    '<a id="pwa-reopen" href="index.html" hidden>Open the prepared collection</a>'
+    '<a href="offline-help.html">Installation and offline help</a></div>'
+    '</section><script src="assets/pwa.js" defer></script>'
+)
+
+
+def managed_pwa(document, enabled=True, controls=False):
+    """The offline collection must not inherit hosted-only manifest or registration markup."""
+    document = re.sub(r'<!-- BEGIN AAIAW PWA HEAD -->.*?<!-- END AAIAW PWA HEAD -->\n?', "", document, flags=re.S)
+    document = re.sub(r'\n?<!-- BEGIN AAIAW PWA CONTROLS -->.*?<!-- END AAIAW PWA CONTROLS -->', "", document, flags=re.S)
+    if enabled:
+        head = PWA_HEAD + (PWA_PANEL if controls else "")
+        document = document.replace("</head>", f"<!-- BEGIN AAIAW PWA HEAD -->{head}<!-- END AAIAW PWA HEAD -->\n</head>", 1)
+        if controls:
+            intro_end = "</header>"
+            intro_start = document.index('<header class="intro"')
+            index = document.index(intro_end, intro_start) + len(intro_end)
+            document = document[:index] + f"\n<!-- BEGIN AAIAW PWA CONTROLS -->\n{PWA_CONTROLS}\n<!-- END AAIAW PWA CONTROLS -->" + document[index:]
+    return document
 
 
 def app_link(label, href, app, primary=False):
@@ -105,7 +146,7 @@ def site_nav(current, offline=False):
 
 def page(title, description, path, body, offline=False):
     canonical = SITE + path
-    return decorate((
+    return decorate(managed_pwa((
         '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<title>{esc(title)} | AAIAW Tools</title><meta name="description" content="{esc(description)}">'
         f'<link rel="canonical" href="{canonical}"><link rel="icon" href="assets/branding/logo.svg" type="image/svg+xml">'
@@ -113,7 +154,7 @@ def page(title, description, path, body, offline=False):
         f'<meta property="og:title" content="{esc(title)} | AAIAW Tools"><meta property="og:description" content="{esc(description)}">'
         f'<meta property="og:url" content="{canonical}"></head><body>'
         + site_nav(path, offline) + '<main id="main-content">' + body + '</main></body></html>\n'
-    ), 'index.html')
+    ), enabled=not offline), 'index.html')
 
 
 def tutorial_sections(apps, offline=False):
@@ -150,7 +191,7 @@ def offline_pages(apps):
              '<p>Open a tool and follow its checklist. Your checkmarks are not saved. '
              'If your browser downloads a Markdown guide instead of opening it, read it in any text editor.</p></header>')
     return {
-        "index.html": decorate(homepage, "index.html"),
+        "index.html": decorate(managed_pwa(homepage, enabled=False), "index.html"),
         "tutorials.html": page("Tutorials", "Offline AAIAW walkthroughs.", "tutorials.html",
                                intro + tutorial_sections(apps, offline=True), offline=True),
     }
@@ -170,6 +211,7 @@ def outputs(apps):
         + f'\n\n{a["description"]}\n\n'
         f'**[Open online]({SITE}{a["slug"]}/)** · [Guide and examples]({a["guide"]}) · '
         f'[Download {"ZIP" if a["package"] == "zip" else "HTML"}]({RELEASE}{a["asset"]})'
+        + (f' · [Download ZIP]({RELEASE}{a["zip_asset"]})' if "zip_asset" in a else "")
         for a in apps
     )
     screenshots = "\n".join(f'- [{a["name"]}]({RELEASE}{a["screenshot"]})' for a in apps)
@@ -184,25 +226,28 @@ def outputs(apps):
                  '<p>Open a tool and follow its checklist. Your checkmarks are not saved.</p>'
                  f'<p>Want to make your own version instead? <a href="{GITHUB}tree/main/docs/build-with-ai">Start the build lessons</a>. '
                  'You will use fictional data and your company-approved AI.</p></header>')
+    collection_version = json.loads((ROOT / "development/release/manifest.json").read_text(encoding="utf-8"))["version"]
     status = ('<header class="intro"><p class="kicker">Builds and versions</p><h1>Project status</h1>'
-              '<p>Check online tool versions and the latest GitHub runs. Offline downloads are separate release files. This page does not monitor uptime.</p></header>'
+              '<p>Check online tool versions and the latest GitHub runs. Offline downloads are separate release files. This page does not monitor uptime.</p>'
+              f'<p>Website collection build: v{esc(collection_version)}. Check the <a href="{GITHUB}releases/latest">latest published release</a> for the current download build.</p></header>'
               '<table class="status-table" aria-label="Online tool versions"><thead><tr><th scope="col">Tool</th><th scope="col">Online version</th></tr></thead><tbody>')
     for a in apps:
         tool = a["slug"] + "/"
         guide = GITHUB + "blob/main/" + a["guide"]
         downloads += (f'<section class="tool"><div><p class="tag">{esc(a["kind"])} · Online v{esc(a["version"])}</p><h2>{esc(a["name"])}</h2><p>{esc(a["description"])}</p></div>'
                       f'<div class="links"><a href="{RELEASE}{esc(a["asset"])}">Download {esc(a["asset"])}</a>'
+                      + (app_link("Download ZIP", RELEASE + a["zip_asset"], a) if "zip_asset" in a else "")
                       + app_link("Open online", tool, a) + app_link("Instructions", guide, a) + '</div></section>')
         status += f'<tr><th scope="row"><a href="{esc(tool)}" aria-label="{esc("Open tool: " + a["name"])}">{esc(a["name"])}</a></th><td>v{esc(a["version"])}</td></tr>'
     status += '</tbody></table>'
     downloads += f'<p class="hint">Use workplace data only with your organization’s approval. Read the <a href="{GITHUB}blob/main/docs/PRIVACY.md">privacy and data handling policy</a>.</p>'
     status += f'<section class="resource"><h2>Live project information</h2><div class="links"><a href="{GITHUB}actions/workflows/validate.yml">Validation runs</a><a href="{GITHUB}actions/workflows/codeql.yml">Code scanning runs</a><a href="{GITHUB}releases/latest">Latest release</a><a href="{GITHUB}issues">Known issues and reports</a></div><div class="badges"><img src="{GITHUB}actions/workflows/validate.yml/badge.svg?branch=main" alt="GitHub validation status"><img src="{GITHUB}actions/workflows/codeql.yml/badge.svg?branch=main" alt="CodeQL status"><img src="{GITHUB}actions/workflows/quality.yml/badge.svg?branch=main" alt="Quality reports status"><img src="{GITHUB}actions/workflows/live-smoke.yml/badge.svg?branch=main" alt="Live website smoke check status"></div><p class="hint">Badges show the latest workflow results. Functional checks use fictional data.</p></section>'
     status += f'<section class="resource"><h2>Benchmark reports</h2><p>Find Excel benchmarks in the quality workflow’s report artifacts. Results depend on browser, machine and workload.</p><a href="{GITHUB}actions/workflows/quality.yml">Quality and benchmark runs</a></section>'
-    urls = [SITE, SITE+"downloads.html", SITE+"tutorials.html", SITE+"status.html"] + [SITE+a["slug"]+"/" for a in apps]
+    urls = [SITE, SITE+"downloads.html", SITE+"tutorials.html", SITE+"status.html", SITE+"offline-help.html"] + [SITE+a["slug"]+"/" for a in apps]
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{xml_escape(url)}</loc></url>\n" for url in urls) + "</urlset>\n"
     return {
-        "index.html": decorate(replace_region(replace_region(homepage, "SITE_NAV", site_nav("index.html")),
-                                     "APP_CATALOG", "\n".join(map(card, homepage_apps))), "index.html"),
+        "index.html": decorate(managed_pwa(replace_region(replace_region(homepage, "SITE_NAV", site_nav("index.html")),
+                                     "APP_CATALOG", "\n".join(map(card, homepage_apps))), controls=True), "index.html"),
         "README.md": replace_region(replace_region(replace_region(readme, "APP_CATALOG", table), "APP_DETAILS", details), "APP_SCREENSHOTS", screenshots),
         "downloads.html": page("Downloads", "Download AAIAW standalone HTML tools and learning kits.", "downloads.html", downloads),
         "tutorials.html": page("Tutorials", "Try step-by-step fictional business workflow examples.", "tutorials.html", tutorials + tutorial_sections(apps)),

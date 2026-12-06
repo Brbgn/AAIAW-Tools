@@ -13,6 +13,8 @@ Free browser tools and AI-assisted workflows for managers and operations teams. 
 [![Validation](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/validate.yml)
 [![Website status](https://img.shields.io/website?url=https%3A%2F%2Fbrbgn.github.io%2FAAIAW-Tools%2F&label=website&up_message=online&down_message=offline&logo=github&logoColor=959da5)](https://brbgn.github.io/AAIAW-Tools/)
 
+Install the collection optionally or prepare it for offline use. The normal website and standalone downloads still work without an account. [Installation and offline help](https://brbgn.github.io/AAIAW-Tools/offline-help.html)
+
 ## Try a fictional example
 
 1. Open [Can We Cover It?](https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/) and select **Load fictional example**.
@@ -29,39 +31,39 @@ The versions below are for the online tools. Offline files come from the [latest
 <!-- BEGIN APP_DETAILS -->
 ## AAIAW #08: How Long Until We Catch Up?
 
-Backlog planning · v0.1.1 · **Early public preview**
+Backlog planning · v0.1.2 · **Early public preview**
 
 Project a daily work queue and compare two capacity plans. See when the backlog first clears and which known deadlines are missed.
 
-**[Open online](https://brbgn.github.io/AAIAW-Tools/08-How-Long-Until-We-Catch-Up/)** · [Guide and examples](08-How-Long-Until-We-Catch-Up/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/How-Long-Until-We-Catch-Up.html)
+**[Open online](https://brbgn.github.io/AAIAW-Tools/08-How-Long-Until-We-Catch-Up/)** · [Guide and examples](08-How-Long-Until-We-Catch-Up/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/How-Long-Until-We-Catch-Up.html) · [Download ZIP](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/How-Long-Until-We-Catch-Up.zip)
 
 ## AAIAW #07: Can We Cover It?
 
-Capacity planning · v0.2.0
+Capacity planning · v0.2.1
 
 Compare two plans against the same team capacity and deadline. See what still falls short, what can move, and how much extra help each plan needs.
 
-**[Open online](https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/)** · [Guide and examples](07-Can-We-Cover-It/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Can-We-Cover-It.html)
+**[Open online](https://brbgn.github.io/AAIAW-Tools/07-Can-We-Cover-It/)** · [Guide and examples](07-Can-We-Cover-It/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Can-We-Cover-It.html) · [Download ZIP](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Can-We-Cover-It.zip)
 
 ## AAIAW #06: Performance Management Studio
 
-Performance analytics · v1.1.0
+Performance analytics · v1.1.1
 
 Map business reports, calculate configurable KPIs, and export the results to Excel. Save a reviewed workflow as a runbook to preview the next report without replacing your working project.
 
-**[Open online](https://brbgn.github.io/AAIAW-Tools/06-Performance-Management-Studio/)** · [Guide and examples](06-Performance-Management-Studio/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Performance-Management-Studio.html)
+**[Open online](https://brbgn.github.io/AAIAW-Tools/06-Performance-Management-Studio/)** · [Guide and examples](06-Performance-Management-Studio/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Performance-Management-Studio.html) · [Download ZIP](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Performance-Management-Studio.zip)
 
 ## AAIAW #05: Meeting Intelligence & Action Tracker
 
-Meeting management · v1.2.0
+Meeting management · v1.2.1
 
 Turn meeting notes into proposed actions, with or without AI. Review what changed, assign owners and deadlines, and prepare the next meeting.
 
-**[Open online](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/)** · [Guide and examples](05-Meeting-Intelligence-Tracker/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Meeting-Intelligence-Tracker.html)
+**[Open online](https://brbgn.github.io/AAIAW-Tools/05-Meeting-Intelligence-Tracker/)** · [Guide and examples](05-Meeting-Intelligence-Tracker/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Meeting-Intelligence-Tracker.html) · [Download ZIP](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Meeting-Intelligence-Tracker.zip)
 
 ## AAIAW #04: SOP Knowledge Kit
 
-Knowledge management · v1.2.0
+Knowledge management · v1.2.1
 
 Browse fictional procedures, practice routing an expense claim against its source evidence, and use the editable Excel ledger and Word templates.
 
@@ -69,11 +71,11 @@ Browse fictional procedures, practice routing an expense claim against its sourc
 
 ## AAIAW #03: Excel Difference Detective
 
-Spreadsheets · v1.3.0
+Spreadsheets · v1.3.1
 
 Compare two Excel or CSV files by one ID or an exact pair of columns. Review added, removed and changed records, then export the differences.
 
-**[Open online](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/)** · [Guide and examples](03-Excel-Difference-Detective/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Excel-Difference-Detective.html)
+**[Open online](https://brbgn.github.io/AAIAW-Tools/03-Excel-Difference-Detective/)** · [Guide and examples](03-Excel-Difference-Detective/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Excel-Difference-Detective.html) · [Download ZIP](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/Excel-Difference-Detective.zip)
 <!-- END APP_DETAILS -->
 
 <details>
