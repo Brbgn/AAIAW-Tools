@@ -21,6 +21,27 @@ from development.scripts.validation_scope import docs_only, choose_scope, publis
 from development.scripts.dependency_merge import REQUIRED, safe_versions, safe_files, safe_commits, safe_checks
 
 
+class CommunityLinkTests(unittest.TestCase):
+    def test_relative_and_malformed_community_links_are_rejected(self):
+        from development.tests.check_repository import community_link_error
+        for link in ("../AGENTS.md", "SECURITY.md", "/docs/DESIGN_SYSTEM.md",
+                     "//github.com/Brbgn/AAIAW-Tools/blob/main/AGENTS.md",
+                     "https://github.com/Brbgn/AAIAW-Tools/tree/AGENTS.md",
+                     "https://github.com/Brbgn/AAIAW-Tools/blob/main"):
+            with self.subTest(link=link):
+                self.assertIsNotNone(community_link_error(link))
+
+    def test_absolute_community_links_are_allowed(self):
+        from development.tests.check_repository import community_link_error
+        for link in ("https://github.com/Brbgn/AAIAW-Tools/blob/main/AGENTS.md",
+                     "https://github.com/Brbgn/AAIAW-Tools/blob/main/.github/SECURITY.md#reporting-vulnerabilities",
+                     "https://github.com/Brbgn/AAIAW-Tools/tree/main/docs",
+                     "https://github.com/Brbgn/AAIAW-Tools/issues/new/choose",
+                     "https://github.com/Brbgn/AAIAW-Tools/releases/latest"):
+            with self.subTest(link=link):
+                self.assertIsNone(community_link_error(link))
+
+
 class ReleasePackagingTests(unittest.TestCase):
     def test_kit_uses_only_tracked_episode_inputs(self):
         with tempfile.TemporaryDirectory() as work:

@@ -17,6 +17,13 @@ REPO = "github.com"
 PREFIX = "/AAIAW-Tools/"
 ERRORS = []
 LINKS = 0
+COMMUNITY_FILES = frozenset({
+    ".github/CONTRIBUTING.md", ".github/CODE_OF_CONDUCT.md",
+    ".github/SECURITY.md", ".github/SUPPORT.md",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    ".github/ISSUE_TEMPLATE/bug_report.yml",
+    ".github/ISSUE_TEMPLATE/feature_request.yml",
+})
 
 
 class LinkParser(HTMLParser):
@@ -53,6 +60,31 @@ def check_link(source, link):
     LINKS += 1
     if not target.resolve().is_relative_to(ROOT) or not target.exists():
         ERRORS.append(f"{source.relative_to(ROOT)}: missing or invalid link {link}")
+
+
+def community_link_error(link):
+    """Community pages and templates may be rendered outside the file's URL."""
+    url = urlsplit(link)
+    if url.scheme != "https" or not url.netloc:
+        return "use an absolute HTTPS link in GitHub community documentation"
+    if url.netloc.lower() == REPO:
+        path = unquote(url.path)
+        if re.match(r"^/Brbgn/AAIAW-Tools/(?:blob|tree)(?:/|$)", path, re.I):
+            if not re.fullmatch(r"/Brbgn/AAIAW-Tools/(?:blob|tree)/main/[^/]+(?:/[^/]+)*", path, re.I):
+                return "use a canonical GitHub file or directory URL with /main/"
+    return None
+
+
+def check_community_links():
+    for name in sorted(COMMUNITY_FILES):
+        source = ROOT / name
+        for link in re.findall(r"\]\(([^)\s]+)\)", source.read_text(encoding="utf-8")):
+            error = community_link_error(link)
+            if error:
+                ERRORS.append(f"{name}: {error}: {link}")
+            # Markdown files are already checked by check_links().
+            if source.suffix != ".md":
+                check_link(source, link)
 
 
 def check_links():
@@ -188,6 +220,7 @@ def check_meeting_samples():
 
 def main():
     check_links()
+    check_community_links()
     if ERRORS:
         raise AssertionError("\n".join(ERRORS))
     print(f"Internal link references checked: {LINKS}")
