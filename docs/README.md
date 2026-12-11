@@ -54,5 +54,6 @@ Find the right guide for using, understanding or contributing to Actual AI at Wo
 | [Design system](DESIGN_SYSTEM.md) | Shared visual conventions |
 | [Automation](AUTOMATION.md) | CI, release and validation behavior |
 | [Application starter](../development/templates/application-starter/README.md) | Template for future episodes |
+| [Episode 09 foundation](../development/episodes/09-ai-coding-efficiency-kit/README.md) | Unpublished AI Coding Efficiency Kit design, contracts and evaluation specification |
 
 Use fictional data when experimenting or reporting issues. Review the [privacy policy](PRIVACY.md) before considering any workplace use.

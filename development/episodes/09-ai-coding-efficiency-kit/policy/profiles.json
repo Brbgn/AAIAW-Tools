@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0",
+  "stage": "foundation",
+  "status": "unpublished",
+  "default_profile": "simple",
+  "initial_effort": "high",
+  "profile_selection": {
+    "explicit_profile_wins": true,
+    "default_applies_when": "no_profile_and_no_auto_selection_requested",
+    "auto_requires_verified_root_model": true,
+    "auto_does_not_change_root_model": true,
+    "auto_unresolved_action": "report_unresolved",
+    "auto_rules": [
+      {
+        "client": "codex",
+        "root_model": "gpt-6.2-sol",
+        "profile": "advanced"
+      },
+      {
+        "client": "codex",
+        "root_model": "gpt-6.1-terra",
+        "profile": "super-saver"
+      },
+      {
+        "client": "claude_code",
+        "root_model_alias": "opus",
+        "profile": "advanced"
+      },
+      {
+        "client": "claude_code",
+        "root_model_alias": "sonnet",
+        "profile": "super-saver"
+      }
+    ]
+  },
+  "model_resolution": {
+    "codex": {
+      "kind": "exact_id",
+      "supported_ids": [
+        "gpt-6.1-terra",
+        "gpt-6.2-sol",
+        "gpt-6.2-astra",
+        "gpt-6-luna"
+      ]
+    },
+    "claude_code": {
+      "kind": "alias",
+      "requested_aliases": [
+        "sonnet",
+        "opus",
+        "haiku",
+        "fable"
+      ],
+      "resolve_actual_model_required": true
+    },
+    "actual_model_must_be_recorded": true,
+    "actual_effort_must_be_recorded": true,
+    "unavailable_model_action": "report_unresolved",
+    "unsupported_effort_action": "report_unsupported",
+    "silent_substitution_allowed": false
+  },
+  "dispatch_policy": {
+    "dispatcher": "orchestrator_only",
+    "topology": "flat",
+    "max_concurrent_workers": 2,
+    "corrective_retries": 1,
+    "retry_exhausted_action": "root_reassessment",
+    "advisor_required_for_every_task": false,
+    "delegation_required": false,
+    "advisor_may_write": false,
+    "children_may_dispatch": false,
+    "parallel_writes": "non_overlapping_paths_or_isolated_worktrees",
+    "super_saver_escalation": "advisor_recommendation_then_root_dispatch",
+    "native_advisor_inheritance": "disable_or_report_unresolved",
+    "advisor_initial_consultations": 1,
+    "advisor_followups_with_new_evidence": 1
+  },
+  "profiles": {
+    "simple": {
+      "display_name": "Simple",
+      "description": "A worker handles the task and consults a stronger advisor when useful.",
+      "roles": {
+        "orchestrator": {
+          "codex": "gpt-6.1-terra",
+          "claude_code": "sonnet",
+          "effort": "high"
+        },
+        "advisor": {
+          "codex": "gpt-6.2-sol",
+          "claude_code": "opus",
+          "effort": "high"
+        }
+      },
+      "optional_roles": [
+        "advisor"
+      ]
+    },
+    "advanced": {
+      "display_name": "Advanced",
+      "description": "A strong orchestrator can assign bounded work and consult a specialist advisor.",
+      "roles": {
+        "orchestrator": {
+          "codex": "gpt-6.2-sol",
+          "claude_code": "opus",
+          "effort": "high"
+        },
+        "advisor": {
+          "codex": "gpt-6.2-astra",
+          "claude_code": "fable",
+          "effort": "high"
+        },
+        "builder": {
+          "codex": "gpt-6.1-terra",
+          "claude_code": "sonnet",
+          "effort": "high"
+        },
+        "grunt": {
+          "codex": "gpt-6-luna",
+          "claude_code": "haiku",
+          "effort": "high"
+        }
+      },
+      "optional_roles": [
+        "advisor",
+        "builder",
+        "grunt"
+      ]
+    },
+    "super-saver": {
+      "display_name": "Super Saver",
+      "description": "A worker orchestrates and builds, with optional small workers, advice, and exceptional escalation.",
+      "roles": {
+        "orchestrator": {
+          "codex": "gpt-6.1-terra",
+          "claude_code": "sonnet",
+          "effort": "high"
+        },
+        "advisor": {
+          "codex": "gpt-6.2-sol",
+          "claude_code": "opus",
+          "effort": "high"
+        },
+        "grunt": {
+          "codex": "gpt-6-luna",
+          "claude_code": "haiku",
+          "effort": "high"
+        },
+        "escalation": {
+          "codex": "gpt-6.2-astra",
+          "claude_code": "fable",
+          "effort": "high"
+        }
+      },
+      "optional_roles": [
+        "advisor",
+        "grunt",
+        "escalation"
+      ]
+    }
+  },
+  "stage1_model_calls_allowed": false,
+  "measurements_available": false
+}

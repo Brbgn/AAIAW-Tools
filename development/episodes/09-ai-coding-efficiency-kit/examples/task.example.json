@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "task_id": "example-expired-invite",
+  "task_revision": 1,
+  "goal": "In a fictional application, reject an expired invite without creating a membership.",
+  "profile": "simple",
+  "owner_role": "orchestrator",
+  "scope": {
+    "read_paths": [
+      "src/invites",
+      "tests/invites"
+    ],
+    "write_paths": [
+      "src/invites/accept.py",
+      "tests/invites/test_accept.py"
+    ]
+  },
+  "constraints": [
+    "Preserve the public response format.",
+    "Use the existing clock abstraction if one is available."
+  ],
+  "acceptance": [
+    "An expired invite returns the existing expiration error.",
+    "Rejecting an expired invite does not create a membership."
+  ],
+  "context": {
+    "evidence_paths": [
+      "src/invites/accept.py",
+      "tests/invites/test_accept.py"
+    ],
+    "decisions": [
+      "Paths and behavior are fictional examples, not observations of this repository."
+    ]
+  },
+  "verification": {
+    "commands": [
+      "python3 -m unittest tests.invites.test_accept"
+    ],
+    "expected": [
+      "Both expired and valid invite cases meet the stated acceptance criteria."
+    ]
+  },
+  "stop_if": [
+    "The proposed fix needs a database schema change.",
+    "The project does not define the expected expiration error."
+  ]
+}

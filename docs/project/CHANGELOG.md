@@ -1,5 +1,10 @@
 # AAIAW changelog
 
+## In development: Episode 09 Stage 1
+
+- Add the unpublished [AI Coding Efficiency Kit foundation](../../development/episodes/09-ai-coding-efficiency-kit/README.md): three model-routing profiles, task/advice/usage contracts, client capability research, evaluation definitions and offline validation.
+- Keep all model trials and savings results explicitly unmeasured. Runtime adapters, installation and the public episode belong to later stages.
+
 ## Online documentation
 
 - Fix GitHub community documentation links and add a repository validation guard for contribution, support, security and issue-form links.

@@ -1,0 +1,432 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AAIAW whole-tree run accounting contract 1.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "evidence_kind": {
+      "enum": [
+        "example",
+        "measured"
+      ]
+    },
+    "status": {
+      "enum": [
+        "not_run",
+        "success",
+        "failed",
+        "blocked",
+        "cancelled",
+        "incomplete"
+      ]
+    },
+    "profile": {
+      "enum": [
+        "simple",
+        "advanced",
+        "super-saver"
+      ]
+    },
+    "provider": {
+      "enum": [
+        "openai",
+        "anthropic"
+      ]
+    },
+    "client": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "enum": [
+            "codex",
+            "claude_code"
+          ]
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/model"
+      },
+      "minItems": 1
+    },
+    "accounting": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "const": "whole_tree"
+        },
+        "source_mode": {
+          "enum": [
+            "provider_tree_totals",
+            "agent_events",
+            "unknown"
+          ]
+        },
+        "completeness": {
+          "enum": [
+            "complete",
+            "partial",
+            "unknown"
+          ]
+        },
+        "deduplicated": {
+          "type": "boolean"
+        },
+        "fresh_session": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "scope",
+        "source_mode",
+        "completeness",
+        "deduplicated",
+        "fresh_session",
+        "method"
+      ],
+      "additionalProperties": false
+    },
+    "cost": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{3}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "enum": [
+            "estimated",
+            "authoritative",
+            "unknown"
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "price_basis": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "amount",
+        "currency",
+        "kind",
+        "source",
+        "price_basis"
+      ],
+      "additionalProperties": false
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "not_run",
+            "passed",
+            "failed",
+            "blocked"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/path"
+          },
+          "minItems": 0
+        }
+      },
+      "required": [
+        "status",
+        "evidence"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "task_id",
+    "task_revision",
+    "evidence_kind",
+    "status",
+    "profile",
+    "provider",
+    "client",
+    "models",
+    "accounting",
+    "cost",
+    "verification"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "count": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\\\r\\n\\x00]+(?![\\s\\S])"
+    },
+    "raw_record": {
+      "type": "object",
+      "properties": {
+        "record_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "counter_kind": {
+          "enum": [
+            "delta",
+            "cumulative"
+          ]
+        },
+        "baseline_record_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_mode": {
+          "enum": [
+            "provider_tree_totals",
+            "agent_events"
+          ]
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/count"
+          }
+        }
+      },
+      "required": [
+        "record_id",
+        "scope_id",
+        "counter_kind",
+        "baseline_record_id",
+        "source",
+        "source_mode",
+        "counts"
+      ],
+      "additionalProperties": false
+    },
+    "normalized_tokens": {
+      "type": "object",
+      "properties": {
+        "uncached_input": {
+          "$ref": "#/$defs/count"
+        },
+        "cache_read_input": {
+          "$ref": "#/$defs/count"
+        },
+        "cache_write_input": {
+          "$ref": "#/$defs/count"
+        },
+        "output": {
+          "$ref": "#/$defs/count"
+        },
+        "reasoning_output": {
+          "$ref": "#/$defs/count"
+        }
+      },
+      "required": [
+        "uncached_input",
+        "cache_read_input",
+        "cache_write_input",
+        "output",
+        "reasoning_output"
+      ],
+      "additionalProperties": false
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "roles": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "orchestrator",
+              "advisor",
+              "builder",
+              "grunt",
+              "escalation"
+            ]
+          },
+          "minItems": 1
+        },
+        "requested_model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actual_model": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requested_effort": {
+          "enum": [
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        "actual_effort": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "raw_usage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/raw_record"
+          },
+          "minItems": 0
+        },
+        "normalized_tokens": {
+          "$ref": "#/$defs/normalized_tokens"
+        },
+        "completeness": {
+          "enum": [
+            "complete",
+            "partial",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "roles",
+        "requested_model",
+        "actual_model",
+        "requested_effort",
+        "actual_effort",
+        "raw_usage",
+        "normalized_tokens",
+        "completeness"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

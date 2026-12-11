@@ -1,0 +1,868 @@
+{
+  "schema_version": "1.0",
+  "stage": 1,
+  "measurement_status": "not_run",
+  "launchable_in_stage1": false,
+  "purpose": "Static baseline and future-arm definitions for a fair evaluation. No definition authorizes or launches a model call.",
+  "template_notation": "Braced argv values are placeholders for a future runner. They must be resolved from an approved immutable run manifest and passed as argv values, never expanded through a shell. No launcher is included.",
+  "common_prerequisites": [
+    "Fixture repositories and independent checks must exist; benchmarks/tasks.json currently contains specifications only.",
+    "Obtain explicit authorization for the evaluation and any usage charges before making model calls.",
+    "Record client version, provider, account billing mode, operating system, runtime versions, effective configuration, permission policy, and immutable fixture commit/hash.",
+    "Use a separate sanitized evaluation workspace and approved client configuration. Preserve managed restrictions and repository permission rules; do not disable controls to force comparability.",
+    "Remove unrelated optional skills, plugins, hooks, memory, MCP services, and inherited advisors from the dedicated evaluation setup where authorized. If they cannot be isolated, classify the run separately.",
+    "Resolve and lock every required model ID before the run, then verify actual per-call model IDs. A fallback or substitution invalidates the intended comparison.",
+    "Request High for each independently controllable role where supported. Record effective effort and any unsupported or unobservable field; do not silently substitute another level.",
+    "Enforce the same task tool, filesystem, network, timeout, and maximum-attempt boundaries across comparable arms.",
+    "Keep graders and held-out inputs outside agent-readable paths. Give each arm identical public task requirements and visible tests.",
+    "Verify usage collection covers the root and every model call or descendant. Missing coverage is incomplete, not zero.",
+    "Separate cold and warm cache conditions, randomize arm order within matched task/repetition blocks, and keep the provider cache condition documented.",
+    "Store aggregate metrics without raw prompts or tool transcripts. Retain raw local traces only under an explicit redaction and retention decision."
+  ],
+  "sources_checked_date": "2026-12-11",
+  "sources": [
+    {
+      "id": "codex-noninteractive",
+      "url": "https://learn.chatgpt.com/docs/non-interactive-mode"
+    },
+    {
+      "id": "codex-cli",
+      "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli#cli-codex-exec"
+    },
+    {
+      "id": "codex-config",
+      "url": "https://learn.chatgpt.com/docs/config-file/config-reference"
+    },
+    {
+      "id": "claude-cli",
+      "url": "https://code.claude.com/docs/en/cli-reference"
+    },
+    {
+      "id": "claude-advisor",
+      "url": "https://code.claude.com/docs/en/advisor"
+    },
+    {
+      "id": "claude-model-config",
+      "url": "https://code.claude.com/docs/en/model-config"
+    }
+  ],
+  "baselines": [
+    {
+      "id": "codex-premium-alone",
+      "harness": "codex",
+      "kind": "native",
+      "arm": "premium-alone",
+      "profile": null,
+      "optional": false,
+      "readiness": "requires_client_preflight",
+      "execution_status": "not_run",
+      "launchable_in_stage1": false,
+      "model_roles": {
+        "main": {
+          "requested_alias": "sol",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "gpt-6.2-sol"
+        }
+      },
+      "context_policy": "task_only",
+      "context_file": null,
+      "entrypoint": {
+        "status": "documented_template",
+        "executable": "codex",
+        "argv_template": [
+          "exec",
+          "--model",
+          "{locked_main_model_id}",
+          "-c",
+          "model_reasoning_effort=\"high\"",
+          "-c",
+          "agents.enabled=false",
+          "--sandbox",
+          "workspace-write",
+          "--json",
+          "-"
+        ],
+        "environment_template": {},
+        "prompt_transport": "stdin",
+        "requires_locked_model_ids": true,
+        "fixture_isolation": "separate_immutable_fixture_checkout_with_verified_workspace_boundary",
+        "permissions": "preserve_managed_and_repository_controls",
+        "capture": "future_runner_captures_output_without_changing_client_permissions"
+      },
+      "prerequisites": [
+        "All common preflight requirements must pass before any run is authorized.",
+        "Verify that built-in delegation is disabled and no other model process is launched."
+      ],
+      "notes": "Premium comparison model is Sol or Opus as requested, not the special Astra or Fable escalation tier."
+    },
+    {
+      "id": "codex-worker-alone",
+      "harness": "codex",
+      "kind": "native",
+      "arm": "worker-alone",
+      "profile": null,
+      "optional": false,
+      "readiness": "requires_client_preflight",
+      "execution_status": "not_run",
+      "launchable_in_stage1": false,
+      "model_roles": {
+        "main": {
+          "requested_alias": "terra",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "gpt-6.1-terra"
+        }
+      },
+      "context_policy": "task_only",
+      "context_file": null,
+      "entrypoint": {
+        "status": "documented_template",
+        "executable": "codex",
+        "argv_template": [
+          "exec",
+          "--model",
+          "{locked_main_model_id}",
+          "-c",
+          "model_reasoning_effort=\"high\"",
+          "-c",
+          "agents.enabled=false",
+          "--sandbox",
+          "workspace-write",
+          "--json",
+          "-"
+        ],
+        "environment_template": {},
+        "prompt_transport": "stdin",
+        "requires_locked_model_ids": true,
+        "fixture_isolation": "separate_immutable_fixture_checkout_with_verified_workspace_boundary",
+        "permissions": "preserve_managed_and_repository_controls",
+        "capture": "future_runner_captures_output_without_changing_client_permissions"
+      },
+      "prerequisites": [
+        "All common preflight requirements must pass before any run is authorized.",
+        "Verify that built-in delegation is disabled and no other model process is launched."
+      ],
+      "notes": "No kit, advisor, or delegation intervention is active."
+    },
+    {
+      "id": "codex-worker-context-only",
+      "harness": "codex",
+      "kind": "native",
+      "arm": "worker-context-only",
+      "profile": null,
+      "optional": false,
+      "readiness": "requires_client_preflight",
+      "execution_status": "not_run",
+      "launchable_in_stage1": false,
+      "model_roles": {
+        "main": {
+          "requested_alias": "terra",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "gpt-6.1-terra"
+        }
+      },
+      "context_policy": "fixed_context_only",
+      "context_file": "benchmarks/contexts/minimal-context.md",
+      "entrypoint": {
+        "status": "documented_template",
+        "executable": "codex",
+        "argv_template": [
+          "exec",
+          "--model",
+          "{locked_main_model_id}",
+          "-c",
+          "model_reasoning_effort=\"high\"",
+          "-c",
+          "agents.enabled=false",
+          "--sandbox",
+          "workspace-write",
+          "--json",
+          "-"
+        ],
+        "environment_template": {},
+        "prompt_transport": "stdin",
+        "requires_locked_model_ids": true,
+        "fixture_isolation": "separate_immutable_fixture_checkout_with_verified_workspace_boundary",
+        "permissions": "preserve_managed_and_repository_controls",
+        "capture": "future_runner_captures_output_without_changing_client_permissions"
+      },
+      "prerequisites": [
+        "All common preflight requirements must pass before any run is authorized.",
+        "Verify that built-in delegation is disabled and no other model process is launched.",
+        "Append the exact fixed context file once and record its hash and input contribution."
+      ],
+      "notes": "This arm isolates context-efficiency guidance from model routing."
+    },
+    {
+      "id": "claude-premium-alone",
+      "harness": "claude_code",
+      "kind": "native",
+      "arm": "premium-alone",
+      "profile": null,
+      "optional": false,
+      "readiness": "requires_client_preflight",
+      "execution_status": "not_run",
+      "launchable_in_stage1": false,
+      "model_roles": {
+        "main": {
+          "requested_alias": "opus",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "opus"
+        }
+      },
+      "context_policy": "task_only",
+      "context_file": null,
+      "entrypoint": {
+        "status": "documented_template",
+        "executable": "claude",
+        "argv_template": [
+          "-p",
+          "--model",
+          "{locked_main_model_id}",
+          "--effort",
+          "high",
+          "--output-format",
+          "json",
+          "--disallowedTools",
+          "Agent",
+          "{task_prompt}"
+        ],
+        "environment_template": {
+          "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1"
+        },
+        "prompt_transport": "single_argv_string",
+        "requires_locked_model_ids": true,
+        "fixture_isolation": "separate_immutable_fixture_checkout_with_verified_workspace_boundary",
+        "permissions": "preserve_managed_and_repository_controls",
+        "capture": "future_runner_captures_output_without_changing_client_permissions"
+      },
+      "prerequisites": [
+        "All common preflight requirements must pass before any run is authorized.",
+        "Verify that built-in delegation is disabled and no other model process is launched.",
+        "Verify that the native advisor is disabled even if a saved advisorModel exists."
+      ],
+      "notes": "Premium comparison model is Sol or Opus as requested, not the special Astra or Fable escalation tier."
+    },
+    {
+      "id": "claude-worker-alone",
+      "harness": "claude_code",
+      "kind": "native",
+      "arm": "worker-alone",
+      "profile": null,
+      "optional": false,
+      "readiness": "requires_client_preflight",
+      "execution_status": "not_run",
+      "launchable_in_stage1": false,
+      "model_roles": {
+        "main": {
+          "requested_alias": "sonnet",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "sonnet"
+        }
+      },
+      "context_policy": "task_only",
+      "context_file": null,
+      "entrypoint": {
+        "status": "documented_template",
+        "executable": "claude",
+        "argv_template": [
+          "-p",
+          "--model",
+          "{locked_main_model_id}",
+          "--effort",
+          "high",
+          "--output-format",
+          "json",
+          "--disallowedTools",
+          "Agent",
+          "{task_prompt}"
+        ],
+        "environment_template": {
+          "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1"
+        },
+        "prompt_transport": "single_argv_string",
+        "requires_locked_model_ids": true,
+        "fixture_isolation": "separate_immutable_fixture_checkout_with_verified_workspace_boundary",
+        "permissions": "preserve_managed_and_repository_controls",
+        "capture": "future_runner_captures_output_without_changing_client_permissions"
+      },
+      "prerequisites": [
+        "All common preflight requirements must pass before any run is authorized.",
+        "Verify that built-in delegation is disabled and no other model process is launched.",
+        "Verify that the native advisor is disabled even if a saved advisorModel exists."
+      ],
+      "notes": "No kit, advisor, or delegation intervention is active."
+    },
+    {
+      "id": "claude-worker-context-only",
+      "harness": "claude_code",
+      "kind": "native",
+      "arm": "worker-context-only",
+      "profile": null,
+      "optional": false,
+      "readiness": "requires_client_preflight",
+      "execution_status": "not_run",
+      "launchable_in_stage1": false,
+      "model_roles": {
+        "main": {
+          "requested_alias": "sonnet",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "sonnet"
+        }
+      },
+      "context_policy": "fixed_context_only",
+      "context_file": "benchmarks/contexts/minimal-context.md",
+      "entrypoint": {
+        "status": "documented_template",
+        "executable": "claude",
+        "argv_template": [
+          "-p",
+          "--model",
+          "{locked_main_model_id}",
+          "--effort",
+          "high",
+          "--output-format",
+          "json",
+          "--disallowedTools",
+          "Agent",
+          "{task_prompt}"
+        ],
+        "environment_template": {
+          "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1"
+        },
+        "prompt_transport": "single_argv_string",
+        "requires_locked_model_ids": true,
+        "fixture_isolation": "separate_immutable_fixture_checkout_with_verified_workspace_boundary",
+        "permissions": "preserve_managed_and_repository_controls",
+        "capture": "future_runner_captures_output_without_changing_client_permissions"
+      },
+      "prerequisites": [
+        "All common preflight requirements must pass before any run is authorized.",
+        "Verify that built-in delegation is disabled and no other model process is launched.",
+        "Verify that the native advisor is disabled even if a saved advisorModel exists.",
+        "Append the exact fixed context file once and record its hash and input contribution."
+      ],
+      "notes": "This arm isolates context-efficiency guidance from model routing."
+    },
+    {
+      "id": "claude-native-advisor",
+      "harness": "claude_code",
+      "kind": "native",
+      "arm": "native-advisor",
+      "profile": null,
+      "optional": false,
+      "readiness": "requires_client_preflight",
+      "execution_status": "not_run",
+      "launchable_in_stage1": false,
+      "model_roles": {
+        "main": {
+          "requested_alias": "sonnet",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "sonnet"
+        },
+        "advisor": {
+          "requested_alias": "opus",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "native_advisor_independent_effort_control_unverified",
+          "support_status": "requires_client_preflight",
+          "requested_model": "opus"
+        }
+      },
+      "context_policy": "task_only",
+      "context_file": null,
+      "entrypoint": {
+        "status": "documented_template",
+        "executable": "claude",
+        "argv_template": [
+          "-p",
+          "--model",
+          "{locked_main_model_id}",
+          "--effort",
+          "high",
+          "--output-format",
+          "json",
+          "--disallowedTools",
+          "Agent",
+          "--advisor",
+          "{locked_advisor_model_id}",
+          "{task_prompt}"
+        ],
+        "environment_template": {},
+        "prompt_transport": "single_argv_string",
+        "requires_locked_model_ids": true,
+        "fixture_isolation": "separate_immutable_fixture_checkout_with_verified_workspace_boundary",
+        "permissions": "preserve_managed_and_repository_controls",
+        "capture": "future_runner_captures_output_without_changing_client_permissions"
+      },
+      "prerequisites": [
+        "All common preflight requirements must pass before any run is authorized.",
+        "Verify the provider, account, model pairing, client version, and native advisor feature are available.",
+        "In the dedicated approved evaluation configuration, verify CLAUDE_CODE_DISABLE_ADVISOR_TOOL is absent and no policy disables advisor use; do not override managed restrictions.",
+        "Lock both model IDs and record the actual advisor requests and their usage, including retries.",
+        "Record whether advisor effort can be independently controlled. Never label an unknown advisor effort as High.",
+        "Verify that the advisor remains active; a silent provider rejection or substitution invalidates this arm.",
+        "Keep custom subagents and other model processes disabled."
+      ],
+      "notes": "This is Anthropic's server-side advisor, not an AAIAW custom advisor. Consultation timing is native model behavior. Enabling the advisor does not guarantee a consultation on every task; observed zero calls are valid only when activation and usage coverage are verified."
+    },
+    {
+      "id": "claude-opusplan",
+      "harness": "claude_code",
+      "kind": "native",
+      "arm": "opusplan",
+      "profile": null,
+      "optional": true,
+      "readiness": "requires_client_preflight",
+      "execution_status": "not_run",
+      "launchable_in_stage1": false,
+      "model_roles": {
+        "planning": {
+          "requested_alias": "opus",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "opus"
+        },
+        "execution": {
+          "requested_alias": "sonnet",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "sonnet"
+        }
+      },
+      "context_policy": "task_only",
+      "context_file": null,
+      "entrypoint": {
+        "status": "documented_template",
+        "executable": "claude",
+        "argv_template": [
+          "--model",
+          "opusplan",
+          "--effort",
+          "high",
+          "--disallowedTools",
+          "Agent"
+        ],
+        "environment_template": {
+          "CLAUDE_CODE_DISABLE_ADVISOR_TOOL": "1",
+          "ANTHROPIC_DEFAULT_OPUS_MODEL": "{locked_planning_model_id}",
+          "ANTHROPIC_DEFAULT_SONNET_MODEL": "{locked_execution_model_id}"
+        },
+        "prompt_transport": "standardized_interactive_plan_then_execute",
+        "requires_locked_model_ids": true,
+        "fixture_isolation": "separate_immutable_fixture_checkout_with_verified_workspace_boundary",
+        "permissions": "preserve_managed_and_repository_controls",
+        "capture": "future_runner_captures_output_without_changing_client_permissions"
+      },
+      "prerequisites": [
+        "All common preflight requirements must pass before any run is authorized.",
+        "Lock both resolved model IDs and verify their use at the plan-to-execution boundary.",
+        "Use the same predefined operator protocol to enter plan mode and approve execution for every run; record operator time and interventions.",
+        "Verify High effort is supported and effective in each phase.",
+        "Measure both phases, all context rereads, and the complete session.",
+        "Analyze this interactive hybrid as its own stratum, separate from unattended print-mode comparisons."
+      ],
+      "notes": "Optional native hybrid. Selecting opusplan alone does not demonstrate that planning ran on Opus. A verified plan-mode phase and transition are required. No Stage 1 automation for this interaction exists."
+    },
+    {
+      "id": "codex-kit-simple",
+      "harness": "codex",
+      "kind": "kit",
+      "arm": "kit-simple",
+      "profile": "simple",
+      "optional": false,
+      "readiness": "requires_stage2",
+      "execution_status": "not_run",
+      "launchable_in_stage1": false,
+      "model_roles": {
+        "advisor": {
+          "requested_alias": "sol",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "gpt-6.2-sol"
+        },
+        "orchestrator": {
+          "requested_alias": "terra",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "gpt-6.1-terra"
+        }
+      },
+      "context_policy": "fixed_context_plus_kit",
+      "context_file": "benchmarks/contexts/minimal-context.md",
+      "entrypoint": {
+        "status": "not_implemented",
+        "executable": null,
+        "argv_template": null,
+        "environment_template": {},
+        "requires_locked_model_ids": true,
+        "fixture_isolation": "separate_immutable_fixture_checkout_with_verified_workspace_boundary"
+      },
+      "prerequisites": [
+        "Implement and validate the designated stage before defining a runnable entrypoint.",
+        "Pass client capability, permissions, model availability, model locking, and complete usage-accounting preflight.",
+        "Freeze the profile policy and adapter revision before measurement.",
+        "Use the same fixed context-efficiency intervention as the worker-context-only arm.",
+        "Disable any inherited native advisor or unrelated agent system that is not explicitly part of this arm."
+      ],
+      "notes": "A future evaluation arm only. No installer, adapter, runtime, model execution, or performance result is supplied by Stage 1."
+    },
+    {
+      "id": "codex-kit-advanced",
+      "harness": "codex",
+      "kind": "kit",
+      "arm": "kit-advanced",
+      "profile": "advanced",
+      "optional": false,
+      "readiness": "requires_stage3",
+      "execution_status": "not_run",
+      "launchable_in_stage1": false,
+      "model_roles": {
+        "orchestrator": {
+          "requested_alias": "sol",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "gpt-6.2-sol"
+        },
+        "advisor": {
+          "requested_alias": "astra",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "gpt-6.2-astra"
+        },
+        "builder": {
+          "requested_alias": "terra",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "gpt-6.1-terra"
+        },
+        "grunt": {
+          "requested_alias": "luna",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "gpt-6-luna"
+        }
+      },
+      "context_policy": "fixed_context_plus_kit",
+      "context_file": "benchmarks/contexts/minimal-context.md",
+      "entrypoint": {
+        "status": "not_implemented",
+        "executable": null,
+        "argv_template": null,
+        "environment_template": {},
+        "requires_locked_model_ids": true,
+        "fixture_isolation": "separate_immutable_fixture_checkout_with_verified_workspace_boundary"
+      },
+      "prerequisites": [
+        "Implement and validate the designated stage before defining a runnable entrypoint.",
+        "Pass client capability, permissions, model availability, model locking, and complete usage-accounting preflight.",
+        "Freeze the profile policy and adapter revision before measurement.",
+        "Use the same fixed context-efficiency intervention as the worker-context-only arm.",
+        "Disable any inherited native advisor or unrelated agent system that is not explicitly part of this arm."
+      ],
+      "notes": "A future evaluation arm only. No installer, adapter, runtime, model execution, or performance result is supplied by Stage 1."
+    },
+    {
+      "id": "codex-kit-super-saver",
+      "harness": "codex",
+      "kind": "kit",
+      "arm": "kit-super-saver",
+      "profile": "super-saver",
+      "optional": false,
+      "readiness": "requires_stage3",
+      "execution_status": "not_run",
+      "launchable_in_stage1": false,
+      "model_roles": {
+        "advisor": {
+          "requested_alias": "sol",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "gpt-6.2-sol"
+        },
+        "grunt": {
+          "requested_alias": "luna",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "gpt-6-luna"
+        },
+        "escalation": {
+          "requested_alias": "astra",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "gpt-6.2-astra"
+        },
+        "orchestrator": {
+          "requested_alias": "terra",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "gpt-6.1-terra"
+        }
+      },
+      "context_policy": "fixed_context_plus_kit",
+      "context_file": "benchmarks/contexts/minimal-context.md",
+      "entrypoint": {
+        "status": "not_implemented",
+        "executable": null,
+        "argv_template": null,
+        "environment_template": {},
+        "requires_locked_model_ids": true,
+        "fixture_isolation": "separate_immutable_fixture_checkout_with_verified_workspace_boundary"
+      },
+      "prerequisites": [
+        "Implement and validate the designated stage before defining a runnable entrypoint.",
+        "Pass client capability, permissions, model availability, model locking, and complete usage-accounting preflight.",
+        "Freeze the profile policy and adapter revision before measurement.",
+        "Use the same fixed context-efficiency intervention as the worker-context-only arm.",
+        "Disable any inherited native advisor or unrelated agent system that is not explicitly part of this arm."
+      ],
+      "notes": "A future evaluation arm only. No installer, adapter, runtime, model execution, or performance result is supplied by Stage 1."
+    },
+    {
+      "id": "claude-kit-simple",
+      "harness": "claude_code",
+      "kind": "kit",
+      "arm": "kit-simple",
+      "profile": "simple",
+      "optional": false,
+      "readiness": "requires_stage2",
+      "execution_status": "not_run",
+      "launchable_in_stage1": false,
+      "model_roles": {
+        "advisor": {
+          "requested_alias": "opus",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "opus"
+        },
+        "orchestrator": {
+          "requested_alias": "sonnet",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "sonnet"
+        }
+      },
+      "context_policy": "fixed_context_plus_kit",
+      "context_file": "benchmarks/contexts/minimal-context.md",
+      "entrypoint": {
+        "status": "not_implemented",
+        "executable": null,
+        "argv_template": null,
+        "environment_template": {},
+        "requires_locked_model_ids": true,
+        "fixture_isolation": "separate_immutable_fixture_checkout_with_verified_workspace_boundary"
+      },
+      "prerequisites": [
+        "Implement and validate the designated stage before defining a runnable entrypoint.",
+        "Pass client capability, permissions, model availability, model locking, and complete usage-accounting preflight.",
+        "Freeze the profile policy and adapter revision before measurement.",
+        "Use the same fixed context-efficiency intervention as the worker-context-only arm.",
+        "Disable any inherited native advisor or unrelated agent system that is not explicitly part of this arm."
+      ],
+      "notes": "A future evaluation arm only. No installer, adapter, runtime, model execution, or performance result is supplied by Stage 1."
+    },
+    {
+      "id": "claude-kit-advanced",
+      "harness": "claude_code",
+      "kind": "kit",
+      "arm": "kit-advanced",
+      "profile": "advanced",
+      "optional": false,
+      "readiness": "requires_stage3",
+      "execution_status": "not_run",
+      "launchable_in_stage1": false,
+      "model_roles": {
+        "orchestrator": {
+          "requested_alias": "opus",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "opus"
+        },
+        "advisor": {
+          "requested_alias": "fable",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "fable"
+        },
+        "builder": {
+          "requested_alias": "sonnet",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "sonnet"
+        },
+        "grunt": {
+          "requested_alias": "haiku",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "haiku"
+        }
+      },
+      "context_policy": "fixed_context_plus_kit",
+      "context_file": "benchmarks/contexts/minimal-context.md",
+      "entrypoint": {
+        "status": "not_implemented",
+        "executable": null,
+        "argv_template": null,
+        "environment_template": {},
+        "requires_locked_model_ids": true,
+        "fixture_isolation": "separate_immutable_fixture_checkout_with_verified_workspace_boundary"
+      },
+      "prerequisites": [
+        "Implement and validate the designated stage before defining a runnable entrypoint.",
+        "Pass client capability, permissions, model availability, model locking, and complete usage-accounting preflight.",
+        "Freeze the profile policy and adapter revision before measurement.",
+        "Use the same fixed context-efficiency intervention as the worker-context-only arm.",
+        "Disable any inherited native advisor or unrelated agent system that is not explicitly part of this arm."
+      ],
+      "notes": "A future evaluation arm only. No installer, adapter, runtime, model execution, or performance result is supplied by Stage 1."
+    },
+    {
+      "id": "claude-kit-super-saver",
+      "harness": "claude_code",
+      "kind": "kit",
+      "arm": "kit-super-saver",
+      "profile": "super-saver",
+      "optional": false,
+      "readiness": "requires_stage3",
+      "execution_status": "not_run",
+      "launchable_in_stage1": false,
+      "model_roles": {
+        "advisor": {
+          "requested_alias": "opus",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "opus"
+        },
+        "grunt": {
+          "requested_alias": "haiku",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "haiku"
+        },
+        "escalation": {
+          "requested_alias": "fable",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "fable"
+        },
+        "orchestrator": {
+          "requested_alias": "sonnet",
+          "requested_effort": "high",
+          "resolved_model_id": null,
+          "effective_effort": null,
+          "effort_control": "client_setting",
+          "support_status": "requires_client_preflight",
+          "requested_model": "sonnet"
+        }
+      },
+      "context_policy": "fixed_context_plus_kit",
+      "context_file": "benchmarks/contexts/minimal-context.md",
+      "entrypoint": {
+        "status": "not_implemented",
+        "executable": null,
+        "argv_template": null,
+        "environment_template": {},
+        "requires_locked_model_ids": true,
+        "fixture_isolation": "separate_immutable_fixture_checkout_with_verified_workspace_boundary"
+      },
+      "prerequisites": [
+        "Implement and validate the designated stage before defining a runnable entrypoint.",
+        "Pass client capability, permissions, model availability, model locking, and complete usage-accounting preflight.",
+        "Freeze the profile policy and adapter revision before measurement.",
+        "Use the same fixed context-efficiency intervention as the worker-context-only arm.",
+        "Disable any inherited native advisor or unrelated agent system that is not explicitly part of this arm."
+      ],
+      "notes": "A future evaluation arm only. No installer, adapter, runtime, model execution, or performance result is supplied by Stage 1."
+    }
+  ]
+}

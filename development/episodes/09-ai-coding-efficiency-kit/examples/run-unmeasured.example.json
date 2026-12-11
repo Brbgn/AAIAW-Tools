@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "run_id": "example-not-run-001",
+  "task_id": "example-expired-invite",
+  "task_revision": 1,
+  "evidence_kind": "example",
+  "status": "not_run",
+  "profile": "simple",
+  "provider": "openai",
+  "client": {
+    "name": "codex",
+    "version": null
+  },
+  "models": [
+    {
+      "roles": [
+        "orchestrator"
+      ],
+      "requested_model": "gpt-6.1-terra",
+      "actual_model": null,
+      "requested_effort": "high",
+      "actual_effort": null,
+      "raw_usage": [],
+      "normalized_tokens": {
+        "uncached_input": null,
+        "cache_read_input": null,
+        "cache_write_input": null,
+        "output": null,
+        "reasoning_output": null
+      },
+      "completeness": "unknown"
+    }
+  ],
+  "accounting": {
+    "scope": "whole_tree",
+    "source_mode": "unknown",
+    "completeness": "unknown",
+    "deduplicated": false,
+    "fresh_session": null,
+    "method": null
+  },
+  "cost": {
+    "amount": null,
+    "currency": null,
+    "kind": "unknown",
+    "source": null,
+    "price_basis": null
+  },
+  "verification": {
+    "status": "not_run",
+    "evidence": []
+  }
+}

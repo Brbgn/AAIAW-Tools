@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "task_id": "example-expired-invite",
+  "task_revision": 1,
+  "decision": "need_evidence",
+  "summary": "This fictional example needs the application contract before implementation can proceed.",
+  "question": "Which existing error response represents an expired invite?",
+  "evidence": [],
+  "recommended_changes": [],
+  "escalation": null
+}
