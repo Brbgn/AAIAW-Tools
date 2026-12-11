@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "task_id": "example-expired-invite",
+  "task_revision": 1,
+  "decision": "escalate",
+  "summary": "Fictional escalation example only; no advisor call or repository inspection occurred.",
+  "question": "Which transaction boundary preserves the invite and membership invariants during concurrent acceptance?",
+  "evidence": [
+    {
+      "path": "tests/invites/test_accept.py",
+      "finding": "Hypothetical finding for this example: the proposed acceptance criteria omit concurrent acceptance."
+    }
+  ],
+  "recommended_changes": [
+    "Obtain a decision on the concurrency contract before assigning the implementation."
+  ],
+  "escalation": {
+    "reason": "The hypothetical alternatives require a transaction-level design decision.",
+    "requested_role": "escalation"
+  }
+}

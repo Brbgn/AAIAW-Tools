@@ -20,6 +20,7 @@ Start with the root [README](../README.md) for users or [AGENTS](../AGENTS.md) f
 | [Release tooling](../development/release/) | Download packaging, screenshot capture, collection manifest |
 | [Tests](../development/tests/) | Browser harness and repository validation |
 | [Templates](../development/templates/) | New episode and Core application starters |
+| [Episode 09 foundation](../development/episodes/09-ai-coding-efficiency-kit/) | Unpublished routing policy, contracts, evaluation definitions and offline validation |
 | [assets](../assets/) | Shared branding and screenshot documentation |
 | [Offline help](../offline-help.html) | Hosted and prepared-offline installation, update and recovery help |
 | [Installable collection](PWA_ARCHITECTURE.md) | Source and generation boundaries for the manifest, worker and inventory |
@@ -32,6 +33,8 @@ Use NN-Descriptive-Name at the root, with the episode number matching the regist
 Keep published resource paths stable unless the maintainer explicitly approves a migration. The old Episode 03 path was retired with approval after the canonical folder was introduced. Use the current registry for all new links. Existing SOP Office links and Excel sample filenames are unchanged.
 
 ## Source and generated files
+
+The Episode 09 foundation is staged under development until its runtime and public guide are ready. It is not a registered application or a release artifact. Its future public location is `09-AI-Coding-Efficiency-Kit/`, subject to the normal starter and publication gates.
 
 Edit development/config/apps.json for episode metadata, packaging type, demo/smoke steps and baseline. Run python3 development/scripts/generate_catalog.py. The homepage, README catalog, downloads, tutorials, status and sitemap are generated or contain marked generated regions. Do not hand-edit those regions. Public release versions, episode versions, and the hosted PWA snapshot identity are separate. The offline collection launcher intentionally omits the online-only installation and preparation controls. Episode 06 index.html is a tracked generated artifact: build Core and copy .build/public-studio.html into the episode folder. The Core unit gate checks exact equality; do not hand-edit the artifact.
 
