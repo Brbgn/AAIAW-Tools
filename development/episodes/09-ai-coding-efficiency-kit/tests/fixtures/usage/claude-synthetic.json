@@ -1,0 +1,25 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "session_id": "synthetic-claude-session",
+  "uuid": "synthetic-result-1",
+  "result": "Fictional answer content must not enter the usage export.",
+  "usage": {
+    "input_tokens": 15,
+    "cache_read_input_tokens": 20,
+    "cache_creation_input_tokens": 30,
+    "output_tokens": 40
+  },
+  "modelUsage": {
+    "claude-sonnet-synthetic": {
+      "inputTokens": 100,
+      "cacheReadInputTokens": 200,
+      "cacheCreationInputTokens": 300,
+      "outputTokens": 400,
+      "costUSD": 0.01,
+      "costBasis": "list"
+    }
+  },
+  "total_cost_usd": 0.01
+}

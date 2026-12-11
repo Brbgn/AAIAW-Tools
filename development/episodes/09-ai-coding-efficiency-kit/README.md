@@ -1,6 +1,6 @@
 # AI Coding Efficiency Kit | AAIAW #09
 
-**Stage 1 foundation, unpublished.** The agreed design, shared policy, contracts, and baseline definitions are ready for implementation review. This directory is not an installed skill or a released coding assistant. Model trials have not been run, and no savings percentage is claimed.
+**Stage 2 Simple implementation preview, unpublished.** This directory contains project-scoped installation, compact skills, client adapters, focused advice and numeric usage receipts. Start with the [installation guide](docs/INSTALLATION.md) and check the [validation record](docs/VALIDATION.md) for observed client and platform coverage. Comparative model trials and savings claims remain pending.
 
 The kit aims to reduce resource use per accepted coding task by assigning suitable work to economical models, asking stronger models focused questions, and checking the completed result. Total tokens, premium-model usage, estimated cost, subscription allowance, and quality are separate outcomes.
 
@@ -12,12 +12,26 @@ The kit aims to reduce resource use per accepted coding task by assigning suitab
 | Advanced | Sol / Opus | Terra / Sonnet implementation, Luna / Haiku routine work, Astra / Fable advice |
 | Super Saver | Terra / Sonnet coordinating and building | Luna / Haiku routine work, Sol / Opus advice, Astra / Fable only after an explicit advisor recommendation |
 
-These are role correspondences, not claims of equal capability or price. High is the initial effort where the selected model supports it. An explicit profile takes precedence. In automatic selection, a verified Sol/Opus root maps to Advanced and a verified Terra/Sonnet root maps to Super Saver. Missing or unsupported model information requires an explicit selection. A profile never silently switches the running root model.
+Simple is the implemented profile in this preview. Advanced, Super Saver and automatic selection remain specified for Stage 3. These are role correspondences, not claims of equal capability or price. High is the initial requested effort where supported. The launcher starts a new requested-model session; an installed skill never silently changes an existing conversation's model.
+
+## Try the Simple preview
+
+Use Python 3.11 or later and Git. From PowerShell, with a checkout of this repository:
+
+```powershell
+$AaiawKitPath = "C:\src\AAIAW-Tools\development\episodes\09-ai-coding-efficiency-kit\kit.py"
+py -3 $AaiawKitPath install --project "C:\src\your-project" --client codex
+py -3 $AaiawKitPath doctor --project "C:\src\your-project" --client codex
+```
+
+Installation makes no model calls. The client must discover and trust the project through its normal mechanisms. Use the installed aaiaw-work skill for direct work in an existing session, or use the managed run command for a new worker session. The guide covers Claude, task creation, updates, removal and the optional fictional live smoke.
 
 ## Read the foundation
 
 | Resource | Purpose |
 | --- | --- |
+| [Installation and use](docs/INSTALLATION.md) | Windows-first setup, commands and recovery |
+| [Validation record](docs/VALIDATION.md) | Offline checks, observed smoke results and remaining platform gaps |
 | [Design](docs/DESIGN.md) | Scope, routing, ownership, context handling, and decisions |
 | [Shared policy](policy/profiles.json) | Machine-readable profile mappings and initial defaults |
 | [Contracts](docs/CONTRACTS.md) | Task briefs, advisor responses, and complete usage records |
@@ -30,18 +44,19 @@ These are role correspondences, not claims of equal capability or price. High is
 
 ## Validate locally
 
-Run from the repository root with Python 3.10 or later:
+Run from the repository root with Python 3.11 or later for the full suite:
 
 ```sh
 python3 development/episodes/09-ai-coding-efficiency-kit/tools/validate.py
 python3 -m unittest discover -s development/episodes/09-ai-coding-efficiency-kit/tests -p 'test_*.py'
+python3 development/episodes/09-ai-coding-efficiency-kit/tools/smoke.py
 ```
 
-These checks use the Python standard library. They validate the Stage 1 artifacts without credentials, network access, model calls, installation, or modification of client configuration. The schema checker intentionally implements only the documented subset used by this package and fails on unsupported keywords; it is not a general JSON Schema library.
+These checks use the Python standard library and fictional temporary projects. They make no model calls and do not install personal skills or modify normal client configuration. The smoke command without --live only prepares and checks a temporary installation. The schema checker implements the documented subset used by this package and rejects unsupported keywords; it is not a general JSON Schema library.
 
 ## Completion boundary
 
-Stage 1 establishes the specification and offline contracts. Stage 2 implements and exercises Simple, the client adapters, and local accounting. Stage 3 adds Advanced, Super Saver, and verified automatic selection. Stage 4 runs comparative model trials and packages a usable public release. Runtime integration, benchmark fixtures, real model measurements, and savings claims remain pending.
+Stage 1 established the specification and offline contracts. Stage 2 implements Simple, installation, client adapters and local accounting, with observed compatibility recorded separately from offline tests. Stage 3 adds Advanced, Super Saver and verified automatic selection. Stage 4 implements the comparative fixtures, evaluates quality and savings, and packages a public release. The fictional smoke is a connectivity check; it does not execute the 14-arm benchmark or establish savings.
 
 The intended public path is `09-AI-Coding-Efficiency-Kit/`. The public catalog, offline inventory, and release manifest will be updated when that release is usable and reviewed. Episode 08 remains the existing backlog planner.
 

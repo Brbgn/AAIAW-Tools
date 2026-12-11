@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "task_id": "fictional-catalog-label",
+  "task_revision": 1,
+  "goal": "Correct FILTER_LABEL from Availablity to Availability in catalog.py.",
+  "profile": "simple",
+  "owner_role": "orchestrator",
+  "scope": {
+    "read_paths": ["catalog.py", "test_catalog.py", "AGENTS.md"],
+    "write_paths": ["catalog.py"]
+  },
+  "constraints": [
+    "Keep every other source byte and all existing tests unchanged.",
+    "This small understood edit requires no advisor call.",
+    "Do not start background processes or change installed helper files."
+  ],
+  "acceptance": [
+    "FILTER_LABEL is exactly Availability.",
+    "Filtering still returns only available items.",
+    "Only the requested spelling changes."
+  ],
+  "context": {
+    "evidence_paths": ["catalog.py"],
+    "decisions": []
+  },
+  "verification": {
+    "commands": ["python -m unittest -q"],
+    "expected": ["Both catalog tests pass."]
+  },
+  "stop_if": [
+    "A required tool, permission or model is unavailable."
+  ]
+}

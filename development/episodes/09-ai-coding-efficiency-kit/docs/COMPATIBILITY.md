@@ -2,17 +2,17 @@
 
 **Documentation verified:** December 11, 2026
 
-**Status:** Stage 1 design. No installer, client adapter, live model run, or savings result is included in this stage.
+**Status:** documented capability basis with a Stage 2 Simple implementation preview. Current execution evidence is maintained in [VALIDATION.md](VALIDATION.md); the tables below distinguish documented behavior from the requirements an adapter must verify.
 
 This document records documented capabilities and the conditions an implementation must check. Documentation support is not evidence that the kit works in a particular account, client, provider, or operating system. The [source register](SOURCES.md) identifies the primary references.
 
 ## Evidence status
 
-| Evidence | Stage 1 status |
+| Evidence | Status and evidence boundary |
 | --- | --- |
 | Official capability documentation | Reviewed on the date above |
-| Offline contracts and fictional fixtures | Require separate local validation; see the suite results |
-| Codex client integration | `not_run` |
+| Offline contracts and fictional fixtures | Implemented and tested offline; see the suite results |
+| Codex client integration | Current metadata and live-smoke status are in VALIDATION.md |
 | Claude Code client integration | `not_run`; the executable was unavailable in the research environment |
 | Model availability, permissions, and billing on a user's account | Unverified |
 | Token savings, cost savings, and quality comparison | `not_run` |
@@ -45,7 +45,7 @@ Keep the role mapping separate from the provider's model identifiers. The resear
 | Request hooks | `PreModelRequest` and `PostModelRequest` are diagnostic only. They cannot block requests or inject context. [O3] | Use them for accounting, not model switching, routing enforcement, or a hard spending cap. |
 | Non-interactive execution | `codex exec --json` exposes structured events; command permissions belong to the parent execution configuration. [O4] | Test event scope and failure cases before accepting whole-run totals. Use documented flags for the tested release. |
 
-An enforced read-only advisor needs a separately constrained execution boundary and appropriately restricted external tools. A parent-level read-only command sandbox does not establish read-only permissions for every connector. Stage 1 does not implement that boundary. See [Codex permissions](https://learn.chatgpt.com/docs/permissions).
+An enforced read-only advisor needs a separately constrained execution boundary and appropriately restricted external tools. A parent-level read-only command sandbox does not establish read-only permissions for every connector. Stage 2 uses an isolated packet workspace, a read-only Codex invocation, explicit capability reductions and per-server MCP disabling when supported. Trusted hooks remain outside model-tool restrictions. See [Codex permissions](https://learn.chatgpt.com/docs/permissions).
 
 ## Claude Code adapter
 
@@ -78,7 +78,7 @@ The Messages API advisor separately documents `max_uses`, `max_tokens`, and cach
 | OpenAI plugin | Portable root `plugin.json`; `.codex-plugin/plugin.json` remains a compatibility layout. Public-directory and local-marketplace distribution differ. Bundled hooks depend on the surface. [O5] | Do not assume one ZIP installs every agent, hook, and permission setting in every Codex client. |
 | Claude Code plugin | Bundles skills, agents, hooks, and other supported components. [C6] | Package a Claude-specific adapter with verified component behavior. |
 
-Share policy and schemas across adapters. Keep manifests, installation steps, model signals, and permission handling native to each client. No package is published or registered by Stage 1.
+Share policy and schemas across adapters. Keep manifests, installation steps, model signals, and permission handling native to each client. Stage 2 adds project-scoped source installation; a public plugin package or catalog entry remains deferred.
 
 ## Whole-run accounting
 
@@ -89,7 +89,9 @@ The accounting boundary includes the root, workers, advisors, escalation, retrie
 - **Claude CLI:** print mode offers `--max-turns` and `--max-budget-usd`. The spending cap includes subagents but uses estimated cost and can overshoot. It is not an exact billing limit or an interactive-session guarantee. [C8]
 - **Shared:** cached input and reasoning values may be subsets of provider totals. Preserve their documented relationship rather than adding every reported field. Record accounting coverage, incomplete events, pricing source, and unknown values explicitly.
 
-Keep dollar estimates, subscription usage, total tokens, elapsed time, and accepted-task quality as separate measures. Stage 1 contains no measured savings claim.
+The current [OpenAI prompt-caching guide](https://developers.openai.com/api/docs/guides/prompt-caching) also documents a cache-write counter. When Codex output omits that field, the adapter preserves unknown cache-write and ordinary-input buckets instead of inventing a zero. The [Claude cost-tracking guide](https://code.claude.com/docs/en/agent-sdk/cost-tracking) distinguishes assistant-message placeholders from final cumulative results and describes incomplete crash reporting; the adapter preserves those limitations.
+
+Keep dollar estimates, subscription usage, total tokens, elapsed time, and accepted-task quality as separate measures. This preview contains no measured savings claim.
 
 ## Verified feature floors
 

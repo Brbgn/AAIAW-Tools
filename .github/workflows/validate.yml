@@ -12,6 +12,24 @@ concurrency:
   group: validation-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  efficiency-windows:
+    name: Episode 09 Windows offline integration
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Validate Simple on native Windows without model calls
+        shell: pwsh
+        run: |
+          python --version
+          python development/episodes/09-ai-coding-efficiency-kit/tools/validate.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s development/episodes/09-ai-coding-efficiency-kit/tests -p 'test_*.py'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python development/episodes/09-ai-coding-efficiency-kit/tools/smoke.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
   repository:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -47,10 +65,11 @@ jobs:
           python3 development/scripts/generate_pwa.py --check
           python3 -m unittest discover -s development/tests -p test_automation.py
           python3 development/scripts/performance_budgets.py
-      - name: Validate Episode 09 foundation offline
+      - name: Validate Episode 09 foundation and Simple preview offline
         run: |
           python3 development/episodes/09-ai-coding-efficiency-kit/tools/validate.py
           python3 -m unittest discover -s development/episodes/09-ai-coding-efficiency-kit/tests -p 'test_*.py'
+          python3 development/episodes/09-ai-coding-efficiency-kit/tools/smoke.py
       - name: Determine validation scope
         id: scope
         env:
