@@ -1,0 +1,4 @@
+{"type":"thread.started","thread_id":"synthetic-codex-session"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item-fictional","type":"agent_message","text":"Fictional answer content must not enter the usage export."}}
+{"type":"turn.completed","usage":{"input_tokens":1200,"cached_input_tokens":700,"output_tokens":180,"reasoning_output_tokens":120}}

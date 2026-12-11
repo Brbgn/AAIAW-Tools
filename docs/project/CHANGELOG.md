@@ -1,5 +1,10 @@
 # AAIAW changelog
 
+## In development: Episode 09 Stage 2
+
+- Implement the [Simple source preview](../../development/episodes/09-ai-coding-efficiency-kit/README.md) with project-scoped installation, compact skills, focused optional advice, native-client adapters and numeric usage receipts.
+- Add offline lifecycle and workflow tests, Windows process-supervision coverage and an explicit fictional live-smoke procedure. Client compatibility and savings remain separate evidence gates.
+
 ## In development: Episode 09 Stage 1
 
 - Add the unpublished [AI Coding Efficiency Kit foundation](../../development/episodes/09-ai-coding-efficiency-kit/README.md): three model-routing profiles, task/advice/usage contracts, client capability research, evaluation definitions and offline validation.

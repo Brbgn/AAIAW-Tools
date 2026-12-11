@@ -4,7 +4,7 @@
 
 **Scope:** Episode 09 AI Coding Efficiency Kit, unpublished Stage 1 foundation.
 
-Primary documentation supports the capability statements in [COMPATIBILITY.md](COMPATIBILITY.md). “Reviewed” means the documentation was inspected, not that the feature was installed or tested locally. No client integration, paid evaluation, or savings benchmark has been completed.
+Primary documentation supports the capability statements in [COMPATIBILITY.md](COMPATIBILITY.md). “Reviewed” means the documentation was inspected, not that the feature was installed or tested locally. Current Stage 2 observations are recorded separately in [VALIDATION.md](VALIDATION.md). No comparative savings benchmark has been completed.
 
 ## OpenAI and Codex
 
@@ -18,6 +18,7 @@ Primary documentation supports the capability statements in [COMPATIBILITY.md](C
 | O6 | [Model selection](https://learn.chatgpt.com/docs/models) | Resolve model identifiers and supported settings when implementing an adapter. |
 | O7 | [Pricing](https://learn.chatgpt.com/docs/pricing) | Separate published pricing and plan behavior from measured task usage. |
 | O8 | [Permissions](https://learn.chatgpt.com/docs/permissions) | Parent execution boundaries and permission-profile behavior. |
+| O9 | [Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching) | Separate cache-read and cache-write categories; preserve missing fields. |
 
 The research also used the official Codex manual assembled from these source pages. That local research cache is not part of this deliverable. Public URLs above are the durable references.
 
@@ -40,6 +41,7 @@ The research also used the official Codex manual assembled from these source pag
 | C13 | [Agent teams](https://code.claude.com/docs/en/agent-teams) | Distinguish teams from bounded in-session delegation. |
 | C14 | [Build an orchestration mode](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-effort-example) | Reference architecture for explicit orchestration, not evidence of savings. |
 | C15 | [Status-line data](https://code.claude.com/docs/en/statusline) | Current model metadata; not proof of request-level fallback identity. |
+| C16 | [Environment variables](https://code.claude.com/docs/en/env-vars) and [sessions](https://code.claude.com/docs/en/sessions) | Preserve current nested-session markers and settings; do not infer a blanket block from historical client behavior. |
 
 ## Reference implementation patterns
 

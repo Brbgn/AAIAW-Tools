@@ -1,6 +1,6 @@
 # Stage 2 implementation handoff
 
-Status: next stage, not implemented. Start from the accepted Stage 1 contracts and [compatibility matrix](COMPATIBILITY.md). Implement Simple before enabling Advanced or Super Saver.
+Status: implementation preview. The [installation guide](INSTALLATION.md) describes the delivered commands; [validation](VALIDATION.md) distinguishes offline tests from observed client behavior. Advanced and Super Saver remain outside this stage. The sequence and acceptance criteria below remain the implementation checklist.
 
 ## Implementation sequence
 

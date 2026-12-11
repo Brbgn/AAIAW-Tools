@@ -20,7 +20,7 @@ Start with the root [README](../README.md) for users or [AGENTS](../AGENTS.md) f
 | [Release tooling](../development/release/) | Download packaging, screenshot capture, collection manifest |
 | [Tests](../development/tests/) | Browser harness and repository validation |
 | [Templates](../development/templates/) | New episode and Core application starters |
-| [Episode 09 foundation](../development/episodes/09-ai-coding-efficiency-kit/) | Unpublished routing policy, contracts, evaluation definitions and offline validation |
+| [Episode 09 Simple preview](../development/episodes/09-ai-coding-efficiency-kit/) | Unpublished skills, installer, adapters, accounting, contracts and evaluation definitions |
 | [assets](../assets/) | Shared branding and screenshot documentation |
 | [Offline help](../offline-help.html) | Hosted and prepared-offline installation, update and recovery help |
 | [Installable collection](PWA_ARCHITECTURE.md) | Source and generation boundaries for the manifest, worker and inventory |
