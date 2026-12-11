@@ -136,9 +136,9 @@ class InstallationTests(unittest.TestCase):
     def test_uninstall_preserves_unrelated_configuration_and_files(self):
         self.install()
         settings = self.project / ".codex/config.toml"
-        settings.write_text('model = "user-choice"\n')
+        settings.write_bytes(b'model = "user-choice"\r\n')
         unrelated = self.project / ".aaiaw-kit/personal-notes.txt"
-        unrelated.write_text("Keep.\n")
+        unrelated.write_bytes(b"Keep.\n")
         before = self.snapshot()
         plan = installer.uninstall_bundle(self.project, dry_run=True)
         self.assertEqual(plan["status"], "planned")
@@ -146,7 +146,7 @@ class InstallationTests(unittest.TestCase):
         result = installer.uninstall_bundle(self.project)
         self.assertEqual(result["status"], "uninstalled")
         self.assertEqual(self.snapshot(), {
-            ".codex/config.toml": b'model = "user-choice"\n',
+            ".codex/config.toml": b'model = "user-choice"\r\n',
             ".aaiaw-kit/personal-notes.txt": b"Keep.\n",
         })
         self.assertEqual(installer.uninstall_bundle(self.project)["status"], "not_installed")

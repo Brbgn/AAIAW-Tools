@@ -6,9 +6,7 @@ from __future__ import annotations
 import argparse
 import copy
 import datetime
-import json
 import platform
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -19,9 +17,22 @@ sys.path.insert(0, str(ROOT / "runtime"))
 
 from aaiaw_kit import __version__
 from aaiaw_kit.bundle import render_bundle
-from aaiaw_kit.core import KitError, contracts, json_text
+from aaiaw_kit.core import contracts, json_text
 from aaiaw_kit.install import install_bundle, inspect_installation
 from aaiaw_kit.workflow import advise, run_task
+
+
+def public_execution(receipt: dict) -> dict:
+    """Keep enough fixed diagnostics to investigate a failed disposable run."""
+    return {
+        "returncode": receipt["returncode"],
+        "timed_out": receipt["timed_out"],
+        "output_limited": receipt["output_limited"],
+        "failure_category": receipt.get("failure_category"),
+        "stdout_bytes": receipt.get("stdout_bytes"),
+        "stderr_bytes": receipt.get("stderr_bytes"),
+        "diagnostics": receipt["diagnostics"],
+    }
 
 
 def public_usage(receipt: dict) -> dict:
@@ -71,7 +82,11 @@ def smoke(client: str, *, live: bool = False) -> dict:
         project = Path(directory).resolve()
         for path in (ROOT / "tests/fixtures/smoke").iterdir():
             if path.is_file():
-                shutil.copyfile(path, project / path.name)
+                # The fixture contains text only. Use stable source bytes even
+                # when Git checked the Windows source checkout out with CRLF.
+                (project / path.name).write_text(
+                    path.read_text(encoding="utf-8"), encoding="utf-8", newline="\n"
+                )
         originals = {path.name: path.read_bytes() for path in project.iterdir() if path.is_file()}
         subprocess.run(["git", "init", "--quiet", str(project)], check=True,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
@@ -90,7 +105,7 @@ def smoke(client: str, *, live: bool = False) -> dict:
             result["client_version"] = receipt["client_version"]
             expected = originals["catalog.py"].replace(b'FILTER_LABEL = "Availablity"',
                                                         b'FILTER_LABEL = "Availability"')
-            exact_patch = (project / "catalog.py").read_bytes() == expected
+            exact_patch = (project / "catalog.py").read_bytes().replace(b"\r\n", b"\n") == expected
             preserved = all((project / name).read_bytes() == content
                             for name, content in originals.items() if name != "catalog.py")
             allowed = set(originals) | {".git", ".aaiaw-kit", ".agents", ".codex",
@@ -119,6 +134,7 @@ def smoke(client: str, *, live: bool = False) -> dict:
                 "independent_test_exit_code": checks.returncode if checks is not None else None,
                 "advisor_attempts": worker["advisor_attempts"],
                 "run_status": run_record["status"], "usage": public_usage(receipt),
+                "execution": public_execution(receipt),
             }
             if not passed:
                 result["status"] = "worker_check_failed"
@@ -144,11 +160,16 @@ def smoke(client: str, *, live: bool = False) -> dict:
                 "status": "passed" if valid and grounded and unchanged else "failed",
                 "structured_recommendation_valid": valid, "references_supplied_evidence": grounded,
                 "fixture_files_unchanged": unchanged, "usage": public_usage(receipt),
+                "execution": public_execution(receipt),
             }
             result["status"] = "passed" if result["advisor"]["status"] == "passed" else "advisor_check_failed"
         except (ValueError, OSError, subprocess.SubprocessError) as error:
             result["status"] = "blocked"
-            result["diagnostic"] = str(error)
+            result["diagnostic"] = (
+                "The smoke could not complete preparation or client preflight. "
+                "Run doctor for sanitized client diagnostics."
+            )
+            result["error_type"] = type(error).__name__
     return result
 
 

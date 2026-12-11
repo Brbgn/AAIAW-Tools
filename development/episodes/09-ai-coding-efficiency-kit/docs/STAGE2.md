@@ -1,6 +1,6 @@
 # Stage 2 implementation handoff
 
-Status: implementation preview. The [installation guide](INSTALLATION.md) describes the delivered commands; [validation](VALIDATION.md) distinguishes offline tests from observed client behavior. Advanced and Super Saver remain outside this stage. The sequence and acceptance criteria below remain the implementation checklist.
+Status: implementation preview; live acceptance remains open in [issue #101](https://github.com/Brbgn/AAIAW-Tools/issues/101). The [installation guide](INSTALLATION.md) describes the delivered commands; [validation](VALIDATION.md) distinguishes offline tests from observed client behavior. Advanced and Super Saver remain outside this stage. The sequence and acceptance criteria below remain the implementation checklist.
 
 ## Implementation sequence
 

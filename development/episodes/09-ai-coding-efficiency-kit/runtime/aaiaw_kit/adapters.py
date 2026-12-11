@@ -22,6 +22,7 @@ from typing import Any
 MAX_CAPTURE_BYTES = 8 * 1024 * 1024
 MAX_PROMPT_BYTES = 1024 * 1024
 MAX_SCHEMA_BYTES = 256 * 1024
+MAX_DIAGNOSTIC_CHARACTERS = 64 * 1024
 REQUIRED_ADVISOR_FEATURES = (
     "shell_tool", "apps", "plugins", "memories", "request_permissions_tool",
 )
@@ -33,6 +34,122 @@ HOOK_WARNING = (
     "Inherited trusted hooks and client startup processes can act outside model "
     "tools. This adapter does not provide full-host isolation."
 )
+
+
+def _diagnostic_records(stdout: str) -> list[dict[str, Any]]:
+    """Read bounded structured records without trusting their shape."""
+    segments = [stdout]
+    if len(stdout) > MAX_DIAGNOSTIC_CHARACTERS:
+        half = MAX_DIAGNOSTIC_CHARACTERS // 2
+        segments = [stdout[:half], stdout[-half:]]
+    records = []
+    for limited in segments:
+        try:
+            records.append(json.loads(limited))
+        except (ValueError, RecursionError):
+            lines = limited.splitlines()
+            if len(lines) > 256:
+                lines = lines[:128] + lines[-128:]
+            for line in lines:
+                try:
+                    records.append(json.loads(line))
+                except (ValueError, RecursionError):
+                    continue
+    return [record for record in records if isinstance(record, dict)]
+
+
+def _structured_failure_observed(stdout: str) -> bool:
+    """Explicit terminal errors can accompany a zero process exit status."""
+    error_seen = False
+    terminal_failure = None
+    for record in _diagnostic_records(stdout):
+        kind = record.get("type")
+        if kind == "error":
+            error_seen = True
+        elif kind == "turn.failed":
+            terminal_failure = True
+        elif kind == "turn.completed":
+            terminal_failure = False
+        elif kind == "result" and type(record.get("is_error")) is bool:
+            terminal_failure = record["is_error"]
+    return error_seen if terminal_failure is None else terminal_failure
+
+
+def _structured_error_fields(stdout: str) -> str:
+    """Inspect error messages only, never ordinary assistant/result text."""
+    messages = []
+    for record in _diagnostic_records(stdout):
+        kind = record.get("type")
+        if not isinstance(kind, str):
+            continue
+        if kind not in {"error", "turn.failed"} and not (
+                kind == "result" and record.get("is_error") is True):
+            continue
+        if kind == "error" and isinstance(record.get("message"), str):
+            messages.append(record["message"])
+        error = record.get("error")
+        if isinstance(error, str):
+            messages.append(error)
+        elif isinstance(error, dict):
+            messages.extend(error[key] for key in ("message", "code", "type")
+                            if isinstance(error.get(key), str))
+        if kind == "result" and isinstance(record.get("errors"), list):
+            messages.extend(value for value in record["errors"] if isinstance(value, str))
+    return "\n".join(messages)[:MAX_DIAGNOSTIC_CHARACTERS]
+
+
+def classify_failure(stderr: str, stdout: str = "") -> str:
+    """Return a fixed diagnostic hint, never a proven cause or matched content.
+
+    Only bounded stderr and known structured error fields are inspected. Paths,
+    URLs, credentials, ordinary assistant text and arbitrary excerpts are never
+    returned by this function.
+    """
+    text = (stderr[:MAX_DIAGNOSTIC_CHARACTERS] + "\n" + _structured_error_fields(stdout)).lower()
+    if "aaiaw supervisor:" in text:
+        return "supervision"
+    if (any(value in text for value in (
+            "authentication failed", "authentication_error", "not logged in",
+            "invalid api key", "incorrect api key", "missing api key",
+            "401 unauthorized", "403 forbidden"))
+            or re.search(r"\bstatus(?: code)?\s*[:=]\s*(?:401|403)\b", text)):
+        return "authentication"
+    if (any(value in text for value in ("model_not_found", "unsupported model", "unknown model"))
+            or re.search(r"\bmodel\b[^\n]{0,160}\b(?:not found|not supported|unavailable|"
+                         r"does not exist|not accessible|access denied)\b", text)):
+        return "model_access"
+    if any(value in text for value in (
+            "error sending request", "failed to connect", "could not resolve host",
+            "dns error", "dns resolution failed", "network is unreachable",
+            "connection refused", "connection reset", "tls handshake failed",
+            "certificate verify failed", "certificate verification failed",
+            "stream disconnected before completion")):
+        return "network"
+    if any(value in text for value in (
+            "permission denied", "operation not permitted", "sandbox initialization failed",
+            "failed to initialize sandbox", "sandbox setup failed", "bwrap:",
+            "not inside a trusted directory")):
+        return "sandbox_or_permission"
+    if any(value in text for value in (
+            "unexpected argument", "unrecognized option", "unknown option", "invalid command",
+            "unknown subcommand", "unrecognized subcommand", "invalid json schema",
+            "invalid schema", "failed to parse schema", "invalid configuration",
+            "error parsing configuration")):
+        return "invalid_command_or_schema"
+    return "unknown"
+
+
+def _failure_hint(result: dict[str, Any]) -> None:
+    """Attach fixed fields without retaining a raw diagnostic excerpt."""
+    failed = (result.get("returncode") != 0 or result.get("timed_out")
+              or result.get("output_limited") or _structured_failure_observed(result.get("stdout", "")))
+    result["failure_category"] = None
+    if failed:
+        category = classify_failure(result.get("stderr", ""), result.get("stdout", ""))
+        result["failure_category"] = category
+        result["diagnostics"].append(
+            f"Client failure hint: {category}. This classification does not establish a cause."
+        )
 
 
 def _client_name(client: str) -> str:
@@ -153,6 +270,7 @@ def _execute(argv: list[str], *, cwd: Path, env: dict[str, str], input_text: str
         "stdout": "", "stderr": "", "returncode": None, "timed_out": False,
         "elapsed_ms": 0, "output_limited": False, "diagnostics": [],
         "lifetime_control": _lifetime_mode(),
+        "stdout_bytes": 0, "stderr_bytes": 0, "failure_category": None,
     }
     if result["lifetime_control"] is None:
         result["returncode"] = 125
@@ -160,6 +278,7 @@ def _execute(argv: list[str], *, cwd: Path, env: dict[str, str], input_text: str
             "managed execution is unsupported on this platform; "
             "Linux subreaper or Windows Job Object ownership is required"
         )
+        _failure_hint(result)
         return result
     supervisor = Path(__file__).with_name("process_supervisor.py")
     supervised_argv = [sys.executable, "-I", str(supervisor), "--parent-pid", str(os.getpid()), "--", *argv]
@@ -175,6 +294,7 @@ def _execute(argv: list[str], *, cwd: Path, env: dict[str, str], input_text: str
         result["returncode"] = 127
         result["diagnostics"].append("client process could not be started")
         result["elapsed_ms"] = round((time.monotonic() - started) * 1000)
+        _failure_hint(result)
         return result
     events: queue.Queue[tuple[str, bytes | None]] = queue.Queue(maxsize=32)
     stopping = threading.Event()
@@ -268,11 +388,16 @@ def _execute(argv: list[str], *, cwd: Path, env: dict[str, str], input_text: str
             result["diagnostics"] += _terminate_supervisor(process)
     result["stdout"] = buffers["stdout"].decode("utf-8", errors="replace")
     result["stderr"] = buffers["stderr"].decode("utf-8", errors="replace")
+    # Counts describe retained capture bytes. Output after a capture/timeout
+    # stop can be absent, so these are not total client output measurements.
+    result["stdout_bytes"] = len(buffers["stdout"])
+    result["stderr_bytes"] = len(buffers["stderr"])
     if "AAIAW supervisor:" in result["stderr"]:
         result["diagnostics"].append(
             "process lifetime supervision reported a failure; review local stderr before retrying"
         )
     result["elapsed_ms"] = round((time.monotonic() - started) * 1000)
+    _failure_hint(result)
     return result
 
 
@@ -549,16 +674,19 @@ def run_client(client: str, *, role: str, project: Path, prompt: str, model: str
         "elapsed_ms": 0, "client_version": preflight.get("version"),
         "requested_model": model, "requested_effort": effort, "argv": public_argv,
         "diagnostics": list(command["diagnostics"]),
+        "stdout_bytes": 0, "stderr_bytes": 0, "failure_category": None,
     }
     ready_key = "ready_for_advisor" if role == "advisor" else "ready_for_worker"
     if not preflight.get(ready_key):
         result["returncode"] = 125
         result["diagnostics"] += preflight.get("issues", []) + preflight.get("warnings", [])
         result["diagnostics"].append("client preflight blocked execution; no model call was launched")
+        _failure_hint(result)
         return result
     if client == "claude_code" and max_budget_usd is not None and not preflight.get("supports_budget_flag"):
         result["returncode"] = 125
         result["diagnostics"].append("this client does not advertise the requested estimated-budget control")
+        _failure_hint(result)
         return result
     execution = _execute(command["argv"], cwd=project, env=env, input_text=prompt,
                          timeout=timeout, max_output_bytes=MAX_CAPTURE_BYTES)

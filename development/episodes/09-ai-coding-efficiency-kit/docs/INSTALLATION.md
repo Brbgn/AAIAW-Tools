@@ -12,6 +12,8 @@ The kit has no Python package dependencies and no hosted routing service. Instal
 
 The first user validation target is Windows with Codex. Linux has a separate local test record. macOS managed execution is not advertised by this preview; check the process-supervision support reported by doctor. Skills and schema validation do not establish operating-system compatibility.
 
+For a first test, start with the [disposable fictional smoke](#optional-fictional-live-smoke) before installing into your own project. A successful live client integration is still pending; the source preview does not claim that either adapter has completed that gate.
+
 ## Windows and PowerShell
 
 Check Python and the selected client:
@@ -152,6 +154,6 @@ To use your configured account for up to two bounded client invocations:
 py -3 $AaiawSmokePath --client codex --live --record "$PWD\aaiaw-codex-windows-smoke.json"
 ```
 
-The worker receives a tiny label correction. An independent check verifies the exact change and preserved tests before executing the fixture tests. A separate direct advisor call checks structured advice and unchanged fixture files. The saved summary contains numeric evidence and statuses, not raw conversation content. Existing evidence files are never overwritten.
+The worker receives a tiny label correction. An independent check verifies the exact source change, allowing CRLF line endings, and preserved tests before executing the fixture tests. A separate direct advisor call checks structured advice and unchanged fixture files. The saved summary contains numeric evidence, statuses and fixed diagnostic hints, not raw conversation content. Existing evidence files are never overwritten. The script stops after a failed worker check, so a failed run may make only one client invocation attempt.
 
 This smoke does not prove savings, benchmark quality equivalence or nested live routing. Share the numeric summary and any sanitized diagnostic to establish the Windows client result. Do not send account configuration, credentials or raw workplace traces.

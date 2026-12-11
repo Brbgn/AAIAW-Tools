@@ -350,6 +350,7 @@ class AdapterTests(unittest.TestCase):
             time.sleep(0.02)
         self.fail("owned descendant survived its calling process")
 
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux kernel ownership mock")
     def test_linux_cleanup_only_signals_kernel_owned_direct_children(self):
         with mock.patch.object(supervisor, "_linux_children", return_value=[101]), \
                 mock.patch.object(supervisor.os, "kill") as kill, \
@@ -557,6 +558,93 @@ class AdapterTests(unittest.TestCase):
                 adapters.build_command("claude_code", role="advisor", model="opus", **kwargs)
         with self.assertRaises(ValueError):
             adapters.build_command("codex", role="escalation", model="gpt-6.2-astra")
+
+    def test_failure_classifier_returns_only_fixed_categories(self):
+        cases = {
+            "Authentication failed for fictional private-account": "authentication",
+            "The model fictional-model is not supported on this account": "model_access",
+            "error sending request to https://private.invalid/?key=fictional-secret": "network",
+            "Permission denied: /fictional/private/path": "sandbox_or_permission",
+            "error: unexpected argument '--fictional' found": "invalid_command_or_schema",
+            "AAIAW supervisor: fictional cleanup failure": "supervision",
+            "fictional-secret without a recognized failure": "unknown",
+        }
+        for stderr, expected in cases.items():
+            with self.subTest(expected=expected):
+                category = adapters.classify_failure(stderr)
+                self.assertEqual(category, expected)
+                self.assertNotIn("fictional", category)
+                self.assertNotIn("private", category)
+
+    def test_classifier_uses_structured_errors_but_ignores_assistant_text(self):
+        trace = '\n'.join([
+            json.dumps({"type": "item.completed", "item": {
+                "type": "agent_message", "text": "Authentication failed in this fictional example",
+            }}),
+            json.dumps({"type": "turn.failed", "error": {
+                "message": "The fictional model does not exist",
+            }}),
+        ])
+        self.assertEqual(adapters.classify_failure("", trace), "model_access")
+        normal = json.dumps({"type": "result", "is_error": False,
+                             "result": "Authentication failed in the fictional example"})
+        self.assertEqual(adapters.classify_failure("", normal), "unknown")
+        actual_error = json.dumps({"type": "result", "is_error": True,
+                                   "errors": ["TLS handshake failed"]})
+        self.assertEqual(adapters.classify_failure("", actual_error), "network")
+
+    def test_classifier_bounds_input_and_tolerates_malformed_error_data(self):
+        oversized = "x" * (adapters.MAX_DIAGNOSTIC_CHARACTERS + 1) + "authentication failed"
+        self.assertEqual(adapters.classify_failure(oversized), "unknown")
+        for malformed in ('{"type":[]}', '[[' * 5000, 'not json', '{"type":"error","error":[]}'):
+            with self.subTest(malformed=malformed[:32]):
+                self.assertEqual(adapters.classify_failure("", malformed), "unknown")
+
+    @unittest.skipUnless(sys.platform.startswith("linux") or sys.platform == "win32",
+                         "managed lifetime platform")
+    def test_failed_execution_keeps_counts_and_fixed_hint_without_excerpt(self):
+        stderr = "error sending request: https://private.invalid/fictional-secret\n"
+        code = "import sys; sys.stderr.write(" + repr(stderr) + "); sys.exit(7)"
+        result = adapters._execute([sys.executable, "-c", code], cwd=self.root,
+                                   env=dict(os.environ), timeout=3)
+        self.assertEqual(result["returncode"], 7)
+        self.assertEqual(result["failure_category"], "network")
+        self.assertEqual(result["stdout_bytes"], 0)
+        self.assertEqual(result["stderr_bytes"], len(stderr.encode("utf-8")))
+        diagnostics = json.dumps(result["diagnostics"])
+        self.assertIn("does not establish a cause", diagnostics)
+        for private in ("private.invalid", "fictional-secret", "https://"):
+            self.assertNotIn(private, diagnostics)
+
+    def test_successful_execution_is_not_assigned_a_failure_hint(self):
+        result = {"returncode": 0, "stderr": "Authentication failed in a fictional example",
+                  "stdout": "", "diagnostics": []}
+        adapters._failure_hint(result)
+        self.assertIsNone(result["failure_category"])
+        self.assertEqual(result["diagnostics"], [])
+
+    def test_zero_exit_with_structured_terminal_failure_gets_a_hint(self):
+        for event in (
+            {"type": "turn.failed", "error": {"message": "Connection refused"}},
+            {"type": "result", "is_error": True, "errors": ["Connection refused"]},
+            {"type": "error", "message": "Connection refused"},
+        ):
+            with self.subTest(kind=event["type"]):
+                result = {"returncode": 0, "stderr": "", "stdout": json.dumps(event),
+                          "diagnostics": []}
+                adapters._failure_hint(result)
+                self.assertEqual(result["failure_category"], "network")
+
+    def test_recovered_structured_error_does_not_override_later_success(self):
+        for padding in ([], [json.dumps({"type": "item.completed", "text": "x" * 1024})] * 100):
+            result = {"returncode": 0, "stderr": "", "diagnostics": [], "stdout": '\n'.join([
+                json.dumps({"type": "error", "message": "Connection refused"}),
+                *padding,
+                json.dumps({"type": "turn.completed", "usage": {}}),
+            ])}
+            adapters._failure_hint(result)
+            self.assertIsNone(result["failure_category"])
+            self.assertEqual(result["diagnostics"], [])
 
 
 if __name__ == "__main__":

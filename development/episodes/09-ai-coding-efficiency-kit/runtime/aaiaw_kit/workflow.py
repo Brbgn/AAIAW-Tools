@@ -82,6 +82,9 @@ def _receipt(project: Path, directory: Path, task: dict, client: str, role: str,
         "timed_out": bool(execution.get("timed_out")),
         "output_limited": bool(execution.get("output_limited")),
         "elapsed_ms": execution.get("elapsed_ms"),
+        "failure_category": execution.get("failure_category"),
+        "stdout_bytes": execution.get("stdout_bytes"),
+        "stderr_bytes": execution.get("stderr_bytes"),
         "usage": usage, "diagnostics": list(dict.fromkeys(diagnostics)),
     }
     write_receipt(directory / f"{role}-{ordinal}.json", result)

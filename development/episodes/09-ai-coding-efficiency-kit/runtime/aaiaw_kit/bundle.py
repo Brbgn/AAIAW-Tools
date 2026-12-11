@@ -13,7 +13,9 @@ from .core import PACKAGE_ROOT, KitError, canonical_client, policy
 def validate_skill(content: bytes, name: str) -> None:
     """Validate the deliberately small YAML form authored by this package."""
     try:
-        text = content.decode("utf-8")
+        # Git commonly checks text out with CRLF on Windows. Validate the same
+        # authored metadata without changing the bytes the installer owns.
+        text = content.decode("utf-8").replace("\r\n", "\n")
         header, body = text.split("\n---\n", 1)
         lines = header.splitlines()
         if lines[:2] != ["---", f"name: {name}"] or len(lines) != 3:

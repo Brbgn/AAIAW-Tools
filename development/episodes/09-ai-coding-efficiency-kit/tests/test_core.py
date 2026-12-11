@@ -15,7 +15,9 @@ from aaiaw_kit.core import KitError, parse_json, write_receipt
 class CoreBoundaryTests(unittest.TestCase):
     def test_authored_skills_use_valid_quoted_yaml_metadata(self):
         for name in ("aaiaw-work", "aaiaw-advice"):
-            validate_skill((ROOT / "skills" / name / "SKILL.md").read_bytes(), name)
+            content = (ROOT / "skills" / name / "SKILL.md").read_bytes().replace(b"\r\n", b"\n")
+            validate_skill(content, name)
+            validate_skill(content.replace(b"\n", b"\r\n"), name)
         bad = b"---\nname: aaiaw-work\ndescription: A workflow: with an ambiguous colon\n---\nBody\n"
         with self.assertRaises(KitError):
             validate_skill(bad, "aaiaw-work")
