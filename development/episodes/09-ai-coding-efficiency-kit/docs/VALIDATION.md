@@ -12,6 +12,8 @@ On December 11, 2026, the final local suite contained 154 tests: 152 passed on L
 
 The first Windows CI run exposed CRLF skill parsing, a Linux-only mock without a platform guard, and a newline-dependent preservation assertion. The fixes accept Windows line endings, preserve the original installed bytes, and keep the actual Windows process-lifetime tests enabled. Both compact skills also passed the skill validator.
 
+A subsequent run exercised the workflow and exposed Windows short-path aliases in temporary directories. The project-boundary comparison now resolves both paths after checking for links, so equivalent paths are accepted without relaxing containment. The byte-count fixture writes explicit bytes to avoid automatic Windows newline conversion. These failures and fixes remain visible in the PR check history.
+
 ## Client and platform status
 
 | Surface | Evidence |

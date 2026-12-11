@@ -604,7 +604,7 @@ class AdapterTests(unittest.TestCase):
                          "managed lifetime platform")
     def test_failed_execution_keeps_counts_and_fixed_hint_without_excerpt(self):
         stderr = "error sending request: https://private.invalid/fictional-secret\n"
-        code = "import sys; sys.stderr.write(" + repr(stderr) + "); sys.exit(7)"
+        code = "import sys; sys.stderr.buffer.write(" + repr(stderr.encode("utf-8")) + "); sys.exit(7)"
         result = adapters._execute([sys.executable, "-c", code], cwd=self.root,
                                    env=dict(os.environ), timeout=3)
         self.assertEqual(result["returncode"], 7)

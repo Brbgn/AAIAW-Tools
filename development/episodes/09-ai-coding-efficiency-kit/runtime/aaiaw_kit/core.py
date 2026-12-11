@@ -121,7 +121,9 @@ def contained_path(root: Path, relative: str, *, must_exist: bool = True) -> Pat
         ):
             raise KitError("Linked paths are outside the evidence and receipt boundary.")
     try:
-        target.resolve().relative_to(root)
+        # Windows temporary directories can use an 8.3 alias for an existing
+        # parent. Compare both canonical paths after the link checks above.
+        target.resolve().relative_to(root.resolve())
     except ValueError as error:
         raise KitError("A path leaves the project boundary.") from error
     if must_exist and not target.is_file():
