@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs=' 'sha256-unidV8koVT/7fZyHOpdjc42cOE6Eg88KjIlRGdwLybg='; style-src 'self' 'sha256-A2BeKLQgJ07idCcxG16Iyo20+4OoCnWgdSmY0UM6nIg=' 'sha256-BlEhRUnC31Povqm7lFJWuu7FNHWs+OoxsK3uVFW2g98='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs=' 'sha256-tlqwKEuCAYMTjd081QYfJvrD9ng4H6ASODFP3tvm5Vo='; style-src 'self' 'sha256-A2BeKLQgJ07idCcxG16Iyo20+4OoCnWgdSmY0UM6nIg=' 'sha256-T9SVUpktgLjaDGe6aL2LlYbqWMBZEPkZESmAVnkAWKY='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="description" content="Project a daily work queue, compare completion plans, and see which known deadlines are at risk. An offline Actual AI at Work tool.">
 <title>How Long Until We Catch Up? | AAIAW #08</title>
 <!-- BEGIN AAIAW APPEARANCE -->
@@ -140,7 +140,8 @@ figure{margin:12px 0 18px}.chart-frame{width:100%;max-width:760px;background:var
 .skip-link{position:absolute;top:8px;left:8px;transform:translateY(-200%);z-index:10;background:var(--aa-surface);padding:8px}.skip-link:focus{transform:none}
 @media(max-width:600px){.entry{grid-template-columns:repeat(2,minmax(0,1fr));padding:9px;background:var(--aa-bg);border:1px solid var(--aa-border);border-radius:10px}.entry .day-label{grid-column:1/-1}.comparison{grid-template-columns:1fr}.herofoot button{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
-@media print{.aa-masthead,#buttons,#planner,#copy-brief,.skip-link{display:none!important}.results-wrap{overflow:visible}.results{min-width:0}.panel{break-inside:avoid}body,main,.panel{background:white!important;color:black!important}}
+#print-brief{display:none} [aria-invalid="true"]{outline:2px solid var(--aa-danger);outline-offset:1px}
+@media print{.aa-masthead,#buttons,#planner,#copy-brief,#copy-status,#brief,label[for="brief"],.skip-link{display:none!important}#print-brief{display:block;white-space:pre-wrap;overflow-wrap:anywhere}.results-wrap{overflow:visible}.results{min-width:0}body,main,.panel{background:white!important;color:black!important}}
 </style>
 </head>
 <body>
@@ -150,7 +151,7 @@ figure{margin:12px 0 18px}.chart-frame{width:100%;max-width:760px;background:var
 <!-- END AAIAW MASTHEAD -->
 </header>
 <main id="main" tabindex="-1">
-<header><span class="tag">Episode 08 · v0.1.2</span> <span class="pill">Early public preview</span></header>
+<header><span class="tag">Episode 08 · v1.0.0</span> <span class="pill">Stable release</span></header>
 <section class="hero">
 <h1>How Long Until We Catch Up?</h1>
 <p>Enter the work already waiting, what will arrive, and how much the team can finish. See what carries forward and whether changing capacity helps.</p>
@@ -195,14 +196,14 @@ figure{margin:12px 0 18px}.chart-frame{width:100%;max-width:760px;background:var
 <div id="tables"></div>
 <p class="small"><a href="#opening">Back to inputs</a></p>
 <details><summary>How to read these numbers</summary>
-<p class="small">First zero backlog is the first day that closes with nothing waiting. New arrivals can reopen the queue. End backlog is the amount still waiting on the last day entered. No forecast is made beyond those days.</p>
+<p class="small">First zero backlog is the first day that closes with nothing waiting. New arrivals can reopen the queue. End backlog is the amount still waiting on the last day entered. “Zero through last day, from” is the first day after which every listed day closes at zero. No forecast is made beyond those days.</p>
 <p class="small">Newly overdue counts work left incomplete at the end of its known due day, once per item. Open overdue counts work still waiting after its deadline, including any items already overdue at the start. Unknown deadlines are never counted as on time or late. The result is a scenario, not an SLA prediction or staffing schedule.</p>
 </details>
 </section>
 <section class="panel" id="handoff" aria-labelledby="brief-title" hidden>
 <h2 id="brief-title">Decision brief</h2>
 <p class="muted small">Share the numbers and the assumption behind them. Review before sharing.</p>
-<label for="brief" class="field">Selectable summary</label><textarea id="brief" readonly></textarea>
+<label for="brief" class="field">Selectable summary</label><textarea id="brief" readonly></textarea><p id="print-brief"></p>
 <button type="button" id="copy-brief">Copy brief</button><p id="copy-status" role="status" class="help"></p>
 </section>
 <footer>Use fictional examples or approved team totals. There is no file upload, account, AI call, or automatic saving of plan data. The shared theme switch saves only its display preference when the browser permits.</footer>
@@ -216,44 +217,50 @@ var CatchUp;
     CatchUp.MAX_ITEMS = 999999;
     CatchUp.MAX_BUCKETS = 100;
     const quantity = (n) => Number.isSafeInteger(n) && n >= 0 && n <= CatchUp.MAX_ITEMS;
-    function validate(plan) {
+    function validationIssue(plan) {
+        const issue = (message, field) => ({ message, field });
         if (!quantity(plan.opening))
-            return 'Opening backlog must be a whole number from 0 to 999,999.';
+            return issue('Opening backlog must be a whole number from 0 to 999,999.', 'opening');
         if (!plan.days.length || plan.days.length > CatchUp.MAX_DAYS)
-            return 'Enter between 1 and 21 days.';
+            return issue('Enter between 1 and 21 days.');
         const hasB = plan.days[0].capacityB !== undefined;
         const labels = new Set();
         for (const [i, day] of plan.days.entries()) {
             if (!day.label.trim() || day.label.length > 24)
-                return 'Give Day ' + (i + 1) + ' a label of 1–24 characters.';
+                return issue('Give Day ' + (i + 1) + ' a label of 1–24 characters.', 'label-' + (i + 1));
             const label = day.label.trim().toLowerCase();
             if (labels.has(label))
-                return 'Give each day a different label.';
+                return issue('Give each day a different label.', 'label-' + (i + 1));
             labels.add(label);
-            if (!quantity(day.arrivals) || !quantity(day.capacityA) ||
-                (hasB ? day.capacityB === undefined || !quantity(day.capacityB) : day.capacityB !== undefined))
-                return 'Check arrivals and completion capacity for Day ' + (i + 1) + '. Use whole numbers from 0 to 999,999.';
+            const invalid = !quantity(day.arrivals) ? 'arrivals' : !quantity(day.capacityA) ? 'a' :
+                (hasB ? day.capacityB === undefined || !quantity(day.capacityB) : day.capacityB !== undefined) ? 'b' : null;
+            if (invalid) {
+                const name = invalid === 'arrivals' ? 'arrivals' : invalid === 'a' ? (hasB ? 'capacity A' : 'capacity') : 'capacity B';
+                return issue('Day ' + (i + 1) + ' ' + name + ' must be a whole number from 0 to 999,999.', invalid + '-' + (i + 1));
+            }
         }
         if (!plan.deadlines)
             return null;
         if (plan.buckets.length > CatchUp.MAX_BUCKETS)
-            return 'Use no more than 100 deadline groups.';
+            return issue('Use no more than 100 deadline groups.');
         const remaining = [plan.opening, ...plan.days.map(d => d.arrivals)];
         for (const [i, b] of plan.buckets.entries()) {
             const prefix = 'Deadline group ' + (i + 1) + ': ';
             if (!Number.isInteger(b.source) || b.source < 0 || b.source > plan.days.length)
-                return prefix + 'choose an existing work source.';
+                return issue(prefix + 'choose an existing work source.', 'source-' + (i + 1));
             if (b.due !== 'later' && (!Number.isInteger(b.due) || b.due < b.source || b.due > plan.days.length))
-                return prefix + 'choose a deadline on or after the arrival day, or After the last day.';
+                return issue(prefix + 'choose a deadline on or after the arrival day, or After the last day.', 'due-' + (i + 1));
             if (!quantity(b.count) || b.count === 0)
-                return prefix + 'enter a positive whole number of items.';
+                return issue(prefix + 'enter a positive whole number of items.', 'count-' + (i + 1));
             remaining[b.source] -= b.count;
             if (remaining[b.source] < 0)
-                return prefix + 'the allocated items exceed ' +
-                    (b.source === 0 ? 'the opening backlog.' : 'arrivals for ' + plan.days[b.source - 1].label.trim() + '.');
+                return issue(prefix + 'the allocated items exceed ' +
+                    (b.source === 0 ? 'the opening backlog.' : 'arrivals for ' + plan.days[b.source - 1].label.trim() + '.'), 'count-' + (i + 1));
         }
         return null;
     }
+    CatchUp.validationIssue = validationIssue;
+    function validate(plan) { return validationIssue(plan)?.message ?? null; }
     CatchUp.validate = validate;
     function project(plan, alternative = false) {
         const issue = validate(plan);
@@ -323,7 +330,7 @@ var CatchUp;
             node.className = cls;
         return node;
     }
-    const form = element('planner'), opening = element('opening'), alternative = element('use-alternative'), useDeadlines = element('use-deadlines'), daysNode = element('days'), bucketsNode = element('buckets'), deadlinesNode = element('deadlines'), results = element('results'), handoff = element('handoff'), error = element('error'), status = element('status'), brief = element('brief'), copyStatus = element('copy-status'), addDay = element('add-day'), removeDay = element('remove-day'), addBucket = element('add-bucket'), editorMode = element('mode-label');
+    const form = element('planner'), opening = element('opening'), alternative = element('use-alternative'), useDeadlines = element('use-deadlines'), daysNode = element('days'), bucketsNode = element('buckets'), deadlinesNode = element('deadlines'), results = element('results'), handoff = element('handoff'), error = element('error'), status = element('status'), brief = element('brief'), printBrief = element('print-brief'), copyStatus = element('copy-status'), addDay = element('add-day'), removeDay = element('remove-day'), addBucket = element('add-bucket'), editorMode = element('mode-label');
     const int = (text) => /^\d{1,6}$/.test(text.trim()) ? Number(text) : NaN;
     const format = (n) => n.toLocaleString('en-US');
     const blankDay = (number) => ({ label: 'Day ' + number, arrivals: '0', a: '0', b: '0' });
@@ -342,6 +349,11 @@ var CatchUp;
         handoff.hidden = true;
         brief.value = '';
         copyStatus.textContent = '';
+        printBrief.textContent = '';
+        for (const control of Array.from(form.querySelectorAll('[aria-invalid="true"]'))) {
+            control.removeAttribute('aria-invalid');
+            control.removeAttribute('aria-describedby');
+        }
         error.hidden = true;
         error.textContent = '';
         status.textContent = message;
@@ -431,13 +443,20 @@ var CatchUp;
             return;
         const labels = draft.days.map((_, i) => [String(i + 1), dayOption(i)]);
         const sources = [['0', 'Opening backlog'], ...labels.map(([key, label]) => [key, label + ' arrivals'])];
-        const due = [['0', 'Already overdue at start'], ...labels, ['later', 'After the last day']];
+        const allDue = [['0', 'Already overdue at start'], ...labels, ['later', 'After the last day']];
+        const needsDue = ([key], source) => key === 'later' || Number(key) >= Number(source);
         draft.buckets.forEach((bucket, i) => {
             const block = tag('div', undefined, 'entry allocation'), n = i + 1;
             const remove = tag('button', 'Remove group ' + n);
             remove.type = 'button';
             remove.addEventListener('click', () => { draft.buckets.splice(i, 1); edit(); renderBuckets(); (document.getElementById('source-' + n) ?? document.getElementById('source-' + i) ?? addBucket).focus(); });
-            block.append(field('Group ' + n + ' work source', selection('source-' + n, bucket.source, sources, v => { bucket.source = v; })), field('Group ' + n + ' due', selection('due-' + n, bucket.due, due, v => { bucket.due = v; })), field('Group ' + n + ' items', input('count-' + n, bucket.count, true, v => { bucket.count = v; })), remove);
+            block.append(field('Group ' + n + ' work source', selection('source-' + n, bucket.source, sources, v => {
+                bucket.source = v;
+                if (bucket.due !== 'later' && Number(bucket.due) < Number(v))
+                    bucket.due = '';
+                renderBuckets();
+                element(bucket.due ? 'source-' + n : 'due-' + n).focus();
+            })), field('Group ' + n + ' due', selection('due-' + n, bucket.due, [['', 'Choose a due day'], ...allDue.filter(option => needsDue(option, bucket.source))], v => { bucket.due = v; })), field('Group ' + n + ' items', input('count-' + n, bucket.count, true, v => { bucket.count = v; })), remove);
             bucketsNode.append(block);
         });
         addBucket.disabled = draft.buckets.length >= CatchUp.MAX_BUCKETS;
@@ -460,11 +479,23 @@ var CatchUp;
     function reopened(p) {
         return p.firstZero === null ? undefined : p.results.slice(p.firstZero + 1).find(d => d.remaining > 0);
     }
+    function staysClear(p) {
+        let i = p.results.length - 1;
+        if (p.results[i].remaining !== 0)
+            return null;
+        while (i > 0 && p.results[i - 1].remaining === 0)
+            i--;
+        return i;
+    }
+    function sustained(p) {
+        const i = staysClear(p);
+        return i === null ? 'Not within listed days' : p.results[i].label;
+    }
     function unused(p) { return p.results.reduce((n, d) => n + d.unused, 0); }
     function card(name, p, track) {
         const outer = tag('article', undefined, 'result-card');
         const dl = tag('dl');
-        const metrics = [['First zero backlog', zero(p)], ['End backlog', format(p.remaining)], ['Unused capacity across days', format(unused(p))]];
+        const metrics = [['First zero backlog (end of day)', zero(p)], ['End backlog', format(p.remaining)], ['Zero through last day, from', sustained(p)], ['Unused capacity across days', format(unused(p))]];
         if (track)
             metrics.push(['Newly overdue (known)', format(p.newlyOverdue)], ['Open overdue at end', format(p.openOverdue)], ['Undated at end', format(p.unknown)]);
         for (const [label, value] of metrics) {
@@ -539,18 +570,37 @@ var CatchUp;
         const reopening = reopened(p);
         const capacity = p.results.reduce((n, d) => n + d.capacity, 0);
         return name + ': capacity ' + format(capacity) + ' items; first end-of-day zero ' + zero(p) + '; ends with ' + format(p.remaining) + ' waiting. Unused capacity across days: ' + format(unused(p)) + ' items.' +
-            (reopening ? ' The queue builds up again on ' + reopening.label + '.' : '') +
+            (reopening ? ' The queue builds up again on ' + reopening.label + '.' : '') + ' Zero through last day, from: ' + sustained(p) + '.' +
             (track ? ' Known newly overdue: ' + format(p.newlyOverdue) + '; open overdue at end: ' + format(p.openOverdue) + '.' : '');
     }
+    function compare(a, b, track) {
+        const difference = (av, bv, metric, same) => av === bv ? same :
+            (av < bv ? 'Plan A' : 'Plan B') + ' has ' + format(Math.abs(av - bv)) + ' fewer ' + metric + '.';
+        const sa = staysClear(a), sb = staysClear(b);
+        const clear = sa === sb ? (sa === null ? 'Neither plan stays clear through the last day.' : 'Both plans stay clear from ' + sustained(a) + '.') :
+            (sa !== null && (sb === null || sa < sb) ? 'Plan A stays clear from ' + sustained(a) : 'Plan B stays clear from ' + sustained(b)) +
+                (sa === null || sb === null ? '; the other plan still has work waiting at the end.' : ' and stays clear sooner.');
+        return [
+            difference(a.remaining, b.remaining, 'items waiting at the end', 'Both plans finish with the same backlog.'),
+            difference(unused(a), unused(b), 'unused slots', 'Both plans have the same unused capacity.'),
+            clear,
+            track ? difference(a.newlyOverdue, b.newlyOverdue, 'modeled new misses', 'Both plans have the same modeled new misses.') : ''
+        ].filter(Boolean).join(' ');
+    }
     function calculate(focus) {
-        const plan = snapshot(), issue = CatchUp.validate(plan);
+        const plan = snapshot(), issue = CatchUp.validationIssue(plan);
         hideOutput('');
         if (issue) {
-            error.textContent = issue;
+            error.textContent = issue.message;
             error.hidden = false;
+            const control = issue.field ? document.getElementById(issue.field) : null;
+            if (control) {
+                control.setAttribute('aria-invalid', 'true');
+                control.setAttribute('aria-describedby', 'error');
+            }
             if (focus) {
                 error.tabIndex = -1;
-                error.focus();
+                (control ?? error).focus();
             }
             return;
         }
@@ -566,8 +616,7 @@ var CatchUp;
         element('cards').replaceChildren(card('Plan A', a, track), ...(b ? [card('Plan B', b, track)] : []));
         drawChart(a, b, plan.opening);
         element('tables').replaceChildren(table('Plan A', a, track), ...(b ? [table('Plan B', b, track)] : []));
-        const comparison = !b ? '' : a.remaining === b.remaining && track && a.newlyOverdue !== b.newlyOverdue ?
-            'Both plans finish with the same backlog. ' + (a.newlyOverdue < b.newlyOverdue ? 'Plan A' : 'Plan B') + ' has ' + format(Math.abs(a.newlyOverdue - b.newlyOverdue)) + ' fewer modeled new misses.' : '';
+        const comparison = b ? compare(a, b, track) : '';
         element('comparison-note').textContent = comparison;
         element('comparison-note').hidden = !comparison;
         brief.value = ['How Long Until We Catch Up? · Queue projection', 'Horizon: ' + plan.days[0].label + ' to ' + plan.days[plan.days.length - 1].label + ' (' + plan.days.length + ' days).',
@@ -575,6 +624,7 @@ var CatchUp;
             line('Plan A', a, track), b ? line('Plan B', b, track) : '', comparison, method,
             'Assumes same-day arrivals before completions, no carryover of unused capacity' + (track ? ', and earlier known due dates first.' : '.'),
             'Decision to confirm: are these arrival and completion assumptions realistic for the listed days?'].filter(Boolean).join('\n');
+        printBrief.textContent = brief.value;
         results.hidden = false;
         handoff.hidden = false;
         status.textContent = 'Projection updated.';
