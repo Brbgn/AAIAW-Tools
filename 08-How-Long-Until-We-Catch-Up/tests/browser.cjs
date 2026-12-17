@@ -61,13 +61,16 @@ test('Episode 08: explicit validation and no retargeting on horizon edits',()=>w
   assert.match(await page.locator('#error').textContent(),/Opening backlog must be a whole number/);
   await page.locator('#opening').fill('60');
   assert.equal(await page.locator('#due-3 option[value="0"]').count(),0);
+  await page.locator('#source-1').focus();
   await page.locator('#source-1').selectOption('2');
   assert.equal(await page.locator('#due-1').inputValue(),'');
   assert.equal(await page.locator('#due-1 option[value="1"]').count(),0);
-  assert.equal(await page.locator('#due-1').evaluate(el=>document.activeElement===el),true);
+  assert.equal(await page.locator('#source-1').evaluate(el=>document.activeElement===el),true);
+  assert.match(await page.locator('#status').textContent(),/deadline cleared/);
   await page.getByRole('button',{name:'Calculate projection',exact:true}).click();
   assert.match(await page.locator('#error').textContent(),/on or after the arrival day/);
   assert.equal(await page.locator('#due-1').getAttribute('aria-invalid'),'true');
+  assert.equal(await page.locator('#due-1').evaluate(el=>document.activeElement===el),true);
   await page.locator('#due-1').selectOption('2');
   assert.equal(await page.locator('#due-1').getAttribute('aria-invalid'),null);
   page.once('dialog',d=>d.dismiss());

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs=' 'sha256-tlqwKEuCAYMTjd081QYfJvrD9ng4H6ASODFP3tvm5Vo='; style-src 'self' 'sha256-A2BeKLQgJ07idCcxG16Iyo20+4OoCnWgdSmY0UM6nIg=' 'sha256-T9SVUpktgLjaDGe6aL2LlYbqWMBZEPkZESmAVnkAWKY='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qIHPnWros7NMq1fQOmbQUoFXcYrmcAtQbTDaRfCM7vs=' 'sha256-C4PceEiZRYzTmWQQuwh0w39N/RKIF19yikAKFdGsI7I='; style-src 'self' 'sha256-A2BeKLQgJ07idCcxG16Iyo20+4OoCnWgdSmY0UM6nIg=' 'sha256-T9SVUpktgLjaDGe6aL2LlYbqWMBZEPkZESmAVnkAWKY='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="description" content="Project a daily work queue, compare completion plans, and see which known deadlines are at risk. An offline Actual AI at Work tool.">
 <title>How Long Until We Catch Up? | AAIAW #08</title>
 <!-- BEGIN AAIAW APPEARANCE -->
@@ -384,7 +384,7 @@ var CatchUp;
             control.append(o);
         }
         control.value = value;
-        control.addEventListener('change', () => { write(control.value); edit(); updateAllocation(); });
+        control.addEventListener('change', () => { edit(); write(control.value); updateAllocation(); });
         return control;
     }
     function updateAllocation() {
@@ -450,13 +450,17 @@ var CatchUp;
             const remove = tag('button', 'Remove group ' + n);
             remove.type = 'button';
             remove.addEventListener('click', () => { draft.buckets.splice(i, 1); edit(); renderBuckets(); (document.getElementById('source-' + n) ?? document.getElementById('source-' + i) ?? addBucket).focus(); });
+            const makeDue = () => selection('due-' + n, bucket.due, [['', 'Choose a due day'], ...allDue.filter(option => needsDue(option, bucket.source))], v => { bucket.due = v; });
             block.append(field('Group ' + n + ' work source', selection('source-' + n, bucket.source, sources, v => {
                 bucket.source = v;
-                if (bucket.due !== 'later' && Number(bucket.due) < Number(v))
+                const dueChanged = bucket.due !== '' && bucket.due !== 'later' && Number(bucket.due) < Number(v);
+                if (dueChanged)
                     bucket.due = '';
-                renderBuckets();
-                element(bucket.due ? 'source-' + n : 'due-' + n).focus();
-            })), field('Group ' + n + ' due', selection('due-' + n, bucket.due, [['', 'Choose a due day'], ...allDue.filter(option => needsDue(option, bucket.source))], v => { bucket.due = v; })), field('Group ' + n + ' items', input('count-' + n, bucket.count, true, v => { bucket.count = v; })), remove);
+                const current = element('due-' + n);
+                current.replaceWith(makeDue());
+                if (dueChanged)
+                    status.textContent = 'Group ' + n + ': deadline cleared. Choose a new due day.';
+            })), field('Group ' + n + ' due', makeDue()), field('Group ' + n + ' items', input('count-' + n, bucket.count, true, v => { bucket.count = v; })), remove);
             bucketsNode.append(block);
         });
         addBucket.disabled = draft.buckets.length >= CatchUp.MAX_BUCKETS;

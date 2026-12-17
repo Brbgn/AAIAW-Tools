@@ -58,7 +58,7 @@
     const control=tag('select');control.id=id;
     for(const [key,name] of options){const o=tag('option',name);o.value=key;control.append(o);}
     control.value=value;
-    control.addEventListener('change',()=>{write(control.value);edit();updateAllocation();});
+    control.addEventListener('change',()=>{edit();write(control.value);updateAllocation();});
     return control;
   }
   function updateAllocation() {
@@ -121,15 +121,18 @@
       const block=tag('div',undefined,'entry allocation'), n=i+1;
       const remove=tag('button','Remove group '+n);remove.type='button';
       remove.addEventListener('click',()=>{draft.buckets.splice(i,1);edit();renderBuckets();(document.getElementById('source-'+n)??document.getElementById('source-'+i)??addBucket).focus();});
+      const makeDue=()=>selection('due-'+n,bucket.due,
+        [['','Choose a due day'],...allDue.filter(option=>needsDue(option,bucket.source))],v=>{bucket.due=v;});
       block.append(
         field('Group '+n+' work source',selection('source-'+n,bucket.source,sources,v=>{
           bucket.source=v;
-          if(bucket.due!=='later' && Number(bucket.due)<Number(v))bucket.due='';
-          renderBuckets();
-          element(bucket.due?'source-'+n:'due-'+n).focus();
+          const dueChanged=bucket.due!=='' && bucket.due!=='later' && Number(bucket.due)<Number(v);
+          if(dueChanged)bucket.due='';
+          const current=element('due-'+n);
+          current.replaceWith(makeDue());
+          if(dueChanged)status.textContent='Group '+n+': deadline cleared. Choose a new due day.';
         })),
-        field('Group '+n+' due',selection('due-'+n,bucket.due,
-          [ ['','Choose a due day'],...allDue.filter(option=>needsDue(option,bucket.source)) ],v=>{bucket.due=v;})),
+        field('Group '+n+' due',makeDue()),
         field('Group '+n+' items',input('count-'+n,bucket.count,true,v=>{bucket.count=v;})),remove);
       bucketsNode.append(block);
     });
