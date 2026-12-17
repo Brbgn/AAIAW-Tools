@@ -23,13 +23,14 @@ figure{margin:12px 0 18px}.chart-frame{width:100%;max-width:760px;background:var
 .skip-link{position:absolute;top:8px;left:8px;transform:translateY(-200%);z-index:10;background:var(--aa-surface);padding:8px}.skip-link:focus{transform:none}
 @media(max-width:600px){.entry{grid-template-columns:repeat(2,minmax(0,1fr));padding:9px;background:var(--aa-bg);border:1px solid var(--aa-border);border-radius:10px}.entry .day-label{grid-column:1/-1}.comparison{grid-template-columns:1fr}.herofoot button{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
-@media print{.aa-masthead,#buttons,#planner,#copy-brief,.skip-link{display:none!important}.results-wrap{overflow:visible}.results{min-width:0}.panel{break-inside:avoid}body,main,.panel{background:white!important;color:black!important}}
+#print-brief{display:none} [aria-invalid="true"]{outline:2px solid var(--aa-danger);outline-offset:1px}
+@media print{.aa-masthead,#buttons,#planner,#copy-brief,#copy-status,#brief,label[for="brief"],.skip-link{display:none!important}#print-brief{display:block;white-space:pre-wrap;overflow-wrap:anywhere}.results-wrap{overflow:visible}.results{min-width:0}body,main,.panel{background:white!important;color:black!important}}
 </style>
 </head>
 <body>
 <header><a class="skip-link" href="#main">Skip to content</a></header>
 <main id="main" tabindex="-1">
-<header><span class="tag">Episode 08 · v0.1.2</span> <span class="pill">Early public preview</span></header>
+<header><span class="tag">Episode 08 · v1.0.0</span> <span class="pill">Stable release</span></header>
 <section class="hero">
 <h1>How Long Until We Catch Up?</h1>
 <p>Enter the work already waiting, what will arrive, and how much the team can finish. See what carries forward and whether changing capacity helps.</p>
@@ -74,14 +75,14 @@ figure{margin:12px 0 18px}.chart-frame{width:100%;max-width:760px;background:var
 <div id="tables"></div>
 <p class="small"><a href="#opening">Back to inputs</a></p>
 <details><summary>How to read these numbers</summary>
-<p class="small">First zero backlog is the first day that closes with nothing waiting. New arrivals can reopen the queue. End backlog is the amount still waiting on the last day entered. No forecast is made beyond those days.</p>
+<p class="small">First zero backlog is the first day that closes with nothing waiting. New arrivals can reopen the queue. End backlog is the amount still waiting on the last day entered. “Zero through last day, from” is the first day after which every listed day closes at zero. No forecast is made beyond those days.</p>
 <p class="small">Newly overdue counts work left incomplete at the end of its known due day, once per item. Open overdue counts work still waiting after its deadline, including any items already overdue at the start. Unknown deadlines are never counted as on time or late. The result is a scenario, not an SLA prediction or staffing schedule.</p>
 </details>
 </section>
 <section class="panel" id="handoff" aria-labelledby="brief-title" hidden>
 <h2 id="brief-title">Decision brief</h2>
 <p class="muted small">Share the numbers and the assumption behind them. Review before sharing.</p>
-<label for="brief" class="field">Selectable summary</label><textarea id="brief" readonly></textarea>
+<label for="brief" class="field">Selectable summary</label><textarea id="brief" readonly></textarea><p id="print-brief"></p>
 <button type="button" id="copy-brief">Copy brief</button><p id="copy-status" role="status" class="help"></p>
 </section>
 <footer>Use fictional examples or approved team totals. There is no file upload, account, AI call, or automatic saving of plan data. The shared theme switch saves only its display preference when the browser permits.</footer>

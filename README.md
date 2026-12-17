@@ -31,9 +31,9 @@ The versions below are for the online tools. Offline files come from the [latest
 <!-- BEGIN APP_DETAILS -->
 ## AAIAW #08: How Long Until We Catch Up?
 
-Backlog planning · v0.1.2 · **Early public preview**
+Backlog planning · v1.0.0
 
-Project a daily work queue and compare two capacity plans. See when the backlog first clears and which known deadlines are missed.
+Project a daily work queue and compare two capacity plans. See when backlogs clear and stay clear, compare unused capacity, and check known missed deadlines.
 
 **[Open online](https://brbgn.github.io/AAIAW-Tools/08-How-Long-Until-We-Catch-Up/)** · [Guide and examples](08-How-Long-Until-We-Catch-Up/README.md) · [Download HTML](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/How-Long-Until-We-Catch-Up.html) · [Download ZIP](https://github.com/Brbgn/AAIAW-Tools/releases/latest/download/How-Long-Until-We-Catch-Up.zip)
 

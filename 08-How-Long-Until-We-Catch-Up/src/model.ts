@@ -14,36 +14,42 @@ namespace CatchUp {
   type QueueItem = { due: number; count: number };
   const quantity = (n: number) => Number.isSafeInteger(n) && n >= 0 && n <= MAX_ITEMS;
 
-  export function validate(plan: Plan): string | null {
-    if (!quantity(plan.opening)) return 'Opening backlog must be a whole number from 0 to 999,999.';
-    if (!plan.days.length || plan.days.length > MAX_DAYS) return 'Enter between 1 and 21 days.';
+  export function validationIssue(plan: Plan): {message:string; field?:string} | null {
+    const issue = (message:string,field?:string) => ({message,field});
+    if (!quantity(plan.opening)) return issue('Opening backlog must be a whole number from 0 to 999,999.','opening');
+    if (!plan.days.length || plan.days.length > MAX_DAYS) return issue('Enter between 1 and 21 days.');
     const hasB = plan.days[0].capacityB !== undefined;
     const labels = new Set<string>();
     for (const [i, day] of plan.days.entries()) {
-      if (!day.label.trim() || day.label.length > 24) return 'Give Day ' + (i + 1) + ' a label of 1–24 characters.';
+      if (!day.label.trim() || day.label.length > 24) return issue('Give Day ' + (i + 1) + ' a label of 1–24 characters.','label-'+(i+1));
       const label = day.label.trim().toLowerCase();
-      if (labels.has(label)) return 'Give each day a different label.';
+      if (labels.has(label)) return issue('Give each day a different label.','label-'+(i+1));
       labels.add(label);
-      if (!quantity(day.arrivals) || !quantity(day.capacityA) ||
-          (hasB ? day.capacityB === undefined || !quantity(day.capacityB) : day.capacityB !== undefined))
-        return 'Check arrivals and completion capacity for Day ' + (i + 1) + '. Use whole numbers from 0 to 999,999.';
+      const invalid = !quantity(day.arrivals) ? 'arrivals' : !quantity(day.capacityA) ? 'a' :
+        (hasB ? day.capacityB === undefined || !quantity(day.capacityB) : day.capacityB !== undefined) ? 'b' : null;
+      if (invalid) {
+        const name = invalid === 'arrivals' ? 'arrivals' : invalid === 'a' ? (hasB?'capacity A':'capacity') : 'capacity B';
+        return issue('Day '+(i+1)+' '+name+' must be a whole number from 0 to 999,999.',invalid+'-'+(i+1));
+      }
     }
     if (!plan.deadlines) return null;
-    if (plan.buckets.length > MAX_BUCKETS) return 'Use no more than 100 deadline groups.';
+    if (plan.buckets.length > MAX_BUCKETS) return issue('Use no more than 100 deadline groups.');
     const remaining = [plan.opening, ...plan.days.map(d => d.arrivals)];
     for (const [i, b] of plan.buckets.entries()) {
       const prefix = 'Deadline group ' + (i + 1) + ': ';
       if (!Number.isInteger(b.source) || b.source < 0 || b.source > plan.days.length)
-        return prefix + 'choose an existing work source.';
+        return issue(prefix + 'choose an existing work source.','source-'+(i+1));
       if (b.due !== 'later' && (!Number.isInteger(b.due) || b.due < b.source || b.due > plan.days.length))
-        return prefix + 'choose a deadline on or after the arrival day, or After the last day.';
-      if (!quantity(b.count) || b.count === 0) return prefix + 'enter a positive whole number of items.';
+        return issue(prefix + 'choose a deadline on or after the arrival day, or After the last day.','due-'+(i+1));
+      if (!quantity(b.count) || b.count === 0) return issue(prefix + 'enter a positive whole number of items.','count-'+(i+1));
       remaining[b.source] -= b.count;
-      if (remaining[b.source] < 0) return prefix + 'the allocated items exceed ' +
-        (b.source === 0 ? 'the opening backlog.' : 'arrivals for ' + plan.days[b.source - 1].label.trim() + '.');
+      if (remaining[b.source] < 0) return issue(prefix + 'the allocated items exceed ' +
+        (b.source === 0 ? 'the opening backlog.' : 'arrivals for ' + plan.days[b.source - 1].label.trim() + '.'),'count-'+(i+1));
     }
     return null;
   }
+
+  export function validate(plan:Plan):string|null {return validationIssue(plan)?.message ?? null;}
 
   export function project(plan: Plan, alternative = false) {
     const issue = validate(plan);

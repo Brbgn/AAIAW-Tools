@@ -1,5 +1,10 @@
 # AAIAW changelog
 
+## Collection 1.10.0 · Backlog Planner 1.0
+
+- [Episode 08](../../08-How-Long-Until-We-Catch-Up/README.md) reaches 1.0.0 with clearer comparisons, sustained-clear results, accessible input corrections and full printed briefs.
+- Regenerate the catalog, offline snapshot and both existing formats of the planner download. Other tool and Core versions are unchanged.
+
 ## In development: Episode 09 Stage 2
 
 - Implement the [Simple source preview](../../development/episodes/09-ai-coding-efficiency-kit/README.md) with project-scoped installation, compact skills, focused optional advice, native-client adapters and numeric usage receipts.

@@ -1,5 +1,12 @@
 # How Long Until We Catch Up? changelog
 
+## 1.0.0
+
+- Show meaningful capacity-plan differences in backlog, unused capacity, sustained clearing and known misses.
+- Separate a temporary zero from the first end-of-day zero that lasts through the selected horizon.
+- Focus the field that needs correction and explain it; remove impossible due-day options without silently shifting deadlines.
+- Print the full decision brief. Queue calculations and no-auto-save behavior are unchanged.
+
 ## 0.1.2 · Early public preview
 
 - Adds an extractable ZIP alongside the original standalone HTML. The installed collection uses the same early-preview planner; the queue model and exports are unchanged.
