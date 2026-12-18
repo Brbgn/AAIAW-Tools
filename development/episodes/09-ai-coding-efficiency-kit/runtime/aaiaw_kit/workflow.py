@@ -7,7 +7,6 @@ import os
 import subprocess
 import sys
 import tempfile
-import time
 import uuid
 from pathlib import Path
 
@@ -15,7 +14,7 @@ from . import __version__
 from .accounting import AccountingError, normalize_trace
 from .adapters import probe_client, run_client
 from .core import (
-    PACKAGE_ROOT, KitError, canonical_client, contained_path, contracts,
+    PACKAGE_ROOT, KitError, canonical_client, contracts,
     extract_output, fingerprint, json_text, make_packet, parse_json, policy,
     private_directory, validate_task, write_receipt,
 )

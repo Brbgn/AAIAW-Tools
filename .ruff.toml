@@ -1,0 +1,5 @@
+# Keep the initial gate focused on Python correctness, not a style migration.
+target-version = "py311"
+
+[lint]
+select = ["E7", "E9", "F"]

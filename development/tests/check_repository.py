@@ -2,7 +2,6 @@
 import csv
 import json
 import re
-import sys
 import zipfile
 from collections import Counter
 from decimal import Decimal
