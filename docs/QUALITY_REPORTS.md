@@ -1,6 +1,10 @@
 # Quality reports
 
-The [quality workflow](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/quality.yml) runs a dependency audit, JavaScript lint checks, a formatting check, the registry consistency check and the starter test. It publishes an artifact named quality-reports, retained for seven days on PRs and fourteen days on main or manual runs. All mandatory quality tests continue on both PRs and main.
+The [quality workflow](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/quality.yml) runs a dependency audit, JavaScript and Python lint checks, a formatting check, the registry consistency check and the starter test. It publishes an artifact named quality-reports, retained for seven days on PRs and fourteen days on main or manual runs. All mandatory quality tests continue on both PRs and main.
+
+Ruff checks Python source for correctness using the explicit rules in [`.ruff.toml`](../.ruff.toml). To reproduce the check from the repository root, run `uvx --from ruff==0.17.6 ruff check .`, or run `ruff check .` with that version installed in a development environment. Ruff is not required by the downloadable tools or the Episode 09 runtime.
+
+[CodeQL](https://github.com/Brbgn/AAIAW-Tools/actions/workflows/codeql.yml) runs separate JavaScript/TypeScript and Python analyses on pull requests, pushes to main, and a weekly schedule. A successful scan means analysis completed, not that the source is guaranteed free of vulnerabilities.
 
 - Visual comparisons use the exact published release tag in each application's registry entry (v1.6.0 for Studio and Can We Cover It?, v1.1.0 for the other three tools). An app without a baseline produces a screenshot for manual review and is not reported as passing a pixel comparison. A pixel counts as changed if any RGB channel differs by more than 48; a changed fraction above 20% fails the check. Review screenshots for smaller unintended changes too. Update the registry baseline reference deliberately when an intentional redesign is approved.
 - Coverage is demo-path JavaScript source-range coverage from Chromium, not full statement, branch or all-workflow coverage. Bundled vendor code can affect the measurements; do not treat them as a release quality score.
