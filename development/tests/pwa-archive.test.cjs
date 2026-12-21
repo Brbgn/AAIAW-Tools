@@ -48,14 +48,24 @@ test('Published-candidate individual ZIP, HTML and collection launchers run from
   const collectionEntry = path.join(collection, 'index.html');
   await fileNavigate(collectionEntry);
   assert.equal(await page.locator('link[rel=manifest], #pwa-prepare').count(), 0, 'Extracted collection shell must not register a worker');
+  await page.getByRole('link', { name: 'Tutorials', exact: true }).click();
+  assert.equal(page.url(), pathToFileURL(path.join(collection, 'tutorials.html')).href);
   for (const app of apps) {
-    await fileNavigate(collectionEntry);
+    assert.equal(await page.getByRole('link', { name: 'Full guide (Markdown): ' + app.name, exact: true }).getAttribute('href'), app.guide);
+  }
+  await page.getByRole('link', { name: 'All tools', exact: true }).click();
+  assert.equal(page.url(), pathToFileURL(collectionEntry).href);
+  for (const app of apps) {
     await page.getByRole('link', { name: 'Open tool: ' + app.name, exact: true }).click();
     assert.equal(page.url(), pathToFileURL(path.join(collection, app.slug, 'index.html')).href);
     await steps(page, app.demo);
     await steps(page, app.smoke);
     assert.equal(await page.evaluate(() => Boolean(window.__aaiawUnexpectedRegistration)), false);
+    await page.getByRole('link', { name: 'All tools (offline)', exact: true }).click();
+    assert.equal(page.url(), pathToFileURL(collectionEntry).href);
+  }
 
+  for (const app of apps) {
     const archive = app.package === 'zip' ? app.asset : app.zip_asset;
     assert.ok(archive, 'App must have its individual ZIP: ' + app.name);
     const target = path.join(dir, 'episode-' + app.episode);
@@ -66,6 +76,8 @@ test('Published-candidate individual ZIP, HTML and collection launchers run from
       assert.equal(page.url(), pathToFileURL(path.join(target, app.slug, 'index.html')).href);
     } else {
       assert.deepEqual(await fs.readFile(path.join(target, 'index.html')), await fs.readFile(path.join(release, app.asset)));
+      assert.equal(await page.getByRole('link', { name: 'AAIAW tools (online)', exact: true }).getAttribute('href'),
+                   'https://brbgn.github.io/AAIAW-Tools/');
     }
     await steps(page, app.demo);
     await steps(page, app.smoke);

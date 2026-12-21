@@ -33,6 +33,7 @@
     ],
     "baseline": null,
     "package": "html",
+    "archive_resources": [],
     "smoke": [
       {
         "action": "assertCount",
@@ -77,6 +78,7 @@
     ],
     "baseline": "v1.6.0",
     "package": "html",
+    "archive_resources": [],
     "smoke": [
       {
         "action": "assertText",
@@ -124,6 +126,7 @@
     ],
     "baseline": "v1.6.0",
     "package": "html",
+    "archive_resources": [],
     "smoke": [
       {
         "action": "assertCount",
@@ -162,6 +165,16 @@
     ],
     "baseline": "v1.1.0",
     "package": "html",
+    "archive_resources": [
+      "examples/01-ai-response.json",
+      "examples/01-meeting-transcript.txt",
+      "examples/02-ai-response.json",
+      "examples/02-meeting-transcript.txt",
+      "examples/03-ai-response.json",
+      "examples/03-meeting-transcript.txt",
+      "examples/demo-workspace.json",
+      "examples/sample-action-tracker.csv"
+    ],
     "smoke": []
   },
   {
@@ -189,6 +202,28 @@
     ],
     "baseline": "v1.1.0",
     "package": "zip",
+    "archive_resources": [
+      "site.css",
+      "AI_SOP_Workflow_Prompts.txt",
+      "Change_History.csv",
+      "Evidence_Register.csv",
+      "FIN-001_Expense_Reimbursement.docx",
+      "HR-003_New_Employee_Onboarding.docx",
+      "IT-002_Account_Access_Reset.docx",
+      "SOP_Master_Ledger.xlsx",
+      "SOP_Template.docx",
+      "SOPs/FIN-001.html",
+      "SOPs/HR-003.html",
+      "SOPs/IT-002.html",
+      "Source_Pack/01_Old_Expense_SOP.md",
+      "Source_Pack/02_Finance_Pilot_Announcement.md",
+      "Source_Pack/03_Team_Chat_Excerpt.md",
+      "Source_Pack/04_Process_Owner_Decision.md",
+      "Source_Pack/05_IT_Access_Note.md",
+      "Source_Pack/06_HR_Onboarding_Note.md",
+      "Source_Pack/README.md",
+      "Source_Pack/index.html"
+    ],
     "smoke": [
       {
         "action": "fill",
@@ -236,6 +271,12 @@
     ],
     "baseline": "v1.1.0",
     "package": "html",
+    "archive_resources": [
+      "Codex_Build_Prompt.txt",
+      "Sample_Difference_Report.csv",
+      "Sample_Original.xlsx",
+      "Sample_Updated.xlsx"
+    ],
     "smoke": [
       {
         "action": "assertText",

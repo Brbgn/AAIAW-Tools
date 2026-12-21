@@ -21,7 +21,7 @@ Downloads come from the latest published release. The online tools may have newe
 
 1. Open the [download center](https://brbgn.github.io/AAIAW-Tools/downloads.html). For a standalone tool, download its HTML file and open it in a modern browser permitted by your IT policy. If you choose the individual ZIP instead, extract it and open its top-level `index.html`. Neither option requires the installed PWA. Do not save the GitHub preview page as the app.
 2. For the SOP Knowledge Kit, download and extract the ZIP, then open `index.html` inside the extracted `04-SOP-Knowledge-Kit` folder. Keep the extracted folder structure intact so its links and resources work.
-3. For the Complete Collection, extract the ZIP and open the top-level `index.html`. Keep the folders together.
+3. For the Complete Collection, extract the ZIP and open the top-level `index.html`. Keep the folders together. Its **All tools (offline)** link returns you to the local collection. The **AAIAW tools (online)** link on an individual HTML download needs an internet connection.
 4. Before moving a Meeting Tracker workspace or Studio project between a hosted and downloaded copy, export a JSON backup to an approved location and review it before restoring. Browser storage does not move your data between copies automatically. A Meeting Tracker restore replaces that copy’s workspaces. A Studio restore replaces the current working data but does not overwrite saved projects.
 
 Read [privacy](PRIVACY.md) before using any workplace information. Meeting Tracker's AI exchange is manual: use an approved external AI service, review every proposal and retain backups.
