@@ -79,6 +79,23 @@ test('Episode 06: hosted public Studio opens without external runtime calls',()=
   await page.locator('#workflow-status').getByText(/Preview complete/).waitFor();
   assert.equal(await page.locator('#apply-workflow').isEnabled(),true);
 }));
+test('Episode 06: uploaded CSV uses consistent columns and asks before guessing a tie',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+slug+'/');
+  const file=page.locator('#source-file'),status=page.locator('#import-status');
+  const upload=(name,text)=>file.setInputFiles({name,mimeType:'text/csv',buffer:Buffer.from(text)});
+  const values=()=>page.locator('#preview tbody tr').nth(1).locator('td').allTextContents();
+  await upload('regional.csv','Revenue;Tax\n12,50;2,40\n45,50;9,40\n54,00;4,32\n45,00;3,90');
+  await status.getByText('5 raw rows · 2 columns · CSV',{exact:true}).waitFor();
+  assert.deepEqual(await values(),['2','12,50','2,40']);
+  await upload('ambiguous.csv','Area, Group;Count\nEast, A;12\nWest, B;8');
+  await status.getByText(/More than one text delimiter fits this file/).waitFor();
+  assert.equal(await page.locator('#preview table').count(),0);
+  assert.equal(await page.getByRole('navigation',{name:'Studio sections'}).getByRole('link',{name:'Map',exact:true}).count(),0);
+  await page.getByLabel('Text delimiter').selectOption(';');
+  await status.getByText('3 raw rows · 2 columns · CSV',{exact:true}).waitFor();
+  assert.deepEqual(await values(),['2','East, A','12']);
+}));
+
 test('Episode 06: keyboard can scroll wide workflow results',()=>withPage(async page=>{
   await page.goto(getBase()+'/'+slug+'/');
   const chart=page.getByRole('region',{name:'Workflow chart',exact:true});

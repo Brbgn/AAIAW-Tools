@@ -71,6 +71,43 @@ test('Delimited text preserves IDs, decimal text, row positions, quotes, and bla
   assert.equal(core.parseDelimited('A\tB\nx\ty', 'f.tsv', 'tsv').value.delimiter, '\t');
   assert.equal(core.parseDelimited('Title\nID;Rate;Note\n001;89;yes', 'f.csv', 'csv').value.delimiter, ';');
 });
+test('CSV auto-detection prefers consistent columns to repeated decimal commas', () => {
+  const csv = 'Weekly revenue export\r\n\r\nRevenue;Tax\r\n12,50;2,40\r\n45,50;9,40\r\n54,00;4,32\r\n45,00;3,90';
+  const parsed = core.parseDelimited(csv, 'fictional.csv', 'csv');
+  assert.equal(parsed.status, 'ok');
+  assert.equal(parsed.value.delimiter, ';');
+  assert.equal(parsed.value.columnCount, 2);
+  assert.deepEqual(Array.from(parsed.value.rows[3].cells, cell => cell.raw), ['12,50', '2,40']);
+
+  const quoted = core.parseDelimited('ID,Note\r\n001,"one;\nsecond; line"\r\n002,"a; ""quote"""', 'fictional.csv', 'csv');
+  assert.equal(quoted.status, 'ok');
+  assert.equal(quoted.value.delimiter, ',');
+  assert.equal(quoted.value.rows[1].cells[1].raw, 'one;\nsecond; line');
+
+  const longField = ';,\n'.repeat(22000);
+  const boundedSample = core.parseDelimited('ID;Note\n001;"'+longField+'"', 'fictional.csv', 'csv');
+  assert.equal(boundedSample.status, 'ok');
+  assert.equal(boundedSample.value.delimiter, ';');
+  assert.equal(boundedSample.value.rows[1].cells[1].raw, longField);
+  const longFirstRecord = core.parseDelimited('ID;'+('label'.repeat(14000))+'\n001;10', 'fictional.csv', 'csv');
+  assert.equal(longFirstRecord.status, 'ok');
+  assert.equal(longFirstRecord.value.delimiter, ';');
+  assert.equal(longFirstRecord.value.rows[1].cells[1].raw, '10');
+  assert.equal(core.parseDelimited('Name\nAda\nOliver', 'fictional.csv', 'csv').value.columnCount, 1);
+});
+
+test('Equally plausible CSV delimiters require a choice but explicit selection always works', () => {
+  const csv = 'Area, Group;Count\nEast, A;12\nWest, B;8';
+  const ambiguous = core.parseDelimited(csv, 'fictional.csv', 'csv');
+  assert.equal(ambiguous.status, 'error');
+  assert.equal(ambiguous.diagnostics[0].code, 'import.delimiter_ambiguous');
+  for (const [separator, expected] of [[';', ['East, A', '12']], [',', ['East', ' A;12']]]) {
+    const chosen = core.parseDelimited(csv, 'fictional.csv', 'csv', separator);
+    assert.equal(chosen.status, 'ok');
+    assert.deepEqual(Array.from(chosen.value.rows[1].cells, cell => cell.raw), expected);
+  }
+});
+
 test('Delimited malformed and bounded input fails without partial output', () => {
   for (const input of ['a,"b', 'a,"b"x', 'a,b"c']) assert.equal(core.parseDelimited(input, 'f.csv', 'csv').status, 'error');
   assert.equal(core.parseDelimited('x,'.repeat(202), 'f.csv', 'csv').diagnostics[0].code, 'import.cell_limit');
