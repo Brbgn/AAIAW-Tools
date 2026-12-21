@@ -313,15 +313,52 @@ def _remove_empty_owned_directories(project: Path, paths: list[str]) -> None:
             pass
 
 
+def _undo_change(project: Path, stage: Path, index: int, change: dict[str, Any]) -> None:
+    """Derive the completed moves from their names, even if a signal followed a rename."""
+    relative = change["path"]
+    path = _target(project, relative)
+    original = stage / "originals" / relative
+    old_hash = change["old_hash"]
+    content = change["content"]
+
+    if old_hash is not None:
+        if not original.exists():  # The first move was never made.
+            if not path.exists() or _file_digest(path) != old_hash:
+                raise InstallerError("Original file is no longer at its expected location.")
+            return
+        if _file_digest(original) != old_hash:
+            raise InstallerError("Staged original changed.")
+    # An unconsumed incoming file cannot own the destination, even if the bytes match.
+    installed = content is not None and not (stage / f"new-{index}").exists()
+    if installed:
+        if not path.exists() or _file_digest(path) != _digest(content):
+            raise InstallerError("Installed file changed during rollback.")
+    elif path.exists():
+        raise InstallerError("Unexpected file appeared during rollback.")
+
+    if old_hash is not None:
+        os.replace(original, path)  # Atomic restore; never unlink the replacement first.
+    elif installed:
+        path.unlink()
+
+
+def _discard_stage(stage: Path) -> None:
+    try:
+        shutil.rmtree(stage)
+    except OSError as error:
+        raise InstallerError(
+            f"Installation cleanup needs review; private staging remains at {stage.name}."
+        ) from error
+
+
 def _transaction(project: Path, changes: list[dict[str, Any]]) -> None:
     """Replace files individually and commit their ownership manifest last."""
     try:
         stage = Path(tempfile.mkdtemp(prefix=".aaiaw-kit-stage-", dir=project))
     except OSError as error:
         raise InstallerError("Cannot create the private installation staging directory.") from error
-    journal: list[dict[str, Any]] = []
+    started = 0
     created: list[Path] = []
-    keep_stage = False
     try:
         stage.chmod(0o700)
         for index, change in enumerate(changes):
@@ -336,58 +373,44 @@ def _transaction(project: Path, changes: list[dict[str, Any]]) -> None:
             elif not path.exists() or _file_digest(path) != change["old_hash"]:
                 raise InstallerError(f"Owned file changed during installation: {relative}")
             _make_parents(project, relative, created)
-            entry = {"path": path, "relative": relative, "backup": stage / f"old-{index}",
-                     "backed_up": False, "installed": False,
-                     "old_hash": change["old_hash"],
-                     "new_hash": None if change["content"] is None else _digest(change["content"])}
-            journal.append(entry)
+            started = index + 1  # Record intent before either atomic rename can take effect.
             if change["old_hash"] is not None:
-                os.replace(path, entry["backup"])
-                entry["backed_up"] = True
+                original = stage / "originals" / relative
+                original.parent.mkdir(parents=True, exist_ok=True)
+                os.replace(path, original)
             if change["content"] is not None:
+                if path.exists():
+                    raise InstallerError(f"Destination appeared during installation: {relative}")
                 os.replace(stage / f"new-{index}", path)
-                entry["installed"] = True
-    except Exception as error:
+    except BaseException as error:  # KeyboardInterrupt must not bypass recovery.
         failures: list[str] = []
-        for entry in reversed(journal):
-            try:
-                path = _target(project, entry["relative"])
-                if entry["installed"]:
-                    if not path.exists() or _file_digest(path) != entry["new_hash"]:
-                        raise InstallerError("New file changed during rollback.")
-                    path.unlink()
-                elif entry["backed_up"] and path.exists():
-                    raise InstallerError("Unexpected file appeared during rollback.")
-                elif not entry["backed_up"]:
-                    if entry["old_hash"] is None:
-                        if path.exists():
-                            raise InstallerError("Unexpected file appeared during rollback.")
-                    elif not path.exists() or _file_digest(path) != entry["old_hash"]:
-                        raise InstallerError("Original file changed during rollback.")
-                if entry["backed_up"]:
-                    os.replace(entry["backup"], path)
-            except (InstallerError, OSError):
-                failures.append(entry["relative"])
-        for directory in reversed(created):
-            try:
-                directory.rmdir()
-            except OSError:
-                pass
+        try:
+            for index in reversed(range(started)):
+                try:
+                    _undo_change(project, stage, index, changes[index])
+                except (InstallerError, OSError):
+                    failures.append(changes[index]["path"])
+            for directory in reversed(created):
+                try:
+                    directory.rmdir()
+                except OSError:
+                    pass
+        except KeyboardInterrupt as interrupted:
+            raise InstallerError(
+                f"Rollback interrupted; recovery files retained at {stage.name}."
+            ) from interrupted
         if failures:
-            keep_stage = True
             raise InstallerError(
                 f"Installation failed and rollback needs review. Recovery files retained at "
                 f"{stage.name}; affected paths: {', '.join(failures)}"
             ) from error
+        _discard_stage(stage)
+        if not isinstance(error, Exception):
+            raise  # Keep the caller's cancellation or exit semantics.
         raise InstallerError(f"Installation failed; previous files restored: {error}") from error
-    finally:
-        if not keep_stage:
-            try:
-                shutil.rmtree(stage)
-            except OSError as error:
-                raise InstallerError(
-                    f"Installation cleanup needs review; private staging remains at {stage.name}."
-                ) from error
+    else:
+        # Never discard recovery files on an incomplete or interrupted rollback.
+        _discard_stage(stage)
 
 
 def inspect_installation(project: Path) -> dict[str, Any]:
