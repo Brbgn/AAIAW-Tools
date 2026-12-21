@@ -1,5 +1,9 @@
 # AAIAW changelog
 
+## Unreleased: offline collection downloads
+
+- Package just the released tools, guides, fictional examples and required notices in the Complete Collection ZIP. Unreleased development tools stay in the repository. Return to the local launcher from each app without internet access; individual HTML downloads still link to the online catalog.
+
 ## Collection 1.10.0 · Backlog Planner 1.0
 
 - [Episode 08](../../08-How-Long-Until-We-Catch-Up/README.md) reaches 1.0.0 with clearer comparisons, sustained-clear results, accessible input corrections and full printed briefs.

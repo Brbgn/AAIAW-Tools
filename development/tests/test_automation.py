@@ -2,6 +2,7 @@
 import io
 import json
 import os
+import posixpath
 import re
 import subprocess
 import tempfile
@@ -13,8 +14,10 @@ import zipfile
 from pathlib import Path
 
 from development.release.package import (
-    add_files, add_member, expected_assets, kit_files, standalone_zip_members, tracked_files,
+    add_files, add_member, allowlisted_members, collection_members, episode_files, expected_assets,
+    standalone_zip_members, tracked_files,
 )
+from development.scripts.appearance import MASTHEAD
 from development.scripts.performance_budgets import budget_results
 from development.scripts.generate_catalog import load, offline_pages, outputs, SITE, RELEASE
 from development.scripts.validation_scope import docs_only, choose_scope, published_release, validated_base
@@ -43,25 +46,36 @@ class CommunityLinkTests(unittest.TestCase):
 
 
 class ReleasePackagingTests(unittest.TestCase):
-    def test_kit_uses_only_tracked_episode_inputs(self):
+    def test_kit_uses_only_allowed_tracked_episode_inputs(self):
         with tempfile.TemporaryDirectory() as work:
             root = Path(work).resolve()
             episode = "04-Sample-Kit"
             (root / episode).mkdir()
             (root / episode / "index.html").write_text("fictional kit", encoding="utf-8")
+            (root / episode / "README.md").write_text("fictional guide", encoding="utf-8")
+            (root / episode / "CHANGELOG.md").write_text("fictional history", encoding="utf-8")
+            (root / episode / "sample.csv").write_text("fictional data", encoding="utf-8")
             (root / episode / "scratch.txt").write_text("test-only notes", encoding="utf-8")
             (root / episode / ".draft").write_text("hidden draft", encoding="utf-8")
+            (root / episode / "draft.txt").write_text("tracked draft", encoding="utf-8")
             (root / "LICENSE").write_text("test license", encoding="utf-8")
             (root / "README.md").write_text("unrelated tracked guide", encoding="utf-8")
             subprocess.run(["git", "init", "--quiet"], cwd=root, check=True)
-            subprocess.run(["git", "add", "-f", episode + "/index.html", episode + "/.draft",
-                            "README.md", "LICENSE"], cwd=root, check=True)
-
-            inputs = kit_files(tracked_files(root), episode)
-            self.assertEqual(inputs, [Path(episode) / "index.html"])
-            with zipfile.ZipFile(io.BytesIO(), "w") as archive:
-                add_files(archive, [*inputs, Path("LICENSE")], root)
-                self.assertEqual(archive.namelist(), [episode + "/index.html", "LICENSE"])
+            allowed = ["index.html", "README.md", "CHANGELOG.md", "sample.csv"]
+            subprocess.run(
+                ["git", "add", "-f", *[f"{episode}/{name}" for name in [*allowed, ".draft", "draft.txt"]],
+                 "README.md", "LICENSE"], cwd=root, check=True
+            )
+            app = {"slug": episode, "archive_resources": ["sample.csv"]}
+            tracked = tracked_files(root)
+            self.assertEqual(set(allowlisted_members(tracked, episode_files(app), root)),
+                             {f"{episode}/{name}" for name in allowed})
+            with self.assertRaisesRegex(ValueError, "must be tracked"):
+                allowlisted_members(tracked, [Path(episode, "scratch.txt")], root)
+            with self.assertRaisesRegex(ValueError, "Duplicate"):
+                allowlisted_members(tracked, [Path("LICENSE"), Path("LICENSE")], root)
+            with self.assertRaisesRegex(ValueError, "Invalid release resource"):
+                episode_files({**app, "archive_resources": ["../README.md"]})
 
 
     def test_additive_archives_preserve_every_primary_asset(self):
@@ -94,7 +108,12 @@ class ReleasePackagingTests(unittest.TestCase):
                 if app["episode"] in (3, 6):
                     names |= {"docs/policies/THIRD_PARTY_NOTICES.md", "development/config/vendor-runtime.json"}
                 self.assertEqual(set(members), names)
-                self.assertEqual(members["index.html"], (Path(app["slug"]) / "index.html").read_bytes())
+                source = (Path(app["slug"]) / "index.html").read_bytes().decode("utf-8")
+                download = members["index.html"].decode("utf-8")
+                self.assertIn(f'class="aa-brand" href="{SITE}"', download)
+                self.assertIn("<span>AAIAW tools (online)</span></a>", download)
+                # App logic and policy metadata outside the masthead are byte-for-byte unchanged.
+                self.assertEqual(MASTHEAD.sub("", source), MASTHEAD.sub("", download))
                 output = io.BytesIO()
                 with zipfile.ZipFile(output, "w") as archive:
                     for name, content in members.items():
@@ -167,6 +186,62 @@ class ReleasePackagingTests(unittest.TestCase):
             target = urlsplit(link)
             if not target.netloc and target.path:
                 self.assertIn(target.path, tracked, link)
+
+    def test_collection_contains_only_released_user_resources_with_no_broken_local_links(self):
+        class Links(HTMLParser):
+            def __init__(self, content):
+                super().__init__()
+                self.links = []
+                self.feed(content)
+
+            def handle_starttag(self, tag, attrs):
+                self.links.extend(value for key, value in attrs if key in ("href", "src") and value)
+
+        apps = load()
+        members = collection_members(apps, tracked_files(), b"test SBOM")
+        for excluded in ("AGENTS.md", "package.json", "service-worker.js", "manifest.webmanifest",
+                         "assets/pwa.js", "development/release/package.py"):
+            self.assertNotIn(excluded, members)
+        self.assertEqual({name for name in members if name.startswith("development/")},
+                         {"development/config/vendor-runtime.json"})
+        for name in members:
+            parts = name.split("/")
+            self.assertNotIn("tests", parts, name)
+            self.assertNotIn("src", parts, name)
+            self.assertNotIn("AGENTS.md", parts, name)
+            self.assertNotIn("aaiaw-core", parts, name)
+            self.assertFalse(name.startswith(".github/workflows/"), name)
+        for name in (
+            "03-Excel-Difference-Detective/Sample_Original.xlsx",
+            "04-SOP-Knowledge-Kit/Source_Pack/04_Process_Owner_Decision.md",
+            "04-SOP-Knowledge-Kit/FIN-001_Expense_Reimbursement.docx",
+            "05-Meeting-Intelligence-Tracker/examples/demo-workspace.json",
+            "docs/policies/THIRD_PARTY_NOTICES.md",
+        ):
+            self.assertEqual(members[name], Path(name).read_bytes())
+        self.assertEqual(members["runtime-sbom.cdx.json"], b"test SBOM")
+        for app in apps:
+            name = app["slug"] + "/index.html"
+            source, offline = Path(name).read_bytes().decode("utf-8"), members[name].decode("utf-8")
+            self.assertIn('class="aa-brand" href="../index.html"', offline)
+            self.assertIn("<span>All tools (offline)</span></a>", offline)
+            self.assertEqual(MASTHEAD.sub("", source), MASTHEAD.sub("", offline))
+            self.assertIn(app["guide"], members)
+            self.assertIn(f'docs/build-with-ai/{app["episode"]:02}.md', members)
+        for name, content in members.items():
+            if name.endswith(".html"):
+                links = Links(content.decode("utf-8")).links
+            elif name.endswith(".md"):
+                links = re.findall(r"\]\(([^ )]+)\)", content.decode("utf-8"))
+            else:
+                continue
+            for link in links:
+                url = urlsplit(link)
+                if url.scheme or url.netloc or not url.path:
+                    continue
+                dest = posixpath.normpath(posixpath.join(posixpath.dirname(name), url.path))
+                self.assertTrue(dest in members or (url.path.endswith("/") and dest + "/index.html" in members),
+                                f"{name} -> {link} is missing from the collection")
 
 
 class DependencyPolicyTests(unittest.TestCase):

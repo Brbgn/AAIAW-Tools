@@ -2,7 +2,6 @@
 import hashlib
 import json
 import re
-import shutil
 import stat
 import subprocess
 import sys
@@ -20,23 +19,39 @@ VENDOR_NOTICES = (
     Path("docs/policies/THIRD_PARTY_NOTICES.md"),
     Path("development/config/vendor-runtime.json"),
 )
+COLLECTION_RESOURCES = (
+    Path("LICENSE"),
+    Path(".github/SECURITY.md"),
+    Path(".github/SUPPORT.md"),
+    Path("assets/branding/logo.svg"),
+    Path("assets/site.css"),
+    Path("docs/GETTING_STARTED.md"),
+    Path("docs/PRIVACY.md"),
+    Path("docs/PWA_INSTALLATION.md"),
+    Path("docs/policies/ACCESSIBILITY.md"),
+    Path("docs/AAIAW_CORE_RELEASE_AUDIT.md"),
+    Path("docs/build-with-ai/README.md"),
+    *VENDOR_NOTICES,
+)
+COLLECTION_README = (
+    b"Actual AI at Work - Complete Collection\n\n"
+    b"Extract the full ZIP and open index.html in your browser. Keep the folders together.\n"
+    b"On any tool, All tools (offline) returns you to the local collection.\n"
+    b"Open Tutorials for fictional exercises, the full guides and build lessons.\n"
+    b"Start with fictional data; use workplace data only with your organization's approval.\n"
+    b"The collection doesn't update automatically. Check for updates from Home when online.\n"
+)
 
 # Also support direct invocation as python3 development/release/package.py.
 if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
-from development.scripts.appearance import decorate
-from development.scripts.generate_catalog import offline_pages
+from development.scripts.appearance import MASTHEAD, decorate
+from development.scripts.generate_catalog import GITHUB, SITE, load, offline_pages
 
 
 def tracked_files(root=ROOT):
     output = subprocess.check_output(["git", "ls-files", "-z"], cwd=root)
     return sorted({Path(name) for name in output.decode("utf-8").split("\0") if name})
-
-
-def kit_files(tracked, directory):
-    base = Path(directory)
-    return [path for path in tracked if path.is_relative_to(base)
-            and not any(part.startswith(".") or part == "__pycache__" for part in path.parts)]
 
 
 def release_input(root, relative):
@@ -61,10 +76,88 @@ def add_files(archive, paths, root=ROOT):
         add_member(archive, relative.as_posix(), path.read_bytes(), bool(path.stat().st_mode & stat.S_IXUSR))
 
 
+def episode_files(app):
+    """Deliberately list resources per released episode, never scan a directory."""
+    slug = app["slug"]
+    if not re.fullmatch(r"[0-9]+-[A-Za-z0-9-]+", slug):
+        raise ValueError(f"Invalid release episode directory: {slug}")
+    names = ["index.html", "README.md", "CHANGELOG.md", *app["archive_resources"]]
+    for name in names:
+        if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9._/-]+", name)
+                or any(not part or part.startswith(".") for part in name.split("/"))):
+            raise ValueError(f"Invalid release resource for {slug}: {name}")
+    return [Path(slug, name) for name in names]
+
+
+def allowlisted_members(tracked, paths, root=ROOT):
+    paths = list(paths)
+    if len(set(paths)) != len(paths):
+        raise ValueError("Duplicate release resource")
+    missing = set(paths) - set(tracked)
+    if missing:
+        raise ValueError(f"Release resources must be tracked: {sorted(missing)}")
+    return {path.as_posix(): release_input(root, path).read_bytes() for path in paths}
+
+
+def with_download_home(source, link, label):
+    """Change only the generated brand anchor in a distribution copy."""
+    def replace(masthead):
+        pattern = r'(<a class="aa-brand" href=")[^"]+(">[\s\S]+?<span>)Actual AI at Work(</span></a>)'
+        changed, count = re.subn(pattern, lambda m: m[1] + link + m[2] + label + m[3], masthead[0])
+        if count != 1:
+            raise ValueError("Expected one AAIAW brand link in the downloaded app")
+        return changed
+
+    doc, count = MASTHEAD.subn(replace, source.decode("utf-8"))
+    if count != 1:
+        raise ValueError("Expected one AAIAW masthead in the downloaded app")
+    return doc.encode("utf-8")
+
+
+def collection_members(apps, tracked, sbom):
+    pages = offline_pages(apps)
+    paths = [*map(Path, pages), *COLLECTION_RESOURCES]
+    for app in apps:
+        paths.extend(episode_files(app))
+        guide = f'docs/build-with-ai/{app["episode"]:02}.md'
+        if (ROOT / guide).is_file():
+            paths.append(Path(guide))
+    members = allowlisted_members(tracked, paths)
+    members.update({name: content.encode("utf-8") for name, content in pages.items()})
+    for app in apps:
+        entry = app["slug"] + "/index.html"
+        members[entry] = with_download_home(members[entry], "../index.html", "All tools (offline)")
+        guide = app["guide"]
+        build = f'docs/build-with-ai/{app["episode"]:02}.md'
+        if build in members:
+            members[guide] = members[guide].replace(
+                (GITHUB + "blob/main/" + build).encode("utf-8"), ("../" + build).encode("utf-8")
+            )
+        # The Studio guide can refer to the development docs, but only the
+        # user-facing release audit is part of the archive.
+        if app["episode"] == 6:
+            members[guide] = members[guide].replace(
+                b"[Core guide](../aaiaw-core/README.md)",
+                f"[Core guide (online)]({GITHUB}blob/main/aaiaw-core/README.md)".encode("utf-8"),
+            )
+    members["README.txt"] = COLLECTION_README
+    members[SBOM] = sbom
+    return members
+
+
+def write_zip(path, members):
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, content in members.items():
+            add_member(archive, name, content)
+
+
 def standalone_zip_members(app, root=ROOT):
     """The same standalone app, not an installed PWA or a network-dependent wrapper."""
     index = release_input(root, Path(app["slug"]) / "index.html")
-    members = {"index.html": index.read_bytes(), "LICENSE": release_input(root, Path("LICENSE")).read_bytes()}
+    members = {
+        "index.html": with_download_home(index.read_bytes(), SITE, "AAIAW tools (online)"),
+        "LICENSE": release_input(root, Path("LICENSE")).read_bytes(),
+    }
     if app["episode"] in VENDOR_NOTICE_EPISODES:
         for path in VENDOR_NOTICES:
             members[path.as_posix()] = release_input(root, path).read_bytes()
@@ -119,7 +212,7 @@ def main():
     manifest = json.loads((ROOT / "development/release/manifest.json").read_text(encoding="utf-8"))
     assert re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"]), "Invalid release version"
     assert (ROOT / manifest["notes"]).is_file()
-    apps = json.loads((ROOT / "development/config/apps.json").read_text(encoding="utf-8"))
+    apps = load()
     expected = expected_assets(apps)
     vendor = verify_runtime_vendor()
     OUT.mkdir(exist_ok=True)
@@ -151,83 +244,40 @@ def main():
     }
     (OUT / SBOM).write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
     tracked = tracked_files()
+    archives = {}
     for app in apps:
         slug = app["slug"]
         asset = app["asset"]
         if app["package"] == "html":
-            shutil.copyfile(release_input(ROOT, Path(slug) / "index.html"), OUT / asset)
+            members = standalone_zip_members(app)
+            (OUT / asset).write_bytes(members["index.html"])
             if "zip_asset" in app:
-                with zipfile.ZipFile(OUT / app["zip_asset"], "w", zipfile.ZIP_DEFLATED) as z:
-                    for name, content in standalone_zip_members(app).items():
-                        add_member(z, name, content)
+                archives[app["zip_asset"]] = members
         elif app["package"] == "zip":
-            with zipfile.ZipFile(OUT / asset, "w", zipfile.ZIP_DEFLATED) as z:
-                add_files(z, [*kit_files(tracked, slug), Path("LICENSE")])
-                kit_home = slug + "/index.html"
-                launcher = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
-                            '<meta name="viewport" content="width=device-width,initial-scale=1">'
-                            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; base-uri \'none\'; form-action \'none\'">'
-                            '<title>AAIAW learning kit</title></head><body><main class="aa-launcher">'
-                            '<h1>SOP Knowledge Kit</h1><p>Open the catalog to find the included examples and source documents.</p>'
-                            f'<p><a href="{kit_home}">Open the kit</a></p>'
-                            '<p><a href="https://brbgn.github.io/AAIAW-Tools/">All AAIAW tools online</a></p></main></body></html>')
-                add_member(z, "index.html", decorate(launcher, kit_home))
+            members = allowlisted_members(tracked, [*episode_files(app), Path("LICENSE")])
+            kit_home = slug + "/index.html"
+            launcher = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
+                        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+                        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; base-uri \'none\'; form-action \'none\'">'
+                        '<title>AAIAW learning kit</title></head><body><main class="aa-launcher">'
+                        '<h1>SOP Knowledge Kit</h1><p>Open the catalog to find the included examples and source documents.</p>'
+                        f'<p><a href="{kit_home}">Open the kit</a></p>'
+                        f'<p><a href="{SITE}">All AAIAW tools (online)</a></p></main></body></html>')
+            members["index.html"] = decorate(launcher, kit_home).encode("utf-8")
+            archives[asset] = members
         else:
             raise ValueError(f"Unknown packaging type: {app['package']}")
-    with zipfile.ZipFile(OUT / COLLECTION_ZIP, "w", zipfile.ZIP_DEFLATED) as z:
-        # Include the complete tracked source tree, including development guides
-        # and their linked resources; never include untracked local data.
-        offline = offline_pages(apps)
-        assert set(offline) <= {path.as_posix() for path in tracked}
-        add_files(z, (path for path in tracked if path.as_posix() not in offline))
-        for name, content in offline.items():
-            add_member(z, name, content)
-        add_member(z, SBOM, (OUT / SBOM).read_bytes())
+    archives[COLLECTION_ZIP] = collection_members(apps, tracked, (OUT / SBOM).read_bytes())
+    for name, members in archives.items():
+        write_zip(OUT / name, members)
     for name in [a["screenshot"] for a in apps] + [SOCIAL_PREVIEW]:
         path = OUT / name
         assert path.is_file() and path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"), f"Missing PNG {name}"
-    for path in OUT.glob("*.zip"):
-        with zipfile.ZipFile(path) as z:
-            assert z.testzip() is None, path
-            assert "index.html" in z.namelist()
-            kit = next((app for app in apps if app["package"] == "zip" and app["asset"] == path.name), None)
-            if kit is not None:
-                names = {p.as_posix() for p in kit_files(tracked, kit["slug"])} | {"LICENSE", "index.html"}
-                assert len(z.namelist()) == len(names) and set(z.namelist()) == names, f"Unexpected files in {path.name}"
-                assert kit["slug"] + "/index.html" in names
-            extra = next((app for app in apps if app.get("zip_asset") == path.name), None)
-            if extra is not None:
-                members = standalone_zip_members(extra)
-                assert len(z.namelist()) == len(members) and set(z.namelist()) == set(members), path
-                assert all(z.read(name) == content for name, content in members.items()), path
-                assert z.read("index.html") == (OUT / extra["asset"]).read_bytes(), path
-            if path.name == COLLECTION_ZIP:
-                assert len(z.namelist()) == len(set(z.namelist())), "Duplicate paths in collection"
-                assert set(z.namelist()) == {p.as_posix() for p in tracked} | {SBOM}, "Unexpected collection inventory"
-                required_paths = {
-                    "development/config/apps.json",
-                    "development/config/performance-budgets.json",
-                    "development/config/vendor-runtime.json",
-                    "development/release/manifest.json",
-                    "development/release/NOTES.md",
-                    "development/release/package.py",
-                    "development/scripts/generate_catalog.py",
-                    "development/tests/browser.test.cjs",
-                    "development/templates/application-starter/README.md",
-                    "docs/REPOSITORY_MAP.md",
-                }
-                assert required_paths.issubset(z.namelist()), "Missing development resource in collection"
-                for name in sorted(required_paths):
-                    assert z.read(name) == (ROOT / name).read_bytes(), f"Collection resource differs: {name}"
-                for name in ("LICENSE", "docs/policies/THIRD_PARTY_NOTICES.md",
-                             "docs/policies/ACCESSIBILITY.md", "docs/project/CHANGELOG.md",
-                             "docs/README.md"):
-                    assert name in z.namelist(), f"Missing collection document: {name}"
-                    assert z.read(name) == (ROOT / name).read_bytes(), f"Collection document differs: {name}"
-                for app in apps:
-                    entry = app["slug"] + "/index.html"
-                    assert z.read(entry) == release_input(ROOT, Path(entry)).read_bytes(), f"Packaged application differs: {entry}"
-                assert not any(name.startswith("01-Excel-Difference-Detective/") for name in z.namelist()), "Retired Excel path in release"
+    for name, members in archives.items():
+        with zipfile.ZipFile(OUT / name) as z:
+            assert z.testzip() is None, name
+            assert len(z.namelist()) == len(members) and set(z.namelist()) == set(members), name
+            assert all(z.read(path) == content for path, content in members.items()), name
     assets = sorted(p for p in OUT.iterdir() if p.is_file() and p.name != CHECKSUMS)
     assert {p.name for p in assets} == expected - {CHECKSUMS}, "Unexpected or missing release assets"
     (OUT / CHECKSUMS).write_text("".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in assets), encoding="utf-8")

@@ -35,6 +35,7 @@ def load():
         assert isinstance(a["episode"], int) and a["episode"] > 0
         assert re.fullmatch(r"[A-Za-z0-9-]+", a["slug"]) and a["slug"].startswith(f'{a["episode"]:02}-')
         assert a["package"] in ("html", "zip") and a["asset"].endswith("." + a["package"])
+        assert isinstance(a["archive_resources"], list)
         if "zip_asset" in a:
             assert a["package"] == "html" and a["zip_asset"] == a["asset"][:-5] + ".zip"
         assert a["baseline"] is None or re.fullmatch(r"v\d+\.\d+\.\d+", a["baseline"])
@@ -165,8 +166,11 @@ def tutorial_sections(apps, offline=False):
         label = "Full guide (Markdown)" if offline else "Full guide"
         build_path = f'docs/build-with-ai/{a["episode"]:02}.md'
         build_link = ""
-        if not offline and (ROOT / build_path).is_file():
-            build_link = app_link("Build with your AI", GITHUB + "blob/main/" + build_path, a)
+        if (ROOT / build_path).is_file():
+            build_link = app_link(
+                "Build with your AI (Markdown)" if offline else "Build with your AI",
+                build_path if offline else GITHUB + "blob/main/" + build_path, a
+            )
         sections.append(
             f'<section class="tutorial" id="episode-{a["episode"]:02}"><h2>{esc(a["name"])}</h2><div class="links">'
             + app_link("Open the tool", tool, a) + app_link(label, guide, a) + build_link + '</div>'
@@ -184,12 +188,14 @@ def offline_pages(apps):
     ))
     footer = ('<p class="footer">This copy works offline. Use workplace data only with your organization’s approval. '
               f'<a href="{SITE}downloads.html">Check for updates (online)</a>. '
+              '<a href="docs/GETTING_STARTED.md">Getting started (Markdown)</a>. '
               '<a href="docs/PRIVACY.md">Privacy (Markdown)</a>. '
               '<a href=".github/SUPPORT.md">Support (Markdown)</a>.</p>')
     homepage = replace_region(homepage, "COLLECTION_FOOTER", footer)
     intro = ('<header class="intro"><p class="kicker">Offline walkthroughs</p><h1>Try the fictional examples</h1>'
              '<p>Open a tool and follow its checklist. Your checkmarks are not saved. '
-             'If your browser downloads a Markdown guide instead of opening it, read it in any text editor.</p></header>')
+             'If your browser downloads a Markdown guide instead of opening it, read it in any text editor. '
+             'The build guides require a separate approved AI tool; the examples below do not.</p></header>')
     return {
         "index.html": decorate(managed_pwa(homepage, enabled=False), "index.html"),
         "tutorials.html": page("Tutorials", "Offline AAIAW walkthroughs.", "tutorials.html",
