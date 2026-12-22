@@ -139,6 +139,8 @@ py -3 $AaiawKitPath uninstall --project $AaiawProject
 
 Update without --client preserves the installed client selection. Supplying a client selection explicitly changes that selection. Changed owned files require review; there is no force overwrite or automatic deletion of your modifications.
 
+If you press Ctrl+C while files are being replaced, the installer tries to restore the previous files and manifest. If another edit or interruption prevents restoration, leave the reported `.aaiaw-kit-stage-…` directory in place. Its `originals/` folder mirrors the project paths of the backups that still need review. Compare those copies with your project before retrying; do not overwrite an edit you want to keep. This is not automatic recovery after a power loss or a forcibly stopped process.
+
 ## Optional fictional live smoke
 
 The smoke prepares a disposable fictional catalog, installs the kit there and removes the temporary project afterward. Without --live it makes no client or model calls:

@@ -264,6 +264,111 @@ class InstallationTests(unittest.TestCase):
         self.assertEqual(self.snapshot(), before)
         self.assertEqual(installer.inspect_installation(self.project)["status"], "intact")
 
+    def test_cancel_before_and_after_each_update_move_restores_every_file(self):
+        replaced = ".aaiaw-kit/kit.py"
+        added = ".aaiaw-kit/nested/new.py"
+        removed = ".aaiaw-kit/runtime/worker.py"
+        self.install()
+        (self.project / "my-notes.txt").write_bytes(b"Unrelated notes.")
+        before = self.snapshot()
+        changed = dict(self.files)
+        changed[replaced], changed[added] = b"next kit", b"new worker"
+        del changed[removed]
+
+        def update():
+            return installer.install_bundle(
+                self.project, changed, version="0.2.1", clients=["codex"], update=True
+            )
+
+        replace = os.replace
+        # The target is the source when backing up and the destination when installing.
+        moves = [(replaced, True), (replaced, False), (added, False), (removed, True),
+                 (installer.MANIFEST_PATH, True), (installer.MANIFEST_PATH, False)]
+        for relative, backing_up in moves:
+            for after_move in (False, True):
+                with self.subTest(path=relative, backing_up=backing_up, after_move=after_move):
+                    cancelled = False
+
+                    def cancel_once(source, destination):
+                        nonlocal cancelled
+                        operand = source if backing_up else destination
+                        if not cancelled and operand == self.project / relative:
+                            cancelled = True
+                            if after_move:
+                                replace(source, destination)
+                            raise KeyboardInterrupt
+                        return replace(source, destination)
+
+                    with mock.patch.object(installer.os, "replace", side_effect=cancel_once):
+                        with self.assertRaises(KeyboardInterrupt):
+                            update()
+                    self.assertTrue(cancelled)
+                    self.assertEqual(self.snapshot(), before)  # includes the prior manifest
+                    self.assertEqual(list(self.project.glob(".aaiaw-kit-stage-*")), [])
+                    self.assertFalse((self.project / ".aaiaw-kit/nested").exists())
+                    self.assertEqual(installer.inspect_installation(self.project)["status"], "intact")
+        self.assertEqual(update()["status"], "updated")  # a normal retry still works
+        self.assertEqual((self.project / added).read_bytes(), changed[added])
+
+    def test_rollback_preserves_user_edit_and_named_original(self):
+        relative = ".aaiaw-kit/kit.py"
+        changed = dict(self.files, **{relative: b"next kit"})
+        replace = os.replace
+        for after_install in (False, True):
+            with self.subTest(after_install=after_install), tempfile.TemporaryDirectory() as tmp:
+                project = Path(tmp)
+                path = project / relative
+                installer.install_bundle(project, self.files, version="0.2.0", clients=["codex"])
+                manifest = (project / installer.MANIFEST_PATH).read_bytes()
+                # Unrelated bytes after installation, or identical bytes written by
+                # someone else while the incoming kit file is still in staging.
+                user_edit = b"my edit" if after_install else changed[relative]
+
+                def edit_and_cancel(source, destination):
+                    if (after_install and destination == path) or (not after_install and source == path):
+                        replace(source, destination)
+                        path.write_bytes(user_edit)
+                        raise KeyboardInterrupt
+                    return replace(source, destination)
+
+                with mock.patch.object(installer.os, "replace", side_effect=edit_and_cancel):
+                    with self.assertRaisesRegex(installer.InstallerError, "rollback needs review") as error:
+                        installer.install_bundle(project, changed, version="0.2.1", clients=["codex"], update=True)
+                stage, = project.glob(".aaiaw-kit-stage-*")
+                self.assertIn(stage.name, str(error.exception))
+                self.assertIn(relative, str(error.exception))
+                self.assertEqual((stage / "originals" / relative).read_bytes(), self.files[relative])
+                self.assertEqual(path.read_bytes(), user_edit)
+                self.assertEqual((project / installer.MANIFEST_PATH).read_bytes(), manifest)
+                self.assertFalse((project / installer.LOCK_NAME).exists())
+
+    def test_failed_or_interrupted_restore_keeps_recovery_files(self):
+        relative = ".aaiaw-kit/kit.py"
+        changed = dict(self.files, **{relative: b"next kit"})
+        replace = os.replace
+        for failure in (OSError, KeyboardInterrupt):
+            with self.subTest(failure=failure), tempfile.TemporaryDirectory() as tmp:
+                project = Path(tmp)
+                path = project / relative
+                installer.install_bundle(project, self.files, version="0.2.0", clients=["codex"])
+
+                def interrupt_and_refuse_restore(source, destination):
+                    if source == path:
+                        replace(source, destination)
+                        raise KeyboardInterrupt
+                    if destination == path:
+                        raise failure("synthetic restore failure")
+                    return replace(source, destination)
+
+                with mock.patch.object(installer.os, "replace", side_effect=interrupt_and_refuse_restore):
+                    with self.assertRaisesRegex(installer.InstallerError, "(?i)recovery files retained") as error:
+                        installer.install_bundle(project, changed, version="0.2.1", clients=["codex"], update=True)
+                stage, = project.glob(".aaiaw-kit-stage-*")
+                self.assertIn(stage.name, str(error.exception))
+                self.assertEqual((stage / "originals" / relative).read_bytes(), self.files[relative])
+                self.assertFalse(path.exists())
+                self.assertFalse((project / installer.LOCK_NAME).exists())
+
     def test_failure_before_first_replacement_keeps_original_installation(self):
         self.install()
         before = self.snapshot()
