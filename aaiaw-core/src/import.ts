@@ -70,36 +70,61 @@ namespace AAIAWCore {
     try { return new TextDecoder(encoding, { fatal: true }).decode(bytes).replace(/^\uFEFF/, ""); }
     catch { throw new ImportError("import.encoding", "Use UTF-8 or UTF-16 with a byte-order mark."); }
   }
-  /** Score nonempty records by delimiter frequency; explicit selection always overrides. */
-  export function guessDelimiter(text: string): Delimiter {
-    const choices: Delimiter[] = [",", ";", "\t"];
-    const counts = [0, 0, 0], votes = [0, 0, 0];
-    let quoted = false, records = 0;
+  const delimiters: readonly Delimiter[] = [",", ";", "\t"];
+  /** Count matching multi-column record widths in a bounded, quote-aware sample. */
+  function delimiterEvidence(text: string, separator: Delimiter) {
+    const noEvidence = { matchingRows: 0, partial: false };
+    const limit = Math.min(text.length, 65536), maxRecords = 10;
+    const widths = new Map<number, number>();
+    let mode: "start" | "bare" | "quoted" | "closed" = "start";
+    let records = 0, width = 1, nonempty = false, best = 0;
     const finish = () => {
-      for (let i = 0; i < 3; i++) {
-        const count = counts[i] ?? 0;
-        if (count) votes[i] = (votes[i] ?? 0) + Math.min(count, 20) + 1;
-        counts[i] = 0;
+      if (width > 1 || nonempty) records++;
+      if (width > 1) {
+        const supportingRows = (widths.get(width) ?? 0) + 1;
+        widths.set(width, supportingRows);
+        best = Math.max(best, supportingRows);
       }
-      records++;
+      mode = "start"; width = 1; nonempty = false;
     };
-    for (let i = 0; i < Math.min(text.length, 65536) && records < 10; i++) {
-      const c = text[i];
-      if (c === '"') {
-        if (quoted && text[i + 1] === '"') { i++; continue; }
-        quoted = !quoted;
-      } else if (!quoted && (c === "\r" || c === "\n")) {
+    for (let i = 0; i < limit && records < maxRecords; i++) {
+      const c = text.charAt(i);
+      if (mode === "quoted") {
+        if (c === '"') {
+          if (text[i + 1] === '"') i++; else mode = "closed";
+        }
+      } else if (c === separator) {
+        width++; mode = "start";
+      } else if (c === "\r" || c === "\n") {
         if (c === "\r" && text[i + 1] === "\n") i++;
         finish();
-      } else if (!quoted) {
-        const index = choices.indexOf(c as Delimiter);
-        if (index >= 0) counts[index] = (counts[index] ?? 0) + 1;
+      } else if (mode === "closed") return noEvidence;
+      else if (c === '"') {
+        if (mode !== "start") return noEvidence;
+        mode = "quoted"; nonempty = true;
+      } else {
+        if (c.trim()) nonempty = true;
+        mode = "bare";
       }
     }
-    finish();
-    let best = 0;
-    for (let i = 1; i < choices.length; i++) if ((votes[i] ?? 0) > (votes[best] ?? 0)) best = i;
-    return choices[best] ?? ",";
+    // Don't count a partial logical record at the sample boundary.
+    if (limit === text.length && records < maxRecords) {
+      if (mode === "quoted") return noEvidence;
+      finish();
+    }
+    return { matchingRows: best, partial: limit < text.length && records < maxRecords && width > 1 };
+  }
+  /** Prefer consistent column counts, not the most separator characters. */
+  export function guessDelimiter(text: string): Delimiter {
+    const scores = delimiters.map(delimiter => ({ delimiter, ...delimiterEvidence(text, delimiter) }));
+    const best = Math.max(...scores.map(candidate => candidate.matchingRows));
+    // If even the first record is very long, use only a unique hint from the
+    // partial sample. Never let a partial record outweigh a complete one.
+    const choices = scores.filter(candidate => best ? candidate.matchingRows === best : candidate.partial);
+    if (!choices.length) return ","; // Keep ordinary single-column CSV and parser diagnostics.
+    if (choices.length > 1) throw new ImportError("import.delimiter_ambiguous",
+      "More than one text delimiter fits this file. Choose Comma, Semicolon, or Tab under Text delimiter.");
+    return choices[0]!.delimiter;
   }
   function rawCell(raw: CellScalar, sourceColumn: number): RawCell {
     if (typeof raw === "string") limitField(raw);
@@ -111,7 +136,7 @@ namespace AAIAWCore {
       if (text.length > IMPORT_LIMITS.fileBytes) throw new ImportError("import.file_limit", "Text exceeds the supported size.");
       text = text.replace(/^\uFEFF/, "");
       const separator = delimiter ?? (format === "tsv" ? "\t" : guessDelimiter(text));
-      if (![",", ";", "\t"].includes(separator)) throw new ImportError("import.delimiter", "Unsupported delimiter.");
+      if (!delimiters.includes(separator)) throw new ImportError("import.delimiter", "Unsupported delimiter.");
       const rows: RawRow[] = [];
       let cells: RawCell[] = [], field = "", mode: "start" | "bare" | "quoted" | "closed" = "start";
       let columnCount = 0, total = 0;

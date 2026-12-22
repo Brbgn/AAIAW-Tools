@@ -359,6 +359,42 @@ test('Excel: two-column XLSX keys reject errors and unavailable formulas without
   }
 }));
 
+test('Excel: stored field errors differ from literal text in comparisons and CSV exports',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+excel+'/');
+  const workbook=async (name,updated)=>({
+    name,mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer:Buffer.from(await page.evaluate(async updated=>{
+      const zip=new JSZip();
+      zip.file('xl/workbook.xml','<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Projects" r:id="r1"/></sheets></workbook>');
+      zip.file('xl/_rels/workbook.xml.rels','<Relationships><Relationship Id="r1" Type="x/worksheet" Target="worksheets/sheet1.xml"/></Relationships>');
+      const text=(ref,value)=>'<c r="'+ref+'" t="inlineStr"><is><t>'+value+'</t></is></c>';
+      const error=(ref)=>'<c r="'+ref+'" t="e"><f>NA()</f><v>#N/A</v></c>';
+      const row=(n,id,value)=>'<row r="'+n+'">'+text('A'+n,id)+value+'</row>';
+      zip.file('xl/worksheets/sheet1.xml','<worksheet><sheetData>'+
+        row(1,'ID',text('B1','Result'))+
+        row(2,'R10',updated?text('B2','#N/A'):error('B2'))+
+        row(3,'R2',updated?error('B3'):text('B3','#N/A'))+
+        row(4,'R12',error('B4'))+
+        row(5,'R20',updated?text('B5','2'):'<c r="B5"><f>1+1</f></c>')+
+        (updated?'':row(6,'R21',error('B6')))+'</sheetData></worksheet>');
+      return Array.from(await zip.generateAsync({type:'uint8array'}));
+    },updated))
+  });
+  await setPair(page,await workbook('original.xlsx',false),await workbook('updated.xlsx',true));
+  await compare(page);
+  await counts(page,[0,1,2,2]);
+  await page.locator('#details').getByText(/Unchanged across compared fields: 1 · Unverified matching records: 1/).waitFor();
+  const ids=await page.locator('#rowsBody tr td:nth-child(2)').allTextContents();
+  assert.deepEqual(ids,['R2','R10','R20','R21']);
+  const pending=page.waitForEvent('download');
+  await page.locator('#exportBtn').click();
+  const csv=await fs.readFile(await (await pending).path(),'utf8');
+  assert.match(csv,/"changed","R2","Result","#N\/A","Excel error: #N\/A"/);
+  assert.match(csv,/"changed","R10","Result","Excel error: #N\/A","#N\/A"/);
+  assert.match(csv,/"unverified","R20","Result","Formula result unavailable","2"/);
+  assert.match(csv,/"removed","R21".*Excel error: #N\/A/);
+}));
+
 test('Excel: a spreadsheet error is never a single-column record ID',()=>withPage(async page=>{
   await page.goto(getBase()+'/'+excel+'/');
   const actual=await page.evaluate(async()=>{

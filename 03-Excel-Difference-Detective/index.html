@@ -283,6 +283,8 @@ const MAX_ZIP_ENTRIES=2000,MAX_SHEETS=100,MAX_CELLS=500000,MAX_TEXT_CHARS=10*102
 let sheetRequest=0;
 const UNAVAILABLE_FORMULA=Object.freeze({unavailableFormula:true});
 const spreadsheetErrors=new WeakMap();
+const SPREADSHEET_ERROR=Symbol('Excel error');
+function isSpreadsheetError(value){return value?.type===SPREADSHEET_ERROR}
 const excelExt=/\.xlsx$/i;const csvExt=/\.csv$/i;
 function setStatus(s,kind=''){const el=$('status');el.textContent=s;el.className='statusline '+kind}
 function clean(v){return v===UNAVAILABLE_FORMULA?'Formula result unavailable':String(v??'')}
@@ -621,10 +623,10 @@ function readDataset(sheet,keyNames,filename){
   if(!row||!row.some(x=>clean(x).trim()!==''))return;
   const physicalRow=i+2;
   for(let col=0;col<row.length;col++)if(!namedIndices.has(col)&&clean(row[col]).trim()!=='')throw Error(`${filename}: row ${physicalRow} contains data under a blank or missing column header (column ${col+1}).`);
-  const idValue=row[first],id=clean(idValue).trim();
+  const idValue=row[first],id=clean(idValue).trim(),errors=spreadsheetErrors.get(row);
   let key=id;
   if(pair){
-   const parts=[id,clean(row[second]).trim()],errors=spreadsheetErrors.get(row);
+   const parts=[id,clean(row[second]).trim()];
    for(const [i,col] of keyCols.entries()){
     if(!parts[i]||row[col]===UNAVAILABLE_FORMULA||errors?.has(col))throw Error(filename+': row '+physicalRow+' has a blank or unavailable value in "'+keyNames[i]+'". Both key columns need valid values.');
    }
@@ -632,12 +634,17 @@ function readDataset(sheet,keyNames,filename){
    if(rows.has(key))throw Error(filename+': duplicate two-column key '+(key.length<=160?key+' ':'')+'at rows '+firstRows.get(key)+' and '+physicalRow+'. The selected values must identify one row per file.');
    firstRows.set(key,physicalRow);
   }else{
-   if(!id||idValue===UNAVAILABLE_FORMULA||spreadsheetErrors.get(row)?.has(first)){blanks.push(physicalRow);return}
+   if(!id||idValue===UNAVAILABLE_FORMULA||errors?.has(first)){blanks.push(physicalRow);return}
    if(rows.has(id)){dupes.push(id);return}
   }
   comparisonCells+=byNorm.size;
   if(comparisonCells>MAX_CELLS)throw Error(filename+': selected data exceeds the 500,000 comparison cell limit. Split it or remove unnecessary columns.');
-  const values=Object.create(null);for(const [name,index] of byNorm)values[name]=row[index]??'';
+  const values=Object.create(null);
+  for(const [name,index] of byNorm){
+   const value=row[index]??'';
+   // Preserve the workbook cell type after converting rows into keyed records.
+   values[name]=value!==UNAVAILABLE_FORMULA&&errors?.has(index)?{type:SPREADSHEET_ERROR,code:value}:value;
+  }
   rows.set(key,values);
  });
  if(blanks.length)throw Error(`${filename}: ${blanks.length} row(s) have blank IDs or unavailable ID values, including row ${blanks[0]}. Correct the data before comparing.`);
@@ -660,12 +667,16 @@ function csvDecimalCanon(v){
  return /^[+-]?(0|[1-9]\d*)$/.test(v)?numericCanon(v):null;
 }
 function canon(v,decimalComma=false){
+ if(isSpreadsheetError(v))return 'excel-error:'+v.code;
  if(v===null||v===undefined||v==='')return 'empty:';
  if(typeof v==='boolean')return 'bool:'+v;
  const numeric=decimalComma?csvDecimalCanon(v):numericCanon(v);return numeric!==null?'number:'+numeric:'text:'+String(v);
 }
-function display(v){return v===UNAVAILABLE_FORMULA?'Formula result unavailable':String(v??'')}
-function recordSnapshot(values){return JSON.stringify(Object.fromEntries(Object.entries(values).map(([name,value])=>[name,value===UNAVAILABLE_FORMULA?display(value):value])))}
+function display(v){
+ if(isSpreadsheetError(v))return v.code?'Excel error: '+v.code:'Excel error (no stored code)';
+ return clean(v);
+}
+function recordSnapshot(values){return JSON.stringify(Object.fromEntries(Object.entries(values).map(([name,value])=>[name,value===UNAVAILABLE_FORMULA||isSpreadsheetError(value)?display(value):value])))}
 
 function compare(){
  try{
@@ -677,7 +688,8 @@ function compare(){
   const common=oldH.filter(x=>updated.headers.has(x)&&!keyNames.has(x)),missingFromNew=oldH.filter(x=>!updated.headers.has(x)),missingFromOld=newH.filter(x=>!old.headers.has(x));
   const pair=keyLabels.length===2;
   const changes=[];let adds=0,removals=0,mods=0,cells=0,unchanged=0,incomplete=0,unavailable=0;
-  const keys=[...new Set([...old.rows.keys(),...updated.rows.keys()])].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const keyOrder=new Intl.Collator(undefined,{numeric:true});
+  const keys=[...new Set([...old.rows.keys(),...updated.rows.keys()])].sort(keyOrder.compare);
   for(const key of keys){
    const ov=old.rows.get(key),nv=updated.rows.get(key);
    const reportKey=pair?{keyParts:JSON.parse(key)}:{key};

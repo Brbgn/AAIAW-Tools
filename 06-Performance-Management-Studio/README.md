@@ -32,6 +32,7 @@ The weekly report runs locally in its own preview. It never replaces your workin
 ## Use your own fictional file
 
 - Choose XLSX, CSV, TSV or flat JSON, select its worksheet and review source rows.
+- CSV auto-detection looks for consistent columns so semicolon-separated exports can keep decimal commas in their values. If more than one delimiter fits, select Comma, Semicolon or Tab under **Text delimiter** and check the preview.
 - Set the actual header row and map fields, explicit types, units, decimal/date conventions and percentage representation. Save a reusable mapping profile after confirmation.
 - Review missing, invalid and unavailable cells. Filter, sort, select columns or explicitly deduplicate. To join, pin a reference dataset, then import and map the left dataset. Right keys must be unique.
 - Define KPI numerator/denominator, aggregation, grouping, unique row grain, targets, weights and missing/zero-denominator rules. Ratio metrics use summed numerator divided by summed denominator, not an unweighted mean of individual percentages.
