@@ -54,6 +54,81 @@ test('Meeting: three real example imports, search, manual amendments and backup'
   assert.match(await page.locator('tbody').textContent(),/New manual owner/);
 }));
 
+test('Meeting: accepted AI proposals retain the right action in history without changing the follow-up',()=>withPage(async page=>{
+  await page.goto(getBase()+'/'+meeting+'/');
+  await section(page,'Data');
+  const previousEvidence='Lee will check intake.';
+  const previousText='Accept: Intake check | Current: Lee, No deadline, Open | Evidence: '+previousEvidence;
+  const previousChange={text:previousText,status:'Open'};
+  const previousHistory={date:'2026-12-01',text:previousText};
+  const item=id=>({id,title:'Intake check',owner:'Lee',due:'',status:'Open',kind:'Action',evidence:previousEvidence,updated:'2026-12-01'});
+  const oldBackup={version:1,active:'legacy-shift',spaces:[{
+    id:'legacy-shift',name:'Fictional audit',items:[item('A-001'),item('A-002')],
+    meetings:[{id:'legacy-meeting',date:'2026-12-01',notes:previousEvidence,changes:[previousChange]}],
+    history:[previousHistory]
+  }]};
+  page.once('dialog',dialog=>dialog.accept());
+  await page.locator('#restore').setInputFiles({name:'fictional-previous-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(oldBackup))});
+  await page.getByText('Backup restored.',{exact:true}).waitFor();
+  await section(page,'New meeting');
+  const date='2026-12-09';
+  const renameQuote='Lee: Rename the second intake check to Handover refresh.';
+  const addQuote='Lee will add a returns checklist.';
+  await page.locator('#date').fill(date);
+  await page.locator('#notes').fill(renameQuote+'\n'+addQuote);
+  await page.locator('#prompt').click();
+  const context=(await page.locator('#promptout').inputValue()).match(/"context":"([^"]+)"/)[1];
+  await page.locator('#response').fill(JSON.stringify({context,proposals:[
+    {op:'update',id:'A-002',title:'Handover refresh',owner:'Lee',due:'',status:'Open',kind:'Action',evidence:renameQuote},
+    {op:'new',id:'',title:'Returns checklist',owner:'Lee',due:'',status:'Open',kind:'Action',evidence:addQuote}
+  ]}));
+  await page.locator('#import').click();
+  assert.equal(await page.locator('[data-choice]').count(),2);
+  for(const select of await page.locator('[data-choice]').all())await select.selectOption('Accept');
+  await page.locator('#apply').click();
+  await page.getByText('Meeting recorded. Approved changes applied.',{exact:true}).waitFor();
+  await section(page,'Tracker');
+  await page.getByRole('button',{name:'Edit Intake check (A-001)',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Edit Handover refresh (A-002)',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Edit Returns checklist (A-003)',exact:true}).waitFor();
+  const renamedText='Accept: Handover refresh | Previous: Lee, No deadline, Open | Current: Lee, No deadline, Open | Evidence: '+renameQuote;
+  const addedText='Accept: Returns checklist | Current: Lee, No deadline, Open | Evidence: '+addQuote;
+  await section(page,'Agenda & email');
+  const expectedEmail=[
+    'Subject: Fictional audit follow-up | '+date,'','Hello team,','','Confirmed meeting updates:',
+    '- '+renamedText.slice('Accept: '.length),'- '+addedText.slice('Accept: '.length),'','Unconfirmed suggestions:',
+    'None.','','Please review the updates and flag any corrections.','','Thank you.'
+  ].join('\n');
+  assert.equal(await page.locator('#email').inputValue(),expectedEmail);
+  const renameAudit='Record ID: A-002 · Previous title: Intake check | '+renamedText;
+  const addAudit='Record ID: A-003 | '+addedText;
+  async function checkHistory(){
+    await section(page,'History');
+    const meetings=page.locator('#view details');
+    await meetings.nth(0).locator('summary').click();
+    await meetings.nth(1).locator('summary').click();
+    assert.deepEqual(await meetings.nth(0).locator('p').allTextContents(),[renameAudit,addAudit]);
+    assert.deepEqual(await meetings.nth(1).locator('p').allTextContents(),[previousText]);
+    assert.deepEqual(await page.locator('#view .panel').nth(1).locator('p').allTextContents(),[
+      date+' · '+addAudit,date+' · '+renameAudit,'2026-12-01 · '+previousText
+    ]);
+  }
+  await checkHistory();
+  await page.reload();
+  await checkHistory();
+  await section(page,'Data');
+  const exported=page.waitForEvent('download');
+  await page.locator('#backup').click();
+  const backup=JSON.parse(await fs.readFile(await (await exported).path(),'utf8'));
+  assert.equal(backup.version,1);
+  const room=backup.spaces[0];
+  assert.deepEqual(room.meetings[0].changes,[previousChange]);
+  assert.deepEqual(room.history[0],previousHistory);
+  assert.deepEqual(room.meetings[1].changes[0],{text:renamedText,status:'Open',recordAudit:{recordId:'A-002',previousTitle:'Intake check'}});
+  assert.deepEqual(room.history[1],{date,text:renamedText,recordAudit:{recordId:'A-002',previousTitle:'Intake check'}});
+  assert.deepEqual(room.meetings[1].changes[1],{text:addedText,status:'Open',recordAudit:{recordId:'A-003'}});
+}));
+
 test('Meeting: cancel workspace switch and keep an unsaved draft', async () => withPage(async page => {
   await page.goto(getBase()+'/'+meeting+'/');
   await createWorkspace(page,'First');
