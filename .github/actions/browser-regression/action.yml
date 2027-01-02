@@ -6,6 +6,15 @@ runs:
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
         node-version: '22'
+    - name: Ensure Python 3 for Excel export checks
+      shell: bash
+      run: |
+        # Playwright images do not always include Python's standard library.
+        if ! python3 -c 'import csv, json, zipfile' 2>/dev/null; then
+          apt-get update
+          apt-get install -y --no-install-recommends python3
+        fi
+        python3 -c 'import csv, json, zipfile'
     - name: Install pinned test dependencies
       shell: bash
       run: npm ci --ignore-scripts
